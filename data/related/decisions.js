@@ -41,6 +41,15 @@ export default {
     ["gl8/charts", "Why check the front again for the flight home?", "An analysis shows where the boundary was at one time. Compare Analysis with the 12-hour forecast. Locate each airport relative to the front at the time you’ll be there, then check for updates."],
     ["gl7/precip", "How can rain fall through freezing air beneath a warm front?", "Snow melts in warm air aloft. In a shallow cold layer below, drops may stay liquid but supercooled. A deeper cold layer can give them time to refreeze into ice pellets.", 2]
   ],
+  "gl7/ice": [
+    ["gl7/precip", "What does a warm layer above freezing air do to falling snow?", "It melts into rain. In a shallow cold layer below, the drops stay liquid and freeze on contact. A deeper cold layer turns them into ice pellets.", 2]
+  ],
+  "gl8/codes": [
+    ["gl8/taf", "How does a forecast show that conditions change at a set time?", "An FM group replaces everything before it. TEMPO marks brief fluctuations inside a window."]
+  ],
+  "gl8/self": [
+    ["gl8/adv", "How do I read an advisory that falls between two forecast times?", "Assume the hazard can be present through the interval if either snapshot shows it, unless more precise timing is given.", 1, 1]
+  ],
   "gl7/ts": [
     ["gl7/llws", "Why can a storm upset a landing before the rain reaches the runway?", "Storm outflow can reach the runway ahead of the rain. On a left-to-right approach here, a headwind gives way to a tailwind, which can cut airspeed and lift. A U.S. TAF uses WS only for nonconvective shear, so storms can produce shear without that code.", 1, 2],
     ["gl8/sources", "Why is a gap between radar echoes a poor path through storms?", "Here a three-minute display age hides a 12-minute-old radar scan. Choose Show change. A storm can grow or move into a gap as you approach. Use datalink to plan a wide detour."]

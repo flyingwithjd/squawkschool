@@ -2,8 +2,44 @@
 // FAA Aeromedical Advisory "A Pilot's Guide to Hypothermia and Hyperthermia" (FAA Safety Briefing).
 export default {
   sections: [
+    { id: "classes", label: "Medical classes · 14 CFR 61.23, 67.401", title: "Medical classes and special issuance",
+      body: `<p>The class of medical you need depends on the privileges you use on that flight. Higher classes have stricter standards. First class requires 20/20 distant vision in each eye and an electrocardiogram at the first exam after 35, then yearly from 40. Third class requires 20/40. Glasses can be used for either. <span class="src">14 CFR 61.23 · 14 CFR 67.103, 67.111, 67.303</span></p>
+<ul>
+<li><strong>First class:</strong> acting as pilot in command with airline transport pilot privileges, such as an airline captain.</li>
+<li><strong>Second class:</strong> exercising commercial privileges in an airplane, such as flying cargo or tours for pay. Most airline first officers can use it too.</li>
+<li><strong>Third class:</strong> student, recreational and private flying. It also covers taking a practical test and instructing while acting as pilot in command.</li>
+</ul>
+<p>If you’re aiming for an airline career, the AIM suggests applying early for the highest class you’ll need. <span class="src">14 CFR 61.23(a) · AIM 8-1-1</span></p>
+<h3>How privileges step down</h3>
+<p>A higher class includes the lower ones. Each level of privilege runs on its own clock, and all the clocks start together in the exam month. When one runs out, the same card keeps working for the levels below. Count calendar months after the exam month, using your age on exam day. <span class="src">14 CFR 61.23(d) · PHAK 17</span></p>
+<ul>
+<li><strong>Airline captain privileges</strong> (first class only): 12 months under 40, 6 months at 40 or older.</li>
+<li><strong>Commercial privileges</strong> (first or second class): 12 months at any age.</li>
+<li><strong>Private privileges</strong> (any class): 60 months under 40, 24 months at 40 or older.</li>
+</ul>
+<p>Take a first-class exam at age 45 in January 2026. Captain privileges last through July 31, 2026, commercial through January 31, 2027, and private through January 31, 2028.</p>
+<p>The usual mistake is adding the periods together, as if 24 private months began after the commercial year. They overlap. To check any flight, name the privilege you’ll use, then count from the exam month to the flight.</p>
+<h3>Disqualifying conditions</h3>
+<p>The medical standards name specific disqualifying conditions. For most, any history or diagnosis counts, however long ago. <span class="src">PHAK 17 · 14 CFR 67.307, 67.309, 67.311, 67.313</span></p>
+<ul>
+<li><strong>Heart:</strong> heart attack, angina, coronary heart disease that was treated or significant, valve replacement, permanent pacemaker, heart replacement.</li>
+<li><strong>Neurological:</strong> epilepsy, and any unexplained disturbance of consciousness or temporary loss of nervous system control.</li>
+<li><strong>Mental health and substances:</strong> psychosis, bipolar disorder, severe personality disorder, substance dependence, and substance abuse within the past 2 years.</li>
+<li><strong>Diabetes</strong> that requires insulin or another glucose-lowering drug.</li>
+</ul>
+<p>The FAA can also disqualify for other conditions or medications that make flying unsafe.</p>
+<h3>Special issuance</h3>
+<p>With few exceptions, these conditions can be considered for certification. Through special issuance, the Federal Air Surgeon may grant an authorization if you show you can fly safely for its duration. Expect to provide records and test results. The authorization lasts a set period, may carry operating limits, and can require follow-up tests. Your certificate can’t outlast it, and renewal means showing again that you’re safe. <span class="src">14 CFR 67.401 · PHAK 17</span></p>
+<p>For a stable condition that won’t progress, such as certain vision or limb impairments, the FAA may grant a Statement of Demonstrated Ability instead, sometimes after a medical flight test. It doesn’t expire. An examiner can reissue your certificate while the condition hasn’t worsened. <span class="src">14 CFR 67.401(b) · PHAK 17</span></p>
+<p class="note">If any of this applies to you, gather your records and talk with an [[AME]] before you submit the application.</p>`,
+      viz: {"type":"skill","opts":{"id":"medical-classes"}},
+      kdr: {"k":"Commercial privileges last 12 months at any age. Captain privileges last 12 or 6. All periods start in the same exam month.","d":"At 30, you pass a second-class exam in April 2026. What are the last days for commercial and for private flying?","r":"Don’t add the private period onto the end of the commercial one. Both run from the exam month.","codes":["PA.I.A.K3"]} },
+
+
+
+
     { id: "med", label: "Medical certificates · 14 CFR 61.23, 61.53", title: "Medical certificates and BasicMed",
-      body: `<p>To solo or fly privately in a typical trainer you need at least a [[third-class medical certificate|Third-class medical certificate]] from an [[aviation medical examiner|AME]], unless you qualify for [[BasicMed]]. Get the exam early in training so a medical problem doesn’t surface after you’ve spent money on lessons. <span class="src">14 CFR 61.23 · AIM 8-1-1</span></p>
+      body: `<p>To solo or fly privately in a typical trainer you need at least a [[third-class medical certificate|Third-class medical certificate]] from an [[aviation medical examiner|AME]], unless you qualify for [[BasicMed]]. Get the exam early in training so a medical problem doesn’t surface after you’ve spent money on lessons. <a href="/lesson/gl17/classes">Medical classes and special issuance</a> explains the first- and second-class certificates and what happens if a condition disqualifies you. <span class="src">14 CFR 61.23 · AIM 8-1-1</span></p>
 <p><strong>Which birthday counts.</strong> Use your age on the examination date. For ordinary third-class privileges, count <strong>60 calendar months</strong> if under 40 or <strong>24</strong> if 40 or older. The first month you count is the month after your examination.</p>
 <p>If you were 39 on March 10, 2026, the ordinary period runs through March 31, 2031. At 40 on exam day, it would run through March 31, 2028. Check your certificate for any earlier limit. <span class="src">14 CFR 61.23(d)</span></p>
 <p><strong>Sport pilot privileges.</strong> By day, in an airplane that qualifies for sport pilot use, you can rely on a valid U.S. driver’s license instead of an FAA medical. This also applies to a private pilot flying under sport pilot limits. You must meet <strong>all four</strong> conditions.</p>
@@ -226,6 +262,18 @@ export default {
 };
 
 export const reasoning = {
+  "classes": {
+  "question": "A 45-year-old passed a first-class medical exam. Nine months later, which privileges does that certificate still cover?",
+  "why": "Commercial and private privileges. At 40 or older, airline captain privileges end after 6 calendar months. Commercial privileges continue through 12 months and private through 24.",
+  "change": "What changes if that pilot was 35 on the day of the exam?",
+  "answer": "Captain privileges last 12 months, ending together with commercial privileges. Private privileges last 60 months. The commercial period stays at 12.",
+  "find": "first class medical duration,second class medical expiration,special issuance,statement of demonstrated ability,disqualifying medical conditions",
+  "source": "14 CFR 61.23(d)"
+},
+
+
+
+
   "med": {
     question: "You pass a third-class medical exam on March 10, 2026, at age 39, and turn 40 in April. How long can you use it for private flying, and why?",
     why: "Through March 31, 2031. Your age on the exam date controls. Under 40, the certificate lasts through the end of the 60th month after the exam month, and a later birthday doesn’t shorten it.",

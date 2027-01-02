@@ -1,9 +1,68 @@
 // GL8 lesson text
 export default {
   sections: [
+    { id: "self", label: "Self-briefing · AC 91-92", title: "Conducting a self-briefing",
+      body: `<p>The FAA accepts that a self-briefing can satisfy the preflight requirement. Work from the big picture down to details, in the same order a briefer uses, so a showstopper turns up before you spend time on fuel math. <span class="src">AC 91-92 §7 · 14 CFR 91.103</span></p>
+<p>Follow one example: a two-hour VFR flight east from A to B, departing 14Z, with personal minimums of a 3,000 ft ceiling and 5 SM.</p>
+<h3>Before you open a map</h3>
+<p>Write down the route, altitude, departure time and time en route in UTC, plus candidate alternates. Every later step is judged against those times.</p>
+<h3>The order</h3>
+<ol><li><strong>Adverse conditions.</strong> Scan G-AIRMETs, SIGMETs, flight restrictions and closures. Here a turbulence advisory starts at 18Z, after you land.</li>
+<li><strong>Synopsis.</strong> Use the <a href="/lesson/gl8/charts">surface analysis and prog charts</a> to find what is driving the weather. A cold front moving south reaches the route near 18Z. That becomes your deadline.</li>
+<li><strong>Current conditions.</strong> Read METARs, radar, satellite and pilot reports at departure, en route and destination. Both fields are clear. You may skip this step if departure is over two hours away.</li>
+<li><strong>En route forecast.</strong> Step the <a href="/lesson/gl8/gfa">GFA</a> through climb, cruise and descent at the times you’ll be there.</li>
+<li><strong>Destination forecast.</strong> Include the hour before and after arrival. For a 16Z arrival, read 15Z to 17Z. Showers possible from 18Z leave little slack.</li>
+<li><strong>Winds aloft.</strong> Interpolate for your altitude. A sharp change along the route often marks a front.</li>
+<li><strong>NOTAMs and airspace.</strong> Read airport, special use airspace and [[TFR]] notices, then any ATC delays. B’s crosswind runway is closed. <span class="src">AC 91-92 §7.4</span></li></ol>
+<h3>Make the decision</h3>
+<p>Compare what you found with your [[personal minimums]], fuel needs and runway performance. The 14Z departure is a go with conditions: a latest takeoff time, an alternate south of the route and a point where you’ll turn around. Slide the same flight to 18Z and three items fail, so it’s a no-go.</p>
+<p>If your briefing is an hour old or the weather is questionable, get an abbreviated update just before takeoff. Even a narrow update covers new adverse conditions, changes since the last briefing and new flight restrictions. Call Flight Service when something doesn’t add up. <span class="src">AC 91-92 §7.5, §8.1</span></p>
+<h3>Common mistakes</h3>
+<ul><li>Reading only the two airport reports. Weather between stations can be worse, especially with a temperature–dew point spread of 3 °C or less.</li>
+<li>Checking the forecast for now instead of for the time you’ll arrive.</li>
+<li>Relying on cockpit weather for the briefing. FIS-B omits some products and older NOTAMs. <span class="src">AC 91-92 §7.7, §8.2</span></li></ul>`,
+      viz: {"type":"skill","opts":{"id":"self-brief"}},
+      kdr: {"k":"Brief from hazards and the big picture down to the details for your times.","d":"List the self-briefing steps in order.","r":"Clear reports at both airports can hide poor weather between them.","codes":["PA.I.C.K1","PA.I.C.K2","PA.I.C.R1","PA.I.C.S1"]} },
+
+    { id: "codes", label: "Weather codes · AWH 24", title: "METAR and TAF weather codes",
+      body: `<p>Weather groups are built from a small set of two-letter codes in a fixed order: <strong>intensity or proximity, descriptor, phenomenon</strong>. <code>-SHRA</code> is light rain showers and <code>+TSRA</code> is a thunderstorm with heavy rain. The same codes appear in a [[TAF]]. <span class="src">AWH 24.4.3.8</span></p>
+<table><tr><th>Part</th><th>Codes</th></tr>
+<tr><td>Intensity</td><td><code>-</code> light, no sign moderate, <code>+</code> heavy</td></tr>
+<tr><td>Proximity</td><td><code>VC</code> in the vicinity, 5–10 SM away</td></tr>
+<tr><td>Descriptor</td><td><code>TS</code> thunderstorm, <code>SH</code> showers, <code>FZ</code> freezing, <code>BL</code> blowing, <code>MI</code> shallow, <code>BC</code> patches</td></tr>
+<tr><td>Precipitation</td><td><code>RA</code> rain, <code>DZ</code> drizzle, <code>SN</code> snow, <code>PL</code> ice pellets, <code>GR</code> hail, <code>UP</code> unknown</td></tr>
+<tr><td>Obscuration</td><td><code>BR</code> mist, <code>FG</code> fog, <code>HZ</code> haze, <code>FU</code> smoke, <code>DU</code> dust, <code>VA</code> volcanic ash</td></tr>
+<tr><td>Other</td><td><code>SQ</code> squall, <code>FC</code> funnel cloud, <code>+FC</code> tornado</td></tr></table>
+<p>The intensity sign applies to precipitation. <code>-TSRA</code> is still a thunderstorm. When two kinds fall together, the most dominant comes first, as in <code>RASN</code>.</p>
+<h3>Sky, wind and visibility</h3>
+<ul><li><code>FEW</code>, <code>SCT</code>, <code>BKN</code> and <code>OVC</code> give cover, followed by height in hundreds of feet above ground. <code>VV</code> is vertical visibility into an obscured sky.</li>
+<li><code>CB</code> or <code>TCU</code> after a layer marks cumulonimbus or towering cumulus. A TAF uses only <code>CB</code>.</li>
+<li><code>CLR</code> means an automated station saw no layers at or below 12,000 ft. <code>SKC</code> is clear from an observer or in a TAF.</li>
+<li><code>00000KT</code> is calm and <code>VRB</code> is variable. <code>180V250</code> gives the swing in direction.</li>
+<li><code>M1/4SM</code> is less than a quarter mile. <code>P6SM</code> in a TAF is more than 6. <span class="src">AWH 24.4, 27.4</span></li></ul>
+<h3>Remarks</h3>
+<p>After <code>RMK</code>, times are usually minutes past the hour.</p>
+<ul><li><code>AO2</code>: automated station that tells liquid from frozen precipitation.</li>
+<li><code>PK WND 28045/15</code>: peak wind 280° at 45 kt at :15.</li>
+<li><code>WSHFT 30 FROPA</code>: wind shift at :30 from a frontal passage.</li>
+<li><code>RAB05E30</code>, <code>TSB25</code>: began (B) and ended (E).</li>
+<li><code>TS SE MOV NE</code>: storm to the southeast moving northeast. <code>LTG DSNT W</code> is lightning beyond 10 SM.</li>
+<li><code>CIG 005V010</code>: ceiling varying from 500 to 1,000 ft.</li>
+<li><code>PRESFR</code>, <code>PRESRR</code>: pressure falling or rising rapidly.</li>
+<li><code>SLP132</code>: sea-level pressure 1,013.2 mb. <span class="src">AWH 24.4.3.13</span></li></ul>
+<h3>Codes specific to forecasts</h3>
+<p><code>FM</code> starts a new period, <code>TEMPO</code> marks brief fluctuations and <code>PROB30</code> a 30 percent chance. <code>WS</code> is low-level wind shear and <code>NSW</code> means significant weather ends. The <a href="/lesson/gl8/taf">TAF lesson</a> covers how to use them.</p>
+<p><strong>Common misreads.</strong> <code>BR</code> is mist and <code>FU</code> is smoke. <code>M</code> means minus before a temperature but “less than” before visibility. <code>BKN009</code> is 900 ft, so count the zeros. And stopping at <code>RMK</code> can hide a storm moving toward the field.</p>`,
+      viz: {"type":"skill","opts":{"id":"wx-codes"}},
+      kdr: {"k":"Read a weather group as intensity, descriptor, then phenomenon.","d":"Decode -FZDZ and RMK TSB20.","r":"A minus sign before TSRA describes light rain on a real thunderstorm.","codes":["PA.I.C.K2a","PA.I.C.K2c"]} },
+
+
+
+
+
     { id: "brief", label: "Briefings · PHAK 13", title: "Weather briefings",
       body: `<p>A briefing pulls the products in this unit into one decision. Here you leave at 16Z on the 12th and return at 18Z. Home forecasts <code>TEMPO 1217/1219 2SM BR BKN008</code>: mist, 2 SM and an 800 ft ceiling at times between 17Z and 19Z.</p>
-<p>A pilot can self-brief or get help from Flight Service. Either way, you must gather all available information for the flight: weather, notices, restrictions, runway data, fuel and alternatives. <span class="src">14 CFR 91.103 · AC 91-92</span></p>
+<p>A pilot can self-brief or get help from Flight Service. Either way, you must gather all available information for the flight: weather, notices, restrictions, runway data, fuel and alternatives. The <a href="/lesson/gl8/self">self-briefing lesson</a> walks through one. <span class="src">14 CFR 91.103 · AC 91-92</span></p>
 <ul><li><strong>[[Outlook briefing]].</strong> For planning six or more hours ahead. Get a standard or abbreviated briefing closer to departure.</li>
 <li><strong>[[Standard briefing]].</strong> For an upcoming flight when you have no earlier information. Adverse conditions, including airport closures, come early, along with any VFR warning and the [[synopsis|Synopsis]]. Current conditions, forecasts, winds aloft and NOTAMs follow.</li>
 <li><strong>[[Abbreviated briefing]].</strong> To update earlier information or fill a specific gap. Give the source and time of the information you have and say what you need.</li></ul>
@@ -18,7 +77,7 @@ export default {
 <p>Read in groups. In a U.S. report, read the wind direction in degrees true and speed in knots. Then look for visibility in statute miles, any significant [[present weather]], cloud cover, temperature and dew point in °C, altimeter setting and remarks. <span class="src">AWH 24</span></p>`,
       viz: { type: "metar", opts: { kind: "metar", kinds: ["metar", "metar2"] } },
       body2: `<p><strong>Read a full report.</strong> The practice observation starts <code>METAR KDSM 121653Z</code>. At Des Moines, <code>BKN012 OVC030</code> puts the ceiling 1,200 ft above the field with overcast at 3,000 ft. <code>14012G20KT</code> gives wind from 140° true at 12 kt, gusting to 20. <code>3SM -RA BR</code> gives 3 statute miles in light rain and mist. <code>17/16</code> is only a 1 °C spread. <code>A2978</code> sets the altimeter to 29.78 inHg.</p>
-<p><strong>Common codes.</strong> <code>RA</code> rain, <code>DZ</code> drizzle, <code>SN</code> snow, <code>TS</code> thunderstorm, <code>SH</code> showers, <code>FZ</code> freezing, <code>BR</code> mist, <code>FG</code> fog, <code>HZ</code> haze, <code>FU</code> smoke. <code>VC</code> means in the vicinity, 5 to 10 SM from the airport. <code>VRB03KT</code> is variable wind at 3 kt and <code>00000KT</code> is calm. <span class="src">AWH 24</span></p>
+<p>The <a href="/lesson/gl8/codes">next lesson</a> decodes the full set of weather, sky and remarks codes.</p>
 <p><strong>Read the [[cloud cover]].</strong> The digits give hundreds of feet above the station, and the lowest broken or overcast layer sets the <a href="/lesson/gl7/cloud">ceiling</a>. In <code>FEW008 SCT015 BKN028 OVC060</code> that’s 2,800 ft. Add field elevation to compare with your altimeter: at a 1,200 ft field the base is near 4,000 ft MSL. <code>VV002</code> gives 200 ft of [[vertical visibility]] into an obscuration, an indefinite ceiling. <span class="src">AWH 24</span></p>
 <details class="worked"><summary>How much of the sky can an automatic station see?</summary><p>An [[ASOS]] has a cloud height sensor. An [[AWOS]] A reports only an altimeter setting. A broadcast that gives no cloud information can’t tell you the sky is clear. <span class="src">AIM 7-1-10 · AC 150/5220-16E</span></p><p><code>CLR</code> means the station detected no layers through 12,000 ft AGL. Clouds can be higher, or nearby but away from the sensor. <code>SKC</code> is a human observer’s clear sky report.</p><p><code>AUTO</code> after the time means the report was fully automatic. <code>COR</code> flags a correction. Look after <code>RMK</code> for <code>AO2</code> if the station can distinguish liquid from frozen precipitation, or <code>AO1</code> if it can’t. A station with that sensor can still have an observer. <span class="src">AWH 24</span></p></details>
 <details class="worked"><summary>Read the smaller groups in FAA Figure 12</summary><p><code>RAB35</code> means rain began at 35 minutes past the hour. <code>RAE45</code> would mean it ended at minute 45. A group like <code>R04/2200FT</code> means 2,200 ft of [[runway visual range|RVR]] on Runway 04. Older examples may omit the final <code>FT</code>.</p><p>Watch placement. A leading <code>M</code> in <code>M02/M05</code> means minus. A leading plus or minus before <code>TSRA</code> tells you how hard it’s raining in a thunderstorm. Keep clear even if the rain is light. <span class="src">AWH 24 · AIM 7-1</span></p></details>`,
@@ -26,7 +85,7 @@ export default {
     { id: "taf", label: "TAF · PHAK 13", title: "Reading a TAF",
       body: `<p><strong>Start with your arrival time in UTC.</strong> A terminal aerodrome forecast ([[TAF]]) covers 5 statute miles around the center of an airport’s runway complex for 24 or 30 hours. Scheduled TAFs are issued four times a day, and <code>AMD</code> marks an amendment.</p>
 <p>The issue time ends in Z. Read the day-hour pairs in <code>1112/1212</code> as 12Z on day 11 through 12Z on day 12. An ending hour of 24 means midnight at the <em>end</em> of that day.</p>
-<p><strong>Find the prevailing conditions.</strong> Start with the first wind group. Each <code>FM</code> replaces the prevailing forecast at a particular minute. <code>FM111500</code> starts at 1500Z on the 11th. <code>P6SM</code> means visibility over 6 statute miles. Read the same cloud heights as a METAR. <code>CB</code> marks cumulonimbus. <code>VCTS</code> puts a thunderstorm in the vicinity, 5 to 10 SM out, and <code>NSW</code> in a temporary group means no significant weather. <span class="src">AWH 27</span></p>
+<p><strong>Find the prevailing conditions.</strong> Start with the first wind group. Each <code>FM</code> replaces the prevailing forecast at a particular minute. <code>FM111500</code> starts at 1500Z on the 11th. <code>P6SM</code> means visibility over 6 statute miles. Read the same cloud heights as a METAR. <code>CB</code> marks cumulonimbus. <span class="src">AWH 27</span></p>
 <p><strong>Check what could overlap.</strong> In a National Weather Service (NWS) forecast, <code>TEMPO</code> warns of short changes, each up to one hour, together covering less than half the window. If the group lists rain and clouds but leaves out wind, keep the prevailing wind. Even a brief drop in visibility could cover your whole approach.</p>
 <p>For example, <code>10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008</code> gives a prevailing wind from 100° true at 6 kt, over 6 SM and scattered clouds at 2,000 ft. From 12Z to 14Z on the 11th, allow for temporary mist, 3 SM and an 800 ft ceiling. The wind stays the same. At <code>FM111500 16012G22KT P6SM SCT040 BKN090</code> the new wind is from 160° true at 12 kt gusting to 22.</p>
 <p><code>PROB30 1202/1205 3SM TSRA BKN030CB</code> means a 30% chance of the listed thunderstorm conditions from 02Z to 05Z on day 12. It gives no duration. Plan a way to stay clear, with enough fuel to use it. A <code>WS</code> group forecasts <a href="/lesson/gl7/llws">low-level wind shear</a>. <span class="src">AWH 27 · AIM 7-1</span></p>
@@ -47,7 +106,7 @@ export default {
 <h3>Put the numbers to work</h3>
 <p><strong>Compare the wind with your true course.</strong> Forecast winds aloft give the direction the wind blows from, in degrees true, with speed in knots. Suppose the 9,000 ft forecast is from 230° true at 21 kt. On a course of 230° true it’s a direct headwind. At 110 kt true airspeed you make 89 kt over the ground. Turn around to 050° and the same wind pushes you along at 131 kt. If your course is magnetic, convert one of them so both use the same north. <span class="src">AIM 7-1-5 · PHAK 16</span></p>
 <p>Read the forecast again where your route turns or the pattern on the map changes. The <a href="/lesson/gl8/fbcalc">next lesson</a> covers flying between two levels. <span class="src">PHAK 16</span></p>
-<p><strong>Use the temperature too.</strong> Air warmer than standard lowers performance. Air near or below freezing combined with visible moisture can put ice on the airplane. Find the <a href="/lesson/gl7/ts">freezing level</a> and keep clear of clouds and precipitation there. <span class="src">PHAK 11, 12</span></p>
+<p><strong>Use the temperature too.</strong> Air warmer than standard lowers performance. Air near or below freezing combined with visible moisture can put ice on the airplane. Find the <a href="/lesson/gl7/ice">freezing level</a> and keep clear of clouds and precipitation there. <span class="src">PHAK 11, 12</span></p>
 <h3>Legacy FB table for the knowledge test</h3>
 <p>The National Weather Service stopped issuing the coded FB table for the contiguous U.S., Alaska and Hawaii on November 3, 2026. The ACS still names it, and the FAA is phasing it out of knowledge tests during the first quarter of 2027. Learn to decode it for the test and use a current source for flight planning. <span class="src">ACS PA.I.C.K2e · Aviation Weather Center</span></p>
 <p>The header gives a <code>VALID</code> time and a <code>FOR USE</code> interval. Find the station row and follow it to the altitude column. Blank slots hold their place. Skipping one gives you the wind for the wrong altitude.</p>
@@ -95,6 +154,28 @@ export default {
 };
 
 export const reasoning = {
+  "self": {
+  "question": "Both airports are clear this morning, and a cold front reaches your route around 18Z. What should your briefing for a 14Z departure settle first?",
+  "why": "Whether anything hazardous overlaps your flight. Start with advisories and restrictions, then the synopsis. Here the turbulence advisory and front both arrive around 18Z, two hours after you land.",
+  "change": "A late passenger pushes departure to 18Z. How does the same briefing change your decision?",
+  "answer": "It becomes a no-go. You’d now meet the turbulence advisory, low ceilings en route and showers at arrival, with a crosswind on the one open runway.",
+  "find": "self-briefing, self brief, AC 91-92, briefing checklist, go no-go decision, preflight weather briefing order",
+  "source": "AC 91-92 §7.4"
+},
+
+  "codes": {
+  "question": "A METAR shows -SHRA. Which part tells you how hard it’s raining, and what kind of rain is it?",
+  "why": "The minus sign means light, and SH means showers. Weather groups run in order: intensity, descriptor, then the precipitation, here RA for rain.",
+  "change": "The next report shows VCTS. Where is the thunderstorm?",
+  "answer": "In the vicinity, between 5 and 10 statute miles from the station. Look in the remarks for its direction and movement.",
+  "find": "METAR codes, weather abbreviations, decode METAR, RMK remarks, FZRA, SHRA, BLSN, PK WND, PRESFR, SLP",
+  "source": "AWH 24.4.3.8"
+},
+
+
+
+
+
   "outlook": {
     question: "Your detour stays outside all the numbered severe weather areas on the outlook. What thunderstorm risk remains along the route?",
     why: "Ordinary thunderstorms can still form there. The numbered areas rank the risk of severe weather across a region over many hours, and any thunderstorm can close an airport.",

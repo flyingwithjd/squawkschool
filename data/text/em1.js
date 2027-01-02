@@ -1,5 +1,35 @@
 export default {
   sections: [
+    { id: "pattern", label: "Emergency approach · AFH 9, 18 · ACS PA.IX.B.K4", title: "Planning the emergency approach",
+      body: `<p>Without power, height and speed are all the energy you have. You can always get rid of extra height, but you can’t get any back. So plan to arrive a little high and spend the excess on purpose. <span class="src">AFH 9 · ACS PA.IX.B.K4</span></p>
+<p>At 1.5 NM per 1,000 ft, every half mile of path costs about 330 ft. A pattern with half a mile each of downwind, base and final uses about 1,000 ft. <span class="src">172SIM §3 Fig 3-1</span></p>
+<h3>Fly to a key position</h3>
+<ol>
+<li><strong>Hold one glide speed.</strong> Trim for it. Changing speed spoils your judgment of where you’ll land.</li>
+<li><strong>Pick a touchdown point partway into the field.</strong> Aiming at the near edge leaves no cushion.</li>
+<li><strong>Stay over the landing area.</strong> If you’re high, circle down above it using any mix of straight glides and spirals.</li>
+<li><strong>Arrive at a key position.</strong> This is a familiar spot, such as abeam your touchdown point at about pattern altitude or on base where the spot sits 45° off the nose. It’s a place to judge the rest of the approach, and it moves with wind and altitude.</li>
+<li><strong>Fly a normal power-off approach from there.</strong> Keep reassessing all the way down.</li>
+</ol>
+<p>A square pattern is optional. What matters is a stabilized final with the right speed and height. <span class="src">AFH 9</span></p>
+<h3>Adjust the pattern</h3>
+<p>Change the length of the path to match the height you have. <span class="src">AFH 9</span></p>
+<ul>
+<li><strong>Too high:</strong> move the base leg farther out or angle away from the field on base. S-turns also add path.</li>
+<li><strong>Too low:</strong> turn base early and angle in toward the field. Keep the flaps up.</li>
+<li><strong>Strong headwind on final:</strong> bring the base leg closer. The tailwind on downwind can also carry you too far, so start that turn early.</li>
+</ul>
+<h3>Shed extra height</h3>
+<p>A <a href="/lesson/fl5/fwd">forward slip</a> steepens the descent without adding speed, and you can take it out instantly. In the 172S, steep slips with more than 20° of flaps can make the elevator oscillate slightly. Lower flaps in stages, and save full flaps until you’re sure you won’t land short. Don’t retract flaps to reach the field, because the airplane will sink. <span class="src">AFH 9, 18 · 172SPHAUS-04 §4</span></p>
+<h3>Common mistakes</h3>
+<p><strong>Diving at the field.</strong> Eagerness to get down is a common fault. The extra speed turns into float and an overshoot. <strong>Stretching the glide.</strong> Raising the nose below best glide steepens the descent. <strong>Skidding onto final.</strong> Forcing a low turn with rudder invites a spin. On short final, give up on the exact spot and make a controlled landing. <span class="src">AFH 9, 18</span></p>`,
+      viz: {"type":"skill","opts":{"id":"emergency-pattern"}},
+      kdr: {"k":"Reach a key position with some height in hand, then adjust the base leg, flaps and slip.","d":"From 1,000 ft abeam your touchdown point, sketch the path you’d fly and where you’d lower flaps.","r":"Extending downwind with a tailwind or lowering flaps early can leave you short.","codes":["PA.IX.B.K4","PA.IX.B.K2c","PA.IX.B.R2","PA.IX.B.R4","PA.IX.B.S4"]} },
+
+
+
+
+
     { id: "fly", label: "Chair flying · C172S POH 3", title: "Engine failure flow: ABCDE",
       body: `<p>Say each step aloud and point to where you’d look or reach.</p>
 <ol>
@@ -25,6 +55,7 @@ export default {
       kdr: { k: "The 172S tank selector and fuel shutoff control different parts of the fuel path.", d: "With BOTH selected, which two controls could still keep fuel from reaching the cylinders?", r: "A windmilling propeller can look like a restart. It only proves the engine is turning.", codes: ["PA.IX.C.K1", "PA.IX.C.S2", "PA.IX.C.R1"] } },
     { id: "forced", label: "Chair flying · C172S POH 3", title: "Forced landing",
       body: `<p>Fly 70 KIAS flaps up or 65 KIAS flaps down. Set flaps before the master goes off, because the flap motor needs power. Touch down slightly tail low and brake heavily. <span class="src">172SIM §3 · AFH 18</span></p>
+<p>Next, <a href="/lesson/em1/pattern">plan the path</a> that gets you to the field.</p>
 <p><strong>Along the way,</strong> call Mayday on your current frequency, or on 121.5 MHz with 7700 if you can’t reach anyone (<a href="/lesson/gl9/help">how to call for help</a>). Switch the emergency locator transmitter ([[ELT]]) on before touchdown. <span class="src">AIM 6-3-1, 6-3-2 · 172SIM p. 3-15</span></p>
 <p><strong>With power</strong> for a [[precautionary landing]], inspect the field at 65 KIAS with 20° flaps, then land at 65 KIAS with full flaps. In a [[forced landing]] you get one approach. <a href="/procedures/precaution">Practice it →</a> <span class="src">172SIM §3</span></p>`,
       viz: { type: "chairfly", opts: { drills: ["forced"] } },
@@ -34,6 +65,19 @@ export default {
 };
 
 export const reasoning = {
+  "pattern": {
+  "question": "You’re 1,200 ft up, abeam your touchdown point, and the planned pattern is 1.5 NM long. Where will you be when you reach that point with flaps up?",
+  "why": "About 200 ft above it. At 1.5 NM per 1,000 ft, that path uses 1,000 ft. Move the base leg out, lower flaps or slip to lose the rest.",
+  "change": "On the next try you’re abeam the point with only 800 ft. How do you reshape the pattern?",
+  "answer": "Shorten it to about 1.2 NM. Turn toward the field early, angle in on base and delay the flaps.",
+  "find": "key position, emergency approach, power-off approach, base key, spiral over field, too high on forced landing, energy management engine out",
+  "source": "AFH 9 · ACS PA.IX.B.K4"
+},
+
+
+
+
+
   "fly": {
     question: "The engine quits in cruise in your 172S. What are your first two actions?",
     why: "Pitch for 68 KIAS and turn toward a reachable field. Best glide gives you the most choices, and every moment spent flying on while troubleshooting can carry you away from a good field.",

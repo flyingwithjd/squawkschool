@@ -4793,3 +4793,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .reader .study-reading > .why-reading:first-child { margin:0 0 24px; }
 .reader .study-reading > .why-reading + .study-tag + .prose { margin-top:12px; }
 /* ---- end curriculum ---- */
+
+/* ---- Curriculum: hands-on skill diagrams ---- */
+[data-viz=skill] { container:experiment / inline-size; min-width:0; }
+.skill-view .expt-choices { flex-wrap:wrap; }
+.skill-view .expt-choices button { flex:1 1 auto; min-width:56px; padding:5px 8px; overflow-wrap:normal; }
+.skill-view .expt-result { min-height:9em; }
+/* ---- end skill diagrams ---- */

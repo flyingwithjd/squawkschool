@@ -1,5 +1,10 @@
 // Cue revisions for gl17. Format: ./apply.js
 export default {
+  "classes": {"ask":"How long does a first-class medical cover airline captain, commercial and private privileges, and how can a pilot with a disqualifying condition still be certified?","at":"all the clocks start together","answer":"Captain privileges last 12 calendar months under 40 or 6 at 40 and older, commercial 12 at any age, and private 60 or 24, all from the exam month. Special issuance under § 67.401 can certify a pilot who shows safe performance.","tips":["Move the month slider, then compare ages and certificate classes."]},
+
+
+
+
   hyp: {"ask": "At 11,500 ft in a 172 with no oxygen aboard, you feel oddly cheerful and keep fumbling the fuel math. What is likely happening, and what do you do?", "at": "Act on the symptoms", "tab": 0, "answer": "Suspect hypoxia. Euphoria and poor calculation are early signs, even below the legal oxygen altitudes. Keep control and start an emergency descent toward an altitude below 10,000 ft MSL, clear of terrain. Tell ATC.", "tips": ["Compare the gold oxygen pairs at sea level and 13,000 ft, then raise the altitude to 25,000 ft.", "Compare the 20-minute and 40-minute flights and find where crew oxygen use begins."]},
   hv: {"ask": "What commonly triggers hyperventilation in flight, and how do you treat it once hypoxia has been addressed?", "at": "Stress is a common trigger", "answer": "An unexpected stressful situation can make you breathe faster without noticing. Deliberately slow the rate and depth of breathing or talk aloud calmly. Symptoms usually fade within a few minutes.", "tips": ["Compare High cabin with Nervous flier and On oxygen."]},
   ears: {"ask": "During descent a passenger’s ear pain keeps building despite swallowing and a gentle Valsalva. What do you do?", "at": "If a block develops in flight", "answer": "Level off and try again. If the pain remains, climb and retry. Once it clears, descend more slowly. Land as soon as possible if nothing helps.", "tips": ["Switch between Climb and Descent and watch the eardrum, then try Equalize.", "Compare Clear, Brow pain and Toothache."]},

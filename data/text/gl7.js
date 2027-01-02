@@ -1,6 +1,32 @@
 // GL7 lesson text
 export default {
   sections: [
+    { id: "ice", label: "Icing · AWH 20", title: "Structural icing and the freezing level",
+      body: `<p>Structural ice forms when <strong>supercooled water</strong>, liquid below 0 °C, strikes the airframe and freezes. It takes both visible moisture and freezing temperatures. The weight matters far less than the disturbed airflow: a coating as rough as coarse sandpaper can cut lift by 30 percent and add 40 percent drag. The wing then stalls at a higher speed. <span class="src">AWH 20.2, 20.3.10</span></p>
+<h3>Where icing happens</h3>
+<p>Start with the [[freezing level]], the lowest altitude where the air reaches 0 °C. Almost all icing occurs between 0 and −20 °C. For a rough estimate use 2 °C per 1,000 ft: 8 °C at a 1,000 ft field puts freezing near 5,000 ft MSL. Real lapse rates vary, so use the forecast from the icing G-AIRMET or the GFA icing layer. <span class="src">AWH 5.8, 20.3.4, 27.12</span></p>
+<ul><li><strong>Layer clouds</strong> usually hold icing in a band 3,000 to 4,000 ft thick that can stretch for a long way.</li>
+<li><strong>Towering clouds</strong> hold heavier icing through a greater depth.</li>
+<li><strong>Fronts</strong> account for most icing reports. Rain falling from warm air into freezing air below becomes freezing rain, made of [[supercooled large drops]].</li>
+<li><strong>Mountains</strong> make icing worse above crests and on the windward side, where terrain may block a descent. <span class="src">AWH 20.3.5–20.3.8</span></li></ul>
+<p>[[Clear ice]] tends to form above −10 °C, [[rime ice]] below −15 °C and [[mixed ice]] in between. An inversion can create several freezing levels, so warmer air may lie above you. <span class="src">AWH 20.3.4 · AIM 7-1-19</span></p>
+<h3>Recognizing it</h3>
+<p>Thin surfaces collect ice most efficiently, including small protrusions, the outer wing and the tail, which you can’t see. Watch the leading edges and windshield. Lost airspeed or climb, a vibrating antenna or odd handling are also signs. <span class="src">AC 91-74B</span></p>
+<h3>Escaping ice in a 172S</h3>
+<p>Flight into [[known icing]] is prohibited in the 172S. If you meet ice anyway:</p>
+<ol><li>Turn pitot heat on.</li>
+<li>Turn back or change altitude to get out of the icing air.</li>
+<li>Pull cabin heat full out and open the defroster.</li>
+<li>Watch for an unexplained RPM loss from an iced intake, and adjust throttle and mixture.</li>
+<li>Land at the nearest airport, or off airport if ice builds extremely fast.</li>
+<li>Leave the flaps up, approach at 65 to 75 KIAS and land in a level attitude. <span class="src">C172S POH 2, 3</span></li></ol>
+<p>With a quarter inch or more on the leading edges, expect a much higher stall speed and a longer roll. Extending flaps with ice on the tail can cost you elevator control.</p>
+<p><strong>The usual mistake</strong> is pressing on and hoping the ice stops. Icing is cumulative, so act at the first sign. A second mistake is assuming down is always warmer. In freezing rain the cold air is below, which is why you learn the temperature profile before takeoff. Once clear, report the icing to ATC. <span class="src">AWH 20 · AIM 7-1-19</span></p>`,
+      viz: {"type":"skill","opts":{"id":"icing-profile"}},
+      kdr: {"k":"Structural icing needs visible moisture and freezing air, mostly between 0 and −20 °C.","d":"Recite the first three steps for inadvertent icing in a 172S.","r":"In freezing rain, warmer air may be above you.","codes":["PA.I.C.K3i","PA.I.C.R1"]} },
+
+
+
     { id: "press", label: "Pressure and wind · PHAK 12", title: "Station plots and pressure systems",
       body: `<p>A <strong>station plot</strong> packs one station’s weather around a small circle. The shading inside the circle shows sky cover.</p>
 <p><strong>Start at the station circle.</strong> The shaft points toward the direction the air comes <em>from</em>, measured from true north on a surface analysis. At this station the wind is from 330° true, so the balloon moves toward 150°, to the southeast. A pennant counts 50 kt, a full barb 10 kt and a half barb 5 kt. Two circles with no shaft show calm. <span class="src">PHAK 12 · AWH 25</span></p>`,
@@ -83,7 +109,7 @@ export default {
 <p>A wind shift also changes your drift correction. Update the altimeter setting en route, because flying toward lower pressure on the old setting puts you lower than indicated. <span class="src">PHAK 8, 12</span></p>`,
       viz: [{ type: "front" }, { type: "front-chart" }],
       kdr: { k: "Ahead of a warm front, rising air can lower ceilings long before the surface boundary reaches the airport.", d: "The warm front stays west of the field. The overcast drops from OVC025 to OVC006. Each number gives hundreds of feet above the airport. How far did the ceiling fall?", r: "Even after the rain stops, a wind shift and gusts can leave you with too much crosswind.", codes: ["PA.I.C.K3e"] } },
-    { id: "ts", label: "Thunderstorms and icing · PHAK 12", title: "Thunderstorms and icing",
+    { id: "ts", label: "Thunderstorms · PHAK 12", title: "Thunderstorms",
       body: `<p><strong>Watch the air inside one cell.</strong> A thunderstorm needs moisture, unstable air and lift. Lift starts the air rising, and instability keeps it going. In the <strong>cumulus stage</strong> an updraft builds a towering cloud. One cell typically lives about 30 minutes.</p>
 <p>Falling precipitation drags air down, and evaporation cools it further. The <strong>mature stage</strong> begins when precipitation reaches the surface. Updrafts and downdrafts exist side by side, making it the most violent stage. In the <strong>dissipating stage</strong> downdrafts take over and cut off the supply of warm, moist air. Even then a cell can send a [[gust front]] across the airport. That leading edge of outflow can shift the runway wind suddenly, before a drop of rain falls. <span class="src">PHAK 12 · AWH 22</span></p>
 <p><strong>Leave room on the map.</strong> Stay at least <strong>20 NM</strong> from each thunderstorm, and farther from one that is growing or moving toward you. Hail, lightning, turbulence and outflow reach beyond the rain. <span class="src">AC 91-92 p. 15 · AIM 7-1-27</span></p>
@@ -92,12 +118,8 @@ export default {
 <li>Go around the whole area if storms cover 6/10 of it. Detour well clear of a [[squall line]] or wait. <span class="src">AIM 7-1-27</span></li></ul>
 <details class="worked"><summary>What can the rain hide?</summary><p>Inside a rain shaft, heavy rain and hail can disrupt an engine. A storm embedded in other clouds can be invisible. Even a tornado, a rotating column of air reaching the ground, may show only part of a funnel. Keep your distance even if you can see daylight beyond the rain. <span class="src">AWH 22</span></p></details>`,
       viz: [{ type: "tslife" }, {type: "ice-shapes"}],
-      body2: `<p><strong>Can you get wing ice without a storm?</strong> Yes. Quiet layers of cloud can hold supercooled water, liquid drops below freezing. Icing is most likely from 0 to −20 °C in visible moisture. <span class="src">AWH 20</span></p>
-<p><strong>Find the [[freezing level]]</strong>, the lowest altitude where the air reaches 0 °C. Using the standard 2 °C per 1,000 ft gives a rough estimate: 8 °C at a 1,000 ft field puts it near 5,000 ft MSL. Real lapse rates vary, so use the forecast height. An inversion can create more than one freezing level, with subfreezing air below a warmer layer. <span class="src">AWH 5.8, 25.4, 26</span></p>
-<p>Small drops in colder air freeze on impact and trap air in rough, white [[rime ice]]. Larger drops in warmer air flow back before freezing into [[clear ice]], or glaze. [[Mixed ice]] combines the two. All three disrupt airflow and raise stall speed.</p>
-<p><strong>Look below the cloud too.</strong> Freezing rain or drizzle can deliver supercooled large drops (SLD) well aft of the leading edge. <a href="/lesson/gl2/icing">Pitot heat</a> protects the probe alone, and the 172S prohibits flight into known icing. <span class="src">AWH 20 · C172S POH 2</span></p>
-<p><strong>If ice starts to build</strong> on a 172S, turn pitot heat on and turn back or change altitude to get out of the icing. Pull the cabin heat full out and open the defroster. Plan to land at the nearest airport, and leave the flaps retracted. <span class="src">C172S POH 3</span></p>`,
-      kdr: { k: "A thunderstorm’s downdraft spreads out at the surface. Its gust front can reach the runway before the rain.", d: "Sketch a detour at least 20 NM from each thunderstorm. Where would you leave extra room for growth and movement?", r: "Freezing drizzle can coat the wings even below cloud base. Pitot heat leaves the wings unprotected.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
+      body2: `<p><strong>Can you get wing ice without a storm?</strong> Yes. Any cloud or precipitation with liquid drops below freezing can coat a wing with [[rime ice]], [[clear ice]] or [[mixed ice]]. The <a href="/lesson/gl7/ice">icing lesson</a> covers where it forms and how to escape it. <span class="src">AWH 20</span></p>`,
+      kdr: { k: "A thunderstorm’s downdraft spreads out at the surface. Its gust front can reach the runway before the rain.", d: "Sketch a detour at least 20 NM from each thunderstorm. Where would you leave extra room for growth and movement?", r: "A gust front or hail can reach you well outside the visible rain.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
     { id: "scn", label: "Flight decisions", title: "Weather decisions",
       body: `<p>Start with a flight window, then use the new wind and cloud clues to decide whether you’d still go.</p>`,
       viz: { type: "scenario", opts: { set: "gl7" } },
@@ -106,6 +128,17 @@ export default {
 };
 
 export const reasoning = {
+  "ice": {
+  "question": "It’s 8 °C at sea level and the air cools 2 °C per 1,000 ft. Clouds run from 4,000 to 9,000 ft. Where in that cloud would you expect ice?",
+  "why": "Throughout the cloud. The freezing level is right at the 4,000 ft base, so the whole layer holds supercooled water. At 6,000 ft it’s −4 °C, which favors clear ice.",
+  "change": "An inversion puts −6 °C air near the ground under +4 °C air at 3,000 ft, and rain is falling. What happens if you descend to escape ice at 1,000 ft?",
+  "answer": "You stay in freezing rain all the way down. The above-freezing air is above you. Turning back toward where you came from is often the better exit.",
+  "find": "structural icing, airframe icing, freezing level, inadvertent icing encounter, icing escape, supercooled water, flaps up with ice",
+  "source": "AWH 20 · C172S POH 3"
+},
+
+
+
   "ts": {
     initial: {mode:"di"},
     question: "Why might the windsock swing around while a thunderstorm is still miles from the runway?",
@@ -121,7 +154,7 @@ export const reasoning = {
     why: "Clear ice spreads back over the wing and changes its shape. Water that stays liquid after impact flows aft before freezing, and the glossy coating is hard to see.",
     change: "Freezing drizzle falls below the cloud base along your route. What does that mean for a flight beneath the cloud?",
     answer: "The supercooled drops will freeze on the airplane there too. Avoid that route. If ice starts to form in a 172S, turn on pitot heat and turn back or change altitude.",
-    find: "clear ice vs rime ice, glaze ice, mixed icing, freezing drizzle below cloud, supercooled large drops, wing contamination, freezing level, inadvertent icing encounter",
+    find: "clear ice vs rime ice, glaze ice, mixed icing, wing contamination",
     source: "AWH 20 · 172S POH 2, 3",
   },
   "llws": {

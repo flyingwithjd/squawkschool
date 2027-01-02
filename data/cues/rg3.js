@@ -1,5 +1,10 @@
 // Cue revisions for rg3. Format: ./apply.js
 export default {
+  "ops": {"ask":"When must occupants wear parachutes for an intentional maneuver?","at":"each occupant must wear an approved parachute","answer":"When carrying anyone other than a crewmember and exceeding 60° of bank or 30° of nose-up or nose-down pitch.","tips":["Change the location, altitude and visibility for aerobatics. Then try Parachutes and Formation."]},
+
+
+
+
   "eq": {"tips":["Compare Fixed and Retractable, then open L in the list. Switch to FLAPS to see what night adds."]},
   "pre": {"tips":["Work out how much runway is left, then open N and R to see where each number comes from."]},
   "fuel": {"tips":["Compare Wind with Day to see where the margin went. Then try Night."]},

@@ -1,6 +1,37 @@
 // GL9 lesson text · Emergency procedures. Sources: AFH (FAA-H-8083-3C) Ch 18; C172S POH Sec 3 (facts only); AIM 6-1 to 6-3; 14 CFR 91.3, 91.207.
 export default {
   sections: [
+    { id: "partial", label: "Partial power · C172S POH 3 · AFH 18", title: "Partial power loss",
+      body: `<p>An engine can keep running and still give too little power. That’s harder to judge than a clean failure, because the power you have now may be gone in a minute. <span class="src">AFH 18 · ACS PA.IX.C.K1</span></p>
+<p><strong>Recognize it.</strong> Listen and look for roughness, vibration, surging, falling RPM, unstable fuel flow, or a climb that won’t come. On a carbureted engine, a gradual RPM drop can be <a href="/lesson/gl2/induct">carburetor ice</a>. The fuel-injected 172S has no carburetor heat. If its air filter clogs, an alternate air door opens by itself at a cost of about 10% power. <span class="src">PHAK 7 · AFH 18 · 172SPHAUS-04 §7</span></p>
+<h3>First moves</h3>
+<ol>
+<li>Lower the nose as needed to keep a safe airspeed. Just after takeoff, head for a landing area ahead as you would after a <a href="/lesson/gl9/eft">complete failure</a>.</li>
+<li>Turn toward a landing area.</li>
+<li>Check the basics: fuel selector, fuel quantity, fuel shutoff, mixture, fuel pump and magnetos.</li>
+<li>Note whether you can hold altitude. That answer decides where you can go.</li>
+</ol>
+<p>Keep troubleshooting brief. Control of the airplane comes first. <span class="src">AFH 6, 9, 18</span></p>
+<h3>172S rough engine checks</h3>
+<ul>
+<li><strong>Slight roughness:</strong> suspect fouled spark plugs. Try L and R briefly. If one side loses clear power, lean to the normal cruise setting. If that doesn’t clear it in several minutes, try richer. Still rough? Go to the nearest airport on BOTH.</li>
+<li><strong>Sudden roughness or misfiring:</strong> suspect a magneto. Identify it with L and R. Try other power settings and a richer mixture. If BOTH won’t run acceptably, use the good magneto and go to the nearest airport.</li>
+<li><strong>Fuel flow drops just before power is lost:</strong> the engine-driven pump may have failed. Turn the auxiliary fuel pump on and land as soon as practical.</li>
+<li><strong>Fuel flow fluctuating more than 1 gallon per hour:</strong> suspect fuel vapor, common on hot days. Turn the pump on and adjust the mixture. If needed, select the other tank.</li>
+</ul>
+<p>For low oil pressure, see <a href="/lesson/gl9/systems">system malfunctions</a>. <span class="src">172SPHAUS-04 pp. 3-31, 3-32 · 172SIM p. 3-20</span></p>
+<h3>Decide where to go</h3>
+<p><strong>Holding altitude with steady power:</strong> head for the nearest suitable airport and tell ATC. Route yourself near open ground in case the engine quits.</p>
+<p><strong>Getting worse, or no airport close:</strong> make a precautionary landing while you still have power to inspect a field and adjust the approach. The 172S procedure uses 65 KIAS with 20° flaps to look the field over.</p>
+<p><strong>Unable to hold altitude:</strong> fly it as a forced landing to a site within gliding range. Use whatever power remains to improve the approach, and be ready to lose it. The FAA generally advises shutting the engine and fuel off just before touchdown. <span class="src">AFH 18 · 172SPHAUS-04 pp. 3-8, 3-24</span></p>
+<p>The usual mistake is continuing toward home because the engine is still running. Waiting turns a precautionary landing into a forced one. <span class="src">AFH 18</span></p>`,
+      viz: {"type":"skill","opts":{"id":"partial-power"}},
+      kdr: {"k":"Keep flying speed, head for a landing area, then troubleshoot. Whether you can hold altitude shapes the choice.","d":"Match each symptom to its 172S check: slight roughness, sudden misfire, sudden drop in fuel flow.","r":"Relying on an unreliable engine to cross terrain with no landing options.","codes":["PA.IX.C.K1","PA.IX.C.R1","PA.IX.C.R2","PA.IX.C.R3"]} },
+
+
+
+
+
     { id: "kinds", label: "Emergency landings · AFH 18", title: "Forced, precautionary and ditching landings",
       body: `<p><strong>Could flight continue?</strong> That question sorts emergency landings. If continuing is possible but unwise, a planned landing is a [[precautionary landing|Precautionary landing]]. When you can no longer keep flying and must land immediately, it’s a [[forced landing|Forced landing]]. Either can happen at an airport or away from one. Either on water is also a [[ditching|Ditching]]. <span class="src">AFH 18</span></p>
 <p><strong>Land early when you have the choice.</strong> With power still available you can inspect the site, adjust the approach and go around. Pilots who wait on a rough engine, worsening weather or low fuel often turn a precautionary landing into a forced one. <span class="src">AFH 18</span></p>
@@ -21,7 +52,7 @@ export default {
       body: `<p><strong>Know your reach.</strong> A 172S glides about <strong>1.5 NM per 1,000 ft</strong> in still air (<a href="/lesson/fl6/emer">best glide</a>). From 3,000 ft that’s 4.5 NM. A 20 kt headwind cuts groundspeed from 70 to 50 kt and range to 4.5 × 50 ÷ 70, about 3.2 NM. You’d cross a field 3 NM ahead with only 200 ft left, too little to set up an approach. <span class="src">172SIM §3 Fig 3-1 · AFH 18</span></p>
 <p><strong>Read the wind</strong> from smoke, dust, wind turbines or the pattern on a lake. Favor landing into it. <span class="src">AFH 9</span></p>
 <p><strong>Choose an area, then a spot.</strong> From high up, pick a general area and narrow it down as details appear. Weigh wind, field size and slope, and obstacles on final. Skip a clearing you can reach only by diving over trees. Change your mind once at most. <span class="src">AFH 18</span></p>
-<p><strong>Arrive with height to spare.</strong> Maneuver to reach a normal downwind or base position at about pattern altitude. Adjust by moving the base leg and the turn to final, and use flaps or a slip to lose extra height. Never stretch the glide. <span class="src">AFH 9, 18</span></p>`,
+<p><strong>Arrive with height to spare.</strong> You’ll practice shaping the glide to the field in <a href="/lesson/em1/pattern">planning the emergency approach</a>. <span class="src">AFH 9, 18</span></p>`,
       body2: `<p><strong>Roads</strong> often have wires alongside or across them. Look for poles, which show where wires run, and for traffic. <span class="src">AFH 18</span></p>
 <p><strong>Trees.</strong> Pick low, closely spaced trees with dense crowns. Use full flaps, head into the wind and touch at minimum speed in a nose-high attitude so both wings and the belly meet the crowns together. Keep the fuselage away from heavy trunks. <span class="src">AFH 18</span></p>
 <h3>Ditching a 172S</h3>
@@ -43,7 +74,8 @@ export default {
 <p><strong>Height goes fast.</strong> From 400 ft, descending at 900 ft/min, you lose 15 ft every second. Six seconds of hesitation costs 90 ft. Fly the approach first. Secure fuel and ignition or make a call only if time allows. <span class="src">AFH 18 · C172S POH 3</span></p>`,
       body2: `<p><strong>The turn back</strong> has two separate problems. In still air, a half circle leaves you flying parallel to the runway, well off to one side. Turning and lining up both cost height. In the traditional FAA example, the engine quits at 300 ft [[AGL]]. At a steady 1,000 ft/min down, that height would last just 18 seconds. If four seconds pass before a turn begins, only 14 remain. At 3° per second the heading changes just 42°. The half circle shows what would happen with much more height. The FAA uses this shallow turn to show why it fails: a slow turn takes too long and covers too much ground. Any workable turnback would need a steeper bank. <span class="src">AFH 18</span></p>
 <p>Pulling harder to tighten the turn increases load factor and stall speed. An [[accelerated stall|Accelerated stall]] this low can leave no room to recover. If you departed into wind, returning in the opposite direction also means landing with a tailwind. <span class="src">AFH 18</span></p>
-<p>The FAA considers a low-altitude [[turnback|Turnback]] an unacceptable risk for student pilots, low-time pilots and pilots who haven’t trained for it. An experienced pilot who wants to know whether a particular airplane can make it learns that with an instructor at a safe altitude. Brief landing areas ahead with your instructor before takeoff. <span class="src">AFH 18</span></p>`,
+<p>The FAA considers a low-altitude [[turnback|Turnback]] an unacceptable risk for student pilots, low-time pilots and pilots who haven’t trained for it. An experienced pilot who wants to know whether a particular airplane can make it learns that with an instructor at a safe altitude. Brief landing areas ahead with your instructor before takeoff. <span class="src">AFH 18</span></p>
+<p>If the engine keeps running weakly, see <a href="/lesson/gl9/partial">partial power loss</a>.</p>`,
       viz: [{ type: "experiment", opts: { id: "escape" } }, { type: "turn-cost" }],
       kdr: { k: "After power loss in a climb, lowering the nose promptly protects airspeed.", d: "Sketch a half circle starting along the runway centerline. In still air, where would you finish?", r: "A low turnback is unsafe for students. A harder pull raises stall speed.", codes: ["PA.IX.B.K1", "PA.IX.B.K2a", "PA.IX.B.K2c"] } },
     { id: "descent", label: "Emergency descent · AFH 18", title: "Emergency descent",
@@ -103,7 +135,7 @@ export default {
 <p>In the 172S, pull the alternate static source on. On the G1000, also close the vents and pull cabin heat and air on. Readings can shift by up to 4 kt and 30 ft in the round-gauge airplane or 11 kt and 50 ft in the G1000, so use the correction table in Section 5. <span class="src">172SIM §§3, 5 · 172SPHBUS §§3, 5</span></p>
 <p><strong>Airspeed alone drops to zero.</strong> The pitot inlet is blocked and its drain is open. Turn on pitot heat and fly by attitude and power. <span class="src">PHAK 8</span></p>
 <p><strong>Low oil pressure.</strong> With normal oil temperature, the sender or relief valve may be at fault. Land at the nearest airport. With zero pressure and rising temperature, expect engine failure: reduce power immediately, pick a forced-landing field and use only the power needed to reach it. <span class="src">C172S POH Sec 3 · AFH 18</span></p>
-<p><strong>Rough engine.</strong> Sudden roughness or misfiring usually means magneto trouble. Switch briefly to each magneto to find the bad one. If the engine won’t run acceptably on BOTH, select the good magneto and go to the nearest airport. <span class="src">C172S POH 3</span></p>`,
+<p>Rough running and misfiring are covered in <a href="/lesson/gl9/partial">partial power loss</a>.</p>`,
       viz: [{ type: "emergflow", opts: { set: "sys" } }, { type: "worked", opts: { example: "gl9/systems" } }],
       body2: `<h3>Display and other failures</h3>
 <p><strong>Blank screen or bad data?</strong> Fly by the outside horizon first. If one G1000 screen fails, display backup (reversionary) mode shows the essential instruments on the other. Red X’s over the attitude display on both screens mean the shared source has failed, so use the standby attitude indicator. The 172S checklist has you confirm the related circuit breakers are in, resetting an open one only once. <span class="src">172SPHBUS-04 p. 3-21 · Instrument Flying Handbook 11</span></p>
@@ -145,6 +177,19 @@ export default {
 };
 
 export const reasoning = {
+  "partial": {
+  "question": "Your engine is fading and you’re slowly sinking. The airstrip 7 NM away looks just reachable on the power you have. What are you betting on if you pass up the field?",
+  "why": "That the engine keeps running the whole way. The airstrip is beyond your 4.5 NM glide, so if the engine quits en route you’ll come down in the trees. The field is in reach either way.",
+  "change": "Suppose instead the engine runs a little rough but holds altitude easily. Where do you go?",
+  "answer": "To the nearest suitable airport, here the airstrip. Run the rough engine checks, tell ATC and keep forced-landing options in view along the way.",
+  "find": "partial power loss, partial engine failure, rough engine, engine running rough, misfire, fouled spark plugs, fuel vapor, loss of power",
+  "source": "AFH 18 · 172SPHAUS-04 §3"
+},
+
+
+
+
+
   "door": {
     question: "How can a door that opens only a few inches lead to a loss of control?",
     why: "By distracting the pilot. The noise pulls your eyes to the latch, and an unnoticed bank or pitch change close to the ground can become a loss of control.",

@@ -1,5 +1,29 @@
 export default {
   sections: [
+    { id: "arrive", label: "Tower arrival · AIM 4-3-2", title: "Arriving at a towered airport",
+      body: `<p>At a towered airport the controller decides who lands next. To space airplanes out, the controller stretches or shortens their patterns. That plan works only if you fly the path you were given and say early when you can’t. <span class="src">AIM 4-3-5, 4-4-13</span></p>
+<h3>From the first call to parking</h3>
+<ol>
+<li><strong>Listen, then call.</strong> Copy the ATIS and call Tower about 15 miles out: “Squawk Tower, Skyhawk Four Two Six, one five miles southeast, three thousand five hundred, with information Delta, inbound full stop.” Two-way contact starts when the reply includes your call sign. “Aircraft calling, standby” doesn’t count, so stay outside Class D airspace. <span class="src">AIM 4-2-3, 4-3-2, 3-2-5</span></li>
+<li><strong>Join as directed.</strong> Expect “enter left downwind,” “enter right base” or “make straight-in.” Unless told otherwise, turn left. Enter at the published pattern altitude, usually 1,000 ft above the ground. If told to report a point, call when you reach it. <span class="src">AIM 4-3-2, 4-3-3 · Pilot/Controller Glossary</span></li>
+<li><strong>Fit the sequence.</strong> “Number two, follow the Cherokee” puts you behind that airplane. Answer “traffic in sight” or “negative contact.” “Extend downwind” carries you past your usual base turn to open a gap. “Make short approach” means turning in early for a short final. <span class="src">AIM 4-4-13 · Pilot/Controller Glossary</span></li>
+<li><strong>Get cleared.</strong> A sequence number isn’t permission to land. Wait for “Runway Two Seven, cleared to land.” For practice, ask for the option as you enter downwind. “Cleared for the option” lets you choose a touch-and-go, stop-and-go, low approach, missed approach or full stop. Tell Tower promptly about any delay on the runway. <span class="src">AIM 4-3-2, 4-3-23 · 14 CFR 91.129(i)</span></li>
+<li><strong>Exit and call Ground.</strong> Turn off where Tower says, or at the first available taxiway. Once fully past the hold line, stop unless you have further instructions. Switch to Ground when told: “Squawk Ground, Skyhawk Four Two Six, clear of Runway Two Seven on Bravo, taxi to the ramp.” <span class="src">AIM 4-3-21, 4-2-3</span></li>
+</ol>
+<h3>What to read back</h3>
+<ul>
+<li>Runway assignments, including left, right or center, in your first readback of a landing, takeoff or taxi clearance.</li>
+<li>Altitudes and headings the controller assigns.</li>
+<li>Every runway hold-short instruction. Controllers are required to obtain that readback.</li>
+</ul>
+<p>Acknowledge everything else, including frequency changes, and put your call sign in every reply. Repeating the numbers lets the controller catch a misheard one. <span class="src">AIM 4-4-7, 4-2-3, 4-3-18</span></p>
+<h3>When it goes wrong</h3>
+<p>If you’re closing on the traffic ahead, shallow S-turns can help. Tell Tower before anything bigger, Don’t make a 360° turn in the pattern without telling the controller first, except in an emergency. If an instruction is unsafe, say “unable.” If you’re unsure what you heard, ask right away. If you’re nearing the runway without a landing clearance, ask for one, and go around if it doesn’t come. On a go-around with no other instructions, overfly the runway, climb to pattern altitude and rejoin on crosswind. <span class="src">AIM 4-3-5, 4-4-7 · 14 CFR 91.123 · Pilot/Controller Glossary</span></p>`,
+      viz: {"type":"skill","opts":{"id":"tower-arrival"}},
+      kdr: {"k":"The tower sets your sequence, and only a landing clearance lets you land. Read back the runway with your call sign.","d":"Say the whole arrival aloud: inbound call, entry readback, “number two,” landing clearance and the call to Ground.","r":"Saying “traffic in sight” before you’ve found it leaves you following an airplane you can’t see.","codes":["PA.III.A.K2","PA.III.A.S2","PA.III.A.S3","PA.III.B.K1","PA.III.B.S6","PA.III.A.R1"]} },
+
+
+
     { id: "ctaf", label: "CTAF · AIM 4-1-9", title: "Using CTAF to find traffic",
       body: `<p>Turn each call into a place to look. “Left downwind Runway Two Seven” puts the caller south of the runway, flying east. Use the <a href="/lesson/rc1/call">standard calls</a> yourself from 10 miles out through leaving the runway.</p>
 <p><strong>Find the frequency.</strong> The common traffic advisory frequency ([[CTAF]]) is on the chart and in the Chart Supplement. It may be a [[UNICOM]], a MULTICOM, a part-time tower’s frequency or, in Alaska, a flight service station. Airports with no tower, flight service or UNICOM use MULTICOM 122.9. <span class="src">AIM 4-1-9</span></p>
@@ -30,13 +54,23 @@ export default {
       viz: [{ type: "worked", opts: { example: "ap7/twr" } }, { type: "readback" }],
       body2: `<p><strong>Listen for the limit.</strong> In “Runway Two Seven, taxi via Bravo, hold short of Runway One Eight,” 27 is the destination and 18 is the first stop. Each crossing needs its own clearance and a <a href="/lesson/gl4/incursion">full readback</a>. With 813FW also on frequency, answer only to your own call sign. <span class="src">AIM 4-2-4, 4-3-18</span></p>
 <p><strong>On the runway.</strong> “Line up and wait” is not a takeoff clearance. The FAA has found that a significant number of pilots read it back correctly and then took off without clearance. Wait for “cleared for takeoff.” If the wait drags on, call: “Tower, Skyhawk Eight Three One Foxtrot Whiskey, holding in position Runway Two Seven.” <span class="src">AIM 5-2-5</span></p>
-<p><strong>In the pattern,</strong> the tower sets the sequence. Expect instructions like “enter right downwind Runway Two Seven,” “extend downwind” for spacing, “make short approach,” or an instruction to follow traffic you have in sight. “Cleared for the option” lets you choose a touch-and-go, stop-and-go, low approach, missed approach or full stop. Don’t make a 360° turn for spacing without telling the controller. <span class="src">AIM 4-3-2, 4-3-5, 4-3-23, 4-4-13</span></p>
-<p>You need “cleared to land” before landing, and you remain responsible for seeing and avoiding traffic after you get it. <span class="src">14 CFR 91.113, 91.129(i)</span></p>`,
+<p><strong>Coming back.</strong> The next page walks through <a href="/lesson/ap7/arrive">a full towered arrival</a>. Even with “cleared to land,” you remain responsible for seeing and avoiding traffic. <span class="src">14 CFR 91.113, 91.129(i)</span></p>`,
       kdr: { k: "Taxi instructions can name your departure runway without authorizing entry. Listen for a separate clearance to enter it.", d: "As Skyhawk 831FW, read back the taxi instructions to Runway 27 via Bravo, holding short of Runway 18.", r: "A similar call sign can make another pilot’s clearance sound like yours. Ask the controller to verify before acting.", codes: ["PA.III.A.K2", "PA.II.D.S1", "PA.III.A.S3", "PA.III.A.R4"] } },
   ],
 };
 
 export const reasoning = {
+  "arrive": {
+  "question": "Tower says “Number two, follow the Cherokee ahead on downwind.” What do you need to do before you accept, and may you land behind it?",
+  "why": "Find the Cherokee first, then report “traffic in sight.” You may follow it, but you still need “cleared to land” before touching down. If you can’t see it, say “negative contact” so the controller can help.",
+  "change": "Instead Tower says “make short approach,” and you’re 300 ft high with no flaps out. What do you say?",
+  "answer": "If you can’t set up a stable approach, say “Unable short approach” with your call sign. An early refusal lets the controller resequence you.",
+  "find": "tower arrival, arriving at a towered airport, inbound call to tower, extend downwind, number two follow, make short approach, cleared for the option, cleared to land, readback, what to read back, negative contact, traffic in sight, call ground after landing, go around tower",
+  "source": "AIM 4-3-2, 4-4-7 · Pilot/Controller Glossary"
+},
+
+
+
   "ctaf": {
     question: "You hear “left downwind Runway Two Seven, full stop.” Where do you look, and why keep scanning after you find that airplane?",
     why: "Look south of the runway for an eastbound airplane. Keep scanning because CTAF reveals only the pilots transmitting on it. Another airplane may be on the wrong frequency or have no radio.",

@@ -1,6 +1,25 @@
 // FL8 lesson text · Takeoffs and landings. Sources: AFH FAA-H-8083-3C ch 6, 9; ACS FAA-S-ACS-6C PA.IV; generic POH wording.
 export default {
   sections: [
+    { id: "faults", label: "Landing faults · AFH 9", title: "Fixing common landing faults",
+      body: `<p>Most landing faults come from arriving with the wrong speed or misjudging height. Small errors caught early are fixable. The throttle is your best tool, because power adds lift and slows the sink without raising the angle of attack. Whenever a safe landing is in doubt, go around. <span class="src">AFH 9</span></p>
+<h3>In the roundout</h3>
+<p><strong>High roundout.</strong> Cause: rounding out too fast or too soon, often from looking too close to the nose. Cue: you’re flying level well above the runway. Fix: with adequate airspeed, hold the pitch attitude until the airplane starts down again, then finish the roundout. Add a little power if needed. Don’t push the nose down. If you’d need to lower it much, go around. <span class="src">AFH 9</span></p>
+<p><strong>Late or rapid roundout.</strong> Cause: looking too far ahead, then hauling back. Cue: the ground rushes up and the pull is abrupt, which can cause an [[accelerated stall|Accelerated stall]]. Fix: apply power promptly and positively before the stall. Land normally if plenty of runway remains. Otherwise go around. <span class="src">AFH 9</span></p>
+<p><strong>Floating.</strong> Cause: excess speed on final, often from diving at the aiming point. Cue: the airplane skims along past your touchdown point. Fix: raise the nose gradually as speed decays. If you can’t land in the first third of the runway, or you drift sideways, go around. <span class="src">AFH 9</span></p>
+<p><strong>Ballooning.</strong> Cause: thinking you’re sinking too fast and pulling up too quickly. Cue: the airplane climbs while speed runs out. Fix: for a slight balloon, add power to cushion the landing, keep straight with rudder and close the throttle after touchdown. In a crosswind, lower the upwind wing further. For a large balloon, go around before the stall. <span class="src">AFH 9</span></p>
+<h3>At and after touchdown</h3>
+<p><strong>Wheelbarrowing.</strong> Cause: a fast, flat touchdown followed by forward pressure. Cue: weight rides on the nosewheel, braking is weak and the airplane tends to swerve. Fix: smoothly apply back pressure. If runway and conditions permit, go around promptly. <span class="src">AFH 9</span></p>
+<p><strong>Hard landing.</strong> Cause: too much sink at touchdown, often from a slow approach or chopping the power. Cue: the airplane settles fast with the nose high. Fix: add power early to slow the sink. The impact can load the gear to three or four times the airplane’s weight, so have a hard landing inspected before flying again. <span class="src">AFH 9 · 14 CFR 91.7</span></p>
+<p><strong>Drift or crab at touchdown.</strong> Cause: too little crosswind correction, or none. Cue: the centerline slides sideways or the nose points off the runway heading. Touching down that way puts heavy side loads on the gear. Fix: use the wing-low method from <a href="/lesson/fl8/xwind">crosswind landings</a>. If you’ve already touched down drifting, apply aileron toward the high wing and stop any swerve with rudder. <span class="src">AFH 9</span></p>
+<p>Bounces and porpoising are covered with <a href="/lesson/fl4/dec/view/2">go-arounds</a>.</p>`,
+      viz: {"type":"skill","opts":{"id":"landing-faults"}},
+      kdr: {"k":"Power cushions a slow, sinking airplane. Excess speed causes floating, and forcing the airplane on loads the nosewheel.","d":"Name the cause and the fix for floating, ballooning and wheelbarrowing.","r":"Trying to salvage a poor landing close to the ground can end in a stall or a nosewheel strike.","codes":["PA.IV.B.K1","PA.IV.B.K3","PA.IV.B.R2a","PA.IV.B.R3a"]} },
+
+
+
+
+
     { id: "normal", label: "Takeoff · AFH 6 · ACS PA.IV.A", title: "Normal takeoff and climb",
       body: `<p><strong>Brief the departure.</strong> Before you line up, know that the runway is long enough for today’s weight, wind and temperature, with margin to spare. Pick a point along the runway by which you should be airborne, and decide where you could land ahead if the engine failed after liftoff. Look for traffic on final and on the runway, and give a departing heavy airplane’s wingtip vortices time to clear. <span class="src">AFH 6 · AIM 7-4</span></p>
 <p><strong>Ground roll.</strong> Confirm the runway number, line up on the centerline and add full power smoothly. Early in the roll, confirm that the engine is making power and the airspeed is rising. In a 172S the engine should run smoothly at about 2,300–2,400 RPM. High power and low speed yaw the nose left, so hold enough right rudder to track straight. <span class="src">C172S POH 4 · AFH 6</span></p>`,
@@ -57,7 +76,7 @@ export default {
 <li><strong>Lower the nosewheel gently</strong> as speed drops. Steer with rudder, then brake smoothly with light back pressure to keep weight on the mains. If the tires skid, release pressure.</li>
 <li><strong>Keep flying</strong> until you’re at taxi speed. Do the after-landing checklist once clear of the runway.</li>
 </ol>
-<p>Forcing a fast airplane onto the runway can cause a bounce, covered in <a href="/lesson/fl4/dec/view/2">the go-around unit</a>. Hot, high conditions and tailwinds raise your groundspeed and lengthen the landing. <span class="src">AFH 9 · C172S POH 4</span></p>
+<p>If the roundout goes wrong, see <a href="/lesson/fl8/faults">common landing faults</a>. Hot, high conditions and tailwinds raise your groundspeed and lengthen the landing. <span class="src">AFH 9 · C172S POH 4</span></p>
 <p><strong>On the private pilot test,</strong> hold the published approach speed, or no more than 1.3 times the landing-configuration stall speed (V<sub>S0</sub>) if none is published, within +10/−5 kt with the gust correction added. Touch down on the specified point or up to 400 ft beyond it. <span class="src">ACS PA.IV.B</span></p>`,
       kdr: { k: "Start the roundout 10 to 20 ft up, bring power to idle and keep adding back pressure until the main wheels touch.", d: "Sketch the aiming point and touchdown point. How would extra speed affect the gap?", r: "A steady aiming point can hide excess speed. An unstable approach calls for a go-around.", codes: ["PA.IV.B.K1", "PA.IV.B.S7", "PA.IV.B.S10", "PA.IV.B.R3a", "PA.IV.B.K2", "PA.IV.D.K2", "PA.IV.F.K2", "PA.IV.M.K2", "PA.IV.B.R4", "PA.IV.D.R4", "PA.IV.F.R4", "PA.IV.M.R4", "PA.IV.B.R5", "PA.IV.D.R5", "PA.IV.M.R5", "PA.IV.D.K1", "PA.IV.F.K1", "PA.IV.D.R2", "PA.IV.F.R2", "PA.IV.M.R2", "PA.IV.D.R6", "PA.IV.F.R6", "PA.IV.M.R6"] } },
     { id: "short", label: "Short field · AFH 6, 9 · ACS PA.IV.E, F", title: "Short-field takeoff and landing",
@@ -114,6 +133,19 @@ export default {
 };
 
 export const reasoning = {
+  "faults": {
+  "question": "You pull back too quickly in the roundout and the airplane balloons upward. What happens to your airspeed, and why is that dangerous?",
+  "why": "Airspeed drops quickly. The airplane is gaining height just as it nears a stall, so it may soon fall back from higher up. Cushion a slight balloon with power and go around from a large one.",
+  "change": "The same balloon happens in a gusty crosswind. What changes about your crosswind correction?",
+  "answer": "You need more of it. At the lower airspeed the wind has a greater effect, so lower the upwind wing further and hold opposite rudder. If the airplane drifts or you’re unsure, go around.",
+  "find": "landing faults, ballooning, floating on landing, high flare, late flare, wheelbarrowing, hard landing, side load, faulty landing",
+  "source": "AFH 9"
+},
+
+
+
+
+
   "normal": {
     question: "Partway down the runway the engine sounds strong and you’re accelerating, but the airspeed needle hasn’t moved. What do you do, and why?",
     why: "Reject the takeoff. Without airspeed you can’t confirm that the wing has enough speed to fly or know when to raise the nose. Noise and passing scenery don’t measure airspeed, and every second you wait uses stopping distance.",

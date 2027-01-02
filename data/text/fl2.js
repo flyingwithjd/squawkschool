@@ -1,5 +1,27 @@
 export default {
   sections: [
+    { id: "energy", label: "Energy management · AFH 4", title: "Energy management",
+      body: `<p>An airplane stores energy in two forms: <strong>altitude</strong> and <strong>airspeed</strong>. Together they make up its total energy. Thrust adds energy and drag removes it. <span class="src">AFH 4</span></p>
+<ul><li><strong>The throttle controls total energy.</strong> Set thrust above drag and the total grows. Set it below drag and the total shrinks.</li>
+<li><strong>The elevator controls how that energy is split.</strong> Pull back to trade speed for altitude. Push forward to trade altitude for speed.</li></ul>
+<p>Neither control owns altitude or airspeed by itself. You use them together: the throttle sets how much energy you have, and the elevator decides where it goes. <span class="src">AFH 4</span></p>
+<h3>Diagnosing an error</h3>
+<p>Read altitude and airspeed together and compare both with your targets.</p>
+<ul><li><strong>Same direction means a total energy error.</strong> Fix it with the throttle.</li>
+<li><strong>Opposite directions mean a distribution error.</strong> You have about the right total in the wrong split. Fix it with the elevator. <span class="src">AFH 4</span></li></ul>
+<h3>Correcting each combination</h3>
+<ul><li><strong>High and fast:</strong> reduce throttle. Ease back gradually to slow down, then descend.</li>
+<li><strong>Low and slow:</strong> add throttle. Ease forward gradually to regain speed, then climb.</li>
+<li><strong>High and slow:</strong> push forward and leave the throttle alone. You descend and accelerate together.</li>
+<li><strong>Low and fast:</strong> pull back and leave the throttle alone. You climb and slow down together. <span class="src">AFH 4</span></li></ul>
+<p>When only one reading is off, use both controls. Low but on speed, add throttle and ease back. Fast but on altitude, reduce throttle and ease back. Once you’re back on target, reset power and trim. <span class="src">AFH 4</span></p>
+<h3>The usual mistakes</h3>
+<p><strong>Fixing altitude without looking at speed.</strong> Pulling back when you’re low and slow buys a moment of height with speed you can’t spare. Pushing down when you’re high and fast only turns extra height into extra speed.</p>
+<p><strong>Letting it get very slow.</strong> Deep in the <a href="/lesson/gl3/drag">region of reversed command</a>, induced drag can be so high that even full throttle leaves nothing to spare. The way out is to lower the nose first to gain speed, then use power to climb. Close to the ground there may not be room, so catch these errors early. <span class="src">AFH 4</span></p>`,
+      viz: {"type":"skill","opts":{"id":"energy-map"}},
+      kdr: {"k":"The throttle controls total energy. The elevator splits it between altitude and airspeed.","d":"You’re 100 ft low and 10 kt fast. Name the type of error and the control that fixes it.","r":"Pulling back when low and slow trades away the speed you need.","codes":["PA.I.F.K3","PA.IV.B.K1","PA.VII.A.R1"]} },
+
+
     { id: "att", label: "Attitude flying · AFH 3", title: "Attitude flying and straight-and-level flight",
       body: `<p>Straight-and-level flight, turns, climbs and descents are the four fundamentals. Your first job is to notice small changes before the airplane gets far from where you want it.</p>
 <p><strong>Set the attitude</strong> using the outside picture. Compare the cowling with the natural horizon for pitch. Compare the wings with it for bank. Pick a distant point ahead as a heading reference, then keep scanning for traffic. A sloping ridge or a cloud bank can give you a false horizon. <span class="src">AFH 3</span></p>
@@ -30,7 +52,8 @@ export default {
       body: `<p><strong>Climb.</strong> Clear the area. Raise the nose to the climb attitude and apply full power together, adding right rudder to stay coordinated. Adjust pitch to hold climb speed, then trim. Maintain a lookout around the nose.</p>
 <p>Use the <a href="/lesson/vs1/unmarked">climb speeds</a> for the job: in the 172S at sea level, 74 KIAS for best rate (VY) or 62 KIAS for best angle (VX). <span class="src">172SPHAUS-04 p. 4-5</span></p>
 <p><strong>Lead the level-off.</strong> Say you want to stop climbing at 3,500 ft. The airplane keeps climbing for a moment as the flight path curves back toward level. For a first estimate of how many feet to lead by, take 10% of the climb rate in feet per minute. At 500 fpm, start easing the nose down about 50 ft before the target. For 3,500 ft, that means about 3,450 ft. Hold altitude as you let the airplane accelerate, set cruise power as you reach the desired speed, check coordination and trim. <span class="src">AFH 3</span></p>
-<p><strong>Descend.</strong> Clear the area below and ahead. For a normal constant-speed descent in the same configuration, ease the power back and adjust pitch to keep the speed you want. If you’re descending too rapidly at that speed, add a little power while adjusting pitch to hold speed. Then retrim. Begin leveling off <em>above</em> the target altitude, adding cruise power as you raise the nose to the level attitude. <span class="src">AFH 3, 4</span></p>`,
+<p><strong>Descend.</strong> Clear the area below and ahead. For a normal constant-speed descent in the same configuration, ease the power back and adjust pitch to keep the speed you want. If you’re descending too rapidly at that speed, add a little power while adjusting pitch to hold speed. Then retrim. Begin leveling off <em>above</em> the target altitude, adding cruise power as you raise the nose to the level attitude. <span class="src">AFH 3, 4</span></p>
+<p>Power and pitch work as a pair. <a href="/lesson/fl2/energy">Energy management</a> explains why and shows how to fix altitude and speed errors together.</p>`,
       viz: { type: "worked", opts: { example: "fl2/climb" } },
       kdr: { k: "For a first estimate of level-off lead in feet, divide the climb rate in feet per minute by ten.", d: "Sketch a 500 fpm climb to 3,500 ft. Mark where the level-off begins and explain why it starts early.", r: "A high nose can hide traffic ahead. Include the view around the nose in your climb scan.", codes: ["PA.I.F.K3"] } },
   ],
@@ -44,6 +67,16 @@ export default {
 
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
+  "energy": {
+  "question": "You’re below your target altitude and slower than your target speed. What happens if you just pull back?",
+  "why": "You gain a little altitude and get even slower. Being low and slow means you’re short of total energy, and the elevator can only move energy around. Add throttle to replace what’s missing.",
+  "change": "Now you’re just as low, but faster than your target speed. What changes?",
+  "answer": "Pull back and leave the throttle set. Your total energy is about right, so trading the extra speed for altitude fixes both errors at once.",
+  "find": "energy management,total energy,energy state,pitch and power,pitch for airspeed,power for altitude,high and fast,low and slow,high and slow,low and fast,throttle and elevator,trade speed for altitude,energy error",
+  "source": "AFH 4"
+},
+
+
   "att": {
     question: "You turn the yoke to the right. How can you check the roll before you look at the instruments?",
     why: "Compare each wingtip with the horizon. The right wing drops and the left wing rises. That tilt is bank. Look at the nose against a distant point to judge a change in heading.",

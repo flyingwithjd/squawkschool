@@ -1,5 +1,13 @@
 // Cue revisions for gl8. Format: ./apply.js
 export default {
+  "self": {"ask":"List the main parts of a standard self-briefing in order.","at":"Adverse conditions.","answer":"Adverse conditions, synopsis, current conditions, en route forecast, destination forecast, winds aloft, then NOTAMs, airspace and delays.","tips":["Step through the briefing for a 14Z departure. Then switch to 18Z and compare."]},
+
+  "codes": {"ask":"Decode +TSRA and the remark PK WND 27042/18.","at":"fixed order","answer":"Thunderstorm with heavy rain. The peak wind since the last report was from 270° at 42 kt, 18 minutes past the hour.","tips":["Pick a group and slide through its codes. Then try Test yourself."]},
+
+
+
+
+
   sources: {
     ask: "Where do you get a weather briefing before flight, and who can help with weather once you’re airborne?",
     at: "Before departure",

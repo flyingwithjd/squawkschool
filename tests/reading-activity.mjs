@@ -66,7 +66,7 @@ await diagramTest(async ({p,press,width})=>{
     await tap('[data-nav="'+nav+'"]');
     await get(button).waitFor();
     assert.match(await get(button).textContent(),/Continue/);
-    assert.match(await p.locator("main").innerText(),/Page 1 of 18 · The five major components/);
+    assert.match(await p.locator("main").innerText(),/Page 1 of 19 · The five major components/);
     await tap(button);
     await get(".ramp-figure").waitFor();
     await p.waitForFunction(([s,y])=>Math.abs(document.querySelector(s).getBoundingClientRect().top-y)<3,[mark,top]);
