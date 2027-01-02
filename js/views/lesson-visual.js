@@ -59,7 +59,7 @@ const views = {
   "gl11/pic": ["Before flight", "After an emergency"],
   "gl7/circ": ["Wind flow", "Pressure"],
   "gl7/press": ["Station plot", "Wind barb"],
-  "gl7/ts": ["Life cycle", "Wing icing"],
+  "gl7/ice": ["Temperature profile", "Wing icing"],
   "gl7/front": ["Cross section", "Surface chart"],
   "gl7/fog": ["How fog forms", "View on final"],
   "gl7/precip": ["Visibility", "Warm layer"],

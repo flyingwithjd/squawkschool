@@ -139,7 +139,7 @@ export const diagrams = [
   ["gl7/front","front","Cloud layers ahead of a front",["gl7-25"],{"kind":"warm"}],
   ["gl7/front","front-chart","Surface chart",["gl7-26"]],
   ["gl7/ts","tslife","Air currents in a thunderstorm",["gl7-28"],{"initial":{"mode":"ma"}}],
-  ["gl7/ts","ice-shapes","Ice forming on a wing",["gl7-30"],{"initial":{"mode":"rime"}}],
+  ["gl7/ice","ice-shapes","Ice forming on a wing",["gl7-30"],{"initial":{"mode":"rime"}}],
   ["gl7/circ","pressure-compare","Pressure readings at two airports",["gl7x-03"],{"initial":{"mode":"msl"}}],
   ["gl7/front","front","Pressure as a front approaches",["gl7x-04"]],
   ["gl7/local","localwind","Local winds and turbulence",["gl7x-06"]],
@@ -181,7 +181,7 @@ export const diagrams = [
   ["gl7/precip","worked","Visibility along Runway 27",["gl7t-08"],{"initial":1}],
   ["gl7/mass","experiment","Air over a new surface",["gl7t-09"]],
   ["gl7/front","front","Ahead of a warm front",["gl7t-10"],{"kind":"warm"}],
-  ["gl7/ts","ice-shapes","Ice beyond the leading edge",["gl7t-11","gl7v-01"],{"initial":{"mode":"clear"}}],
+  ["gl7/ice","ice-shapes","Ice beyond the leading edge",["gl7t-11","gl7v-01"],{"initial":{"mode":"clear"}}],
 ];
 
 applyPractice({ comparisons, entries, situations }, rev);
