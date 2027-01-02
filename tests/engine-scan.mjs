@@ -34,8 +34,10 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
   const values=()=>root.locator(".oil-value").allTextContents();
   const panel=v=>press(root.locator('[data-v="'+v+'"]'));
   await fit(root);
+  // The lesson opens on the oil warning its question describes.
+  assert.equal(await sel.inputValue(),"sender");
   await press(root.getByRole("button",{name:"Next case"}));
-  assert.equal(await sel.inputValue(),"climb");
+  assert.equal(await sel.inputValue(),"lowoil");
   if(process.env.MOTION){
     await sel.selectOption("lowoil");
     await p.waitForFunction(()=>document.querySelector(".oil-value").textContent==="0 PSI");

@@ -5,9 +5,10 @@ const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const D = await import("../data/index.js"); const PI = (await import("../data/pageindex.js")).default;
 const gl2 = PI.lessons.gl2.map((x) => x[0]); const N = gl2.length;
+const { PATH } = await import("../data/path.js"); const ends = PATH.gl2.blocks.slice(0, -1).map((x) => x[0]);
 const bq = Object.values(D.QUESTIONS).find((q) => D.secKey(q) === `gl2/${gl2[0]}`);
 const seed = { v: 1, created: Date.now(), notes: {}, sims: [], settings: { newPerSession: 12 }, items: { [bq.id]: { n: 1, h: [{ t: Date.now() - 1e8, ok: false, c: "sure" }], due: Date.now() - 1 } }, blind: { [bq.id]: { t: Date.now() - 1e8, last: Date.now() - 1e8, conf: "sure", n: 1, k: 0, kd: 0, done: null } },
-  lessons: { gl2: { visited: Date.now(), at: "11", read: gl2.slice(0, 11), cp: { check1: { end: "secctl", done: 1, ok: 3, n: 3, t: 1 }, check2: { end: "refuel", done: 1, ok: 2, n: 4, t: 1 }, check3: { end: "icing", skip: 1, t: 1 } } } } };
+  lessons: { gl2: { visited: Date.now(), at: "11", read: gl2.slice(0, 11), cp: { check1: { end: ends[0], done: 1, ok: 3, n: 3, t: 1 }, check2: { end: ends[1], done: 1, ok: 2, n: 4, t: 1 }, check3: { end: ends[2], skip: 1, t: 1 } } } } };
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL", m); } else console.log("  ok", m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const sizes = [[390, 844, true], [744, 1133, true], [1440, 900, false]];
@@ -15,7 +16,7 @@ for (const [w, h, touch] of sizes) {
   console.log(`# ${w}x${h}`);
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch && w < 600 }); const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
   await pg.addInitScript((s) => { try { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); } catch (e) {} }, seed);
-  const go = async (r) => { await pg.goto(BASE + r); await pg.waitForTimeout(1100); };
+  const go = async (r) => { await pg.goto(BASE + r); await pg.waitForTimeout(1100); await pg.locator(".prog-lab").first().waitFor({ state: "attached", timeout: 8000 }).catch(() => {}); };
   const info = () => pg.evaluate(() => { const q = (s) => document.querySelector(s); const r = (e) => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x * 10) / 10, y: Math.round(x.y * 10) / 10, w: Math.round(x.width * 10) / 10, h: Math.round(x.height * 10) / 10, r: x.right }; };
     const t = q(".prog-trig"); return { lab: q(".prog-lab").textContent, ttl: q(".prog-ttl").textContent, exp: t.getAttribute("aria-expanded"), menuHidden: q(".prog-menu").hidden, trig: r(t), labR: r(q(".prog-lab")), chev: r(q(".prog-chev")), prog: r(q(".prog")), h2y: q(".sec h2") ? r(q(".sec h2")).y : 0, bar: q(".prog-bar > i").style.width, url: location.pathname.replace(/\/$/, "") }; });
   // ---- GL2 page 12, closed
@@ -48,7 +49,7 @@ for (const [w, h, touch] of sizes) {
   await pg.locator(".prog-trig").click(); await pg.waitForTimeout(300);
   ok(JSON.stringify(o.trig) === JSON.stringify(c.trig) && JSON.stringify(o.chev) === JSON.stringify(c.chev) && JSON.stringify(o.labR) === JSON.stringify(c.labR), "controls do not jump when the menu opens");
   const rows = await pg.evaluate(() => [...document.querySelectorAll(".prog-list > li > .prog-row")].map((r) => ({ cls: r.className, ic: r.querySelector(".ic").textContent, t: r.querySelector(".t").textContent, st: r.querySelector(".st").textContent.trim(), cur: r.getAttribute("aria-current") })));
-  const nChecks = 3;   // the fourth group ends at the wrap-up
+  const nChecks = ends.length;   // the last group ends at the wrap-up
   ok(rows.length === N + nChecks + 1, `lists ${N} pages + ${nChecks} quick checks + wrap-up (${rows.length})`);
   ok(await pg.locator("ul.prog-list").count() === 1 && await pg.locator("ul.prog-list > li").count() === rows.length, "list semantics: ul > li > button");
   ok(rows.filter((r) => r.cur === "step").length === 1 && rows.find((r) => r.cur === "step").t === PI.lessons.gl2[11][2] && /\bon\b/.test(rows.find((r) => r.cur).cls), "current page is highlighted and aria-current");

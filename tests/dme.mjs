@@ -13,6 +13,9 @@ if(process.env.BROWSER)await diagramTest(async({open,fit,press})=>{
   const f=await open("gl14/gps/view/3",".dme-triangle");
   const alt=()=>f.locator(".stage svg").getAttribute("aria-label");
   const change=(i,n)=>f.locator("input").nth(i).fill(String(n));
+  // The lesson opens on the circle its question describes.
+  assert.match(await alt(),/1.41 NM.*Constant range.*0 kt/);
+  await press(f.locator(".chip").nth(0));
   assert.match(await alt(),/1.41 NM.*71 kt/);
   await change(0,0);
   assert.match(await alt(),/1.00 NM.*Overhead.*0 kt/);

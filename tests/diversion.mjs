@@ -27,6 +27,9 @@ if(process.env.BROWSER)await diagramTest(async({open,p,fit,press,touch})=>{
   const chart=f.locator(".stage>svg");
   const caption=()=>f.locator(".caption").innerText();
   await fit(f);
+  // The lesson opens on the lost-procedures tab.
+  assert.equal(await f.locator(".chips button").nth(2).getAttribute("aria-pressed"),"true");
+  await press(f.locator(".chips button").first());
   await press(t("soft"));
   await press(t("twr"));
   assert.match(await caption(),/first-try score 0/i);

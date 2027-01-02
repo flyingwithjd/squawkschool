@@ -99,9 +99,12 @@ try {
   assert.ok(asked.every(id => secKey(QUESTIONS[id]) === page1));
   console.log(page1, wrap.length, "wrap-up and", practiceIds.length, "practice answers");
 
-  await go("/review", '.recall-lead[data-kind="later"]');
+  // A miss leads with an offer to revisit it and lists the next review below.
+  const {items: graded} = await saved();
+  const missed = asked.some(id => graded[id].h?.at(-1)?.ok === false);
+  await go("/review", missed ? '.recall-lead[data-kind="revisit"]' : '.recall-lead[data-kind="later"]');
   assert.equal(await one(".qtext").count(), 0);
-  assert.match(await one(".recall-lead").innerText(), /Lesson questions/);
+  assert.match(await one(missed ? ".recall-later" : ".recall-lead").innerText(), /Lesson questions/);
   await go("/drill/" + unread.t, "main a.btn.pri");
   assert.equal(await one(".qtext").count(), 0);
   assert.match(await one("main").innerText(), /Finish page/);
@@ -116,10 +119,15 @@ try {
   const {items} = await saved();
   const due = Math.max(...asked.map(id => items[id].due));
   await pg.addInitScript(time => { Date.now = () => time; }, due + 1);
-  await go("/review", ".qtext");
+  // Review opens from the hub and asks one question per due topic.
+  await go("/review", '.recall-lead[data-kind="lesson"] .btn.pri');
+  const start = one(".recall-lead .btn.pri");
+  const dueCount = Number((await start.innerText()).match(/\d+/)[0]);
+  await start.tap();
   const reviewed = await answerSet();
-  assert.equal(reviewed.length, Math.min(5, asked.length));
-  assert.ok(reviewed.every(id => asked.includes(id)));
+  assert.ok(dueCount > 0 && dueCount <= asked.length);
+  assert.equal(reviewed.length, dueCount);
+  assert.ok(reviewed.every(id => secKey(QUESTIONS[id]) === page1));
   console.log("Waiting and due reviews passed for", reviewed.length, "questions. Unread drill linked to", target);
 
   // Finish page two before the random exam can put its questions on a timer.

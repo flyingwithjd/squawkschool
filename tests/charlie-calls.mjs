@@ -125,9 +125,9 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.equal(await pressed("Departure"),"true");
   await chart(true,true);
   await press(p.locator(".study-nav [aria-label='Check yourself']"));
-  assert.match(await ask.innerText(),/different point on the way out of Pine/);
+  assert.match(await ask.innerText(),/Pine has no tower.*arrival and departure/);
   await press(ask.locator(".answer-toggle"));
-  assert.match(await ask.locator(".why-change").innerText(),/satellite airport with an operating tower/);
+  assert.match(await ask.locator(".why-change").innerText(),/satellite airport inside Class C. It has an operating tower/);
   await press(ask.getByRole("button",{name:"Find in text"}));
   assert.match(await p.locator(".study-focus").innerText(),/What if you start inside Charlie or Delta/);
 });

@@ -82,7 +82,7 @@ await diagramTest(async({p,touch,open,press,fit})=>{
   assert.match(await ask.innerText(),/COM 1 and NAV 1.*BUS 2/);
   await press(ask.locator(".answer-toggle"));
   assert.match(await ask.innerText(),/audio panel loses power.*COM 2 MIC and NAV 2.*in clouds/s);
-  assert.match(await ask.locator(".why-change").innerText(),/standby battery.*flaps/);
+  assert.match(await ask.locator(".why-change").innerText(),/standby battery.*configure for landing/);
   await press(ask.getByRole("button",{name:"Find in text"}));
   assert.match(await p.locator(".study-focus").innerText(),/Why does the switch order matter/);
 });

@@ -56,7 +56,8 @@ await diagramTest(async({p,press,fit})=>{
   await press(crossing.locator('[data-v="head"]'));
   assert.equal(await crossing.locator('[data-v="head"]').getAttribute("aria-pressed"),"true");
   await visit("gl3/vortex",".wake-flow",/3 kt from left/);
-  const wake=await visit("wx3/wake",".wake-flow",/Go-around.*Climbing/);
+  const wake=await visit("wx3/wake",".wake-flow",/Both land.*beyond the jet/);
+  await button(wake,"Go-around");
   const jet=wake.getByRole("slider",{name:"Jet position"});
   for(const t of [0,32,45,72,100]){
     await jet.fill(String(t));
@@ -196,13 +197,14 @@ await diagramTest(async({p,press,fit})=>{
   await button(heat,"Reset example");
   await check(heat,/Intact muffler/);
   await visit("gl17/mot/2",".cabinheat",/Crack in muffler.*Exhaust entering/);
-  await visit("ap1/num",".runway-ends",/Runway 36 on 003° magnetic/);
+  await visit("ap1/num",".runway-ends",/Runway 18 on 183° magnetic/);
   await visit("ap5/bcn",".airport-lighting",/Medium intensity/);
   await visit("gl15/land/2",".airport-lighting",/1 white.*3 red/);
   await visit("gl15/def",".nightclock",/19:45.*19:30.*20:00/);
 
   const stripes=await visit("ap2/elem",".rwy-plan");
-  assert.equal(await stripes.locator("select").inputValue(),"8");
+  assert.equal(await stripes.locator("select").inputValue(),"12");
+  await press(stripes.locator('[aria-label="Markings"] [data-v="thresh"]'));
   assert.equal(await stripes.locator('[aria-label="Markings"] .on').getAttribute("data-v"),"thresh");
   const arrows=await visit("ap2/disp",".rwy-plan");
   assert.equal(await arrows.locator('[aria-label="Markings"] .on').getAttribute("data-v"),"disp");

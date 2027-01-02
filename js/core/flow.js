@@ -180,6 +180,12 @@ export function guidedSet(lid, step, pool, now = Date.now()) {
     const fresh = own.length ? owed.some(c => own.includes(c)) : !extra.some(id => get(id)?.n);
     const more = fresh ? extra.filter(id => usable(id) && !get(id)?.n && !core.includes(id)) : [];
     if (core.length || more.length) return [...core, ...more.slice(0, Math.max(0, Math.max(STOP_MAX, core.length) - core.length))];
+    // Someone who skipped the pages holding this stop's concepts still gets
+    // a question or two on what they did read.
+    if (!wrap && step.size && !pool.some(id => get(id)?.n) && step.pages.some(sid => !R.has(lid + "/" + sid))) {
+      const open = authoredFirst(pool.filter(id => usable(id) && !get(id)?.n && QUESTIONS[id].lesson === lid));
+      if (open.length) return open.slice(0, Math.min(2, step.size));
+    }
     // Returning to a finished stop: only concepts that are due come back.
     return own.filter(c => standing(c, now).isDue).map(c => nextQuestion(c, usable, now)).filter(Boolean);
   }

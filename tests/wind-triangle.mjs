@@ -145,6 +145,10 @@ try {
     }
     await p.goto(home+"/lesson/wx2/wca");
     await v.locator("input").nth(3).waitFor();
+    // The lesson opens with the direct crosswind its question describes.
+    assert.deepEqual(await values(),["010°","10.5° right","108.2 kt"]);
+    await check();
+    await fill(1,60);
     assert.deepEqual(await values(),["009°","9.1° right","98.6 kt"]);
     await check();
     if(width<=600)await tap(btn("Wind triangle"));
