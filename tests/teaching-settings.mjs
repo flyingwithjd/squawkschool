@@ -144,9 +144,9 @@ await diagramTest(async({p,press,fit})=>{
   await button(valley,"Ridge");
   await check(valley,/West wind.*danger to the east/);
   await visit("gl7/cloud/2",".cloud-field",/Towering cumulus/);
-  const fog=await visit("gl7/fog",".fogt",/Advection fog/);
-  await button(fog,"Radiation");
-  await check(fog,/Radiation fog/);
+  const fog=await visit("gl7/fog",".fogt",/Radiation fog/);
+  await button(fog,"Advection");
+  await check(fog,/Advection fog/);
   await visit("gl7/ts",".tsl",/Dissipating/);
   const ice=await visit("gl7/ts/2",".ice-shapes",/Clear ice/);
   await button(ice,"Rime");
