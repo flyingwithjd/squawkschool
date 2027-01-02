@@ -36,6 +36,9 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
     await fit(f);
   };
   const slide=n=>f.locator("input[type=range]").fill(String(n));
+  // The lesson opens two seconds into the level-off.
+  await check(/12 seconds\. Actual \+10 fpm, VSI \+260 fpm/);
+  await slide(2);
   await check(/Actual \+490 fpm, VSI \+240 fpm/);
   await pick("ivsi");
   await check(/Actual \+490 fpm, IVSI \+470 fpm/);
