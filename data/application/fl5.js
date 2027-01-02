@@ -38,13 +38,13 @@ export const situations = {
 export const diagrams = [
   ["fl5/fwd","slip","Managing height in a forward slip",["fl5-01","fl5-17"]],
   ["fl5/fwd","slip","Heading and track in a forward slip",["fl5-02"],{"draft":{"slip":{"mode":"fwd","kt":0}}}],
-  ["fl5/fwd","slip","Slipping in a left crosswind",["fl5-03","fl5-19"],{"draft":{"slip":{"mode":"fwd","kt":-8}}}],
+  ["fl5/fwd","slip","Slipping in a left crosswind",["fl5-03"],{"draft":{"slip":{"mode":"fwd","kt":-8}}}],
   ["fl5/fwd","slip","Lining up for touchdown",["fl5-07"],{"mode":"side"}],
   ["fl10/other","worked","A turn to final runs wide",["fl5-11"]],
   ["fl5/what","slip","How a slip differs from a crab",["fl5-13"],{"mode":"fwd"}],
   ["fl5/what","slip","Nose alignment in a crosswind",["fl5-14"],{"mode":"side"}],
   ["fl5/what","slip","Glidepath in a forward slip",["fl5-15"],{"draft":{"slip":{"mode":"fwd","kt":0}}}],
-  ["gl2/fuellim","fuellim","A slip with little fuel left",["fl5-18"],{"draft":{"qL":8,"qR":0,"flight":"slip"}}],
+  ["gl2/fuellim","fuellim","A slip with little fuel left",["fl5-18","fl5-19"],{"draft":{"qL":8,"qR":0,"flight":"slip"}}],
 ];
 
 applyPractice({ comparisons, entries, situations }, rev);

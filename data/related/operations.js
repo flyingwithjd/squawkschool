@@ -175,7 +175,7 @@ export default {
     ["gl9/terrain", "Why might the best-looking field inside the glide circle still be hard to reach?", "A still-air glide circle assumes a direct path. Add a 10 kt headwind here and the field 6 NM away falls outside your range. You also need height to turn, clear obstacles and line up.", 1, {"alt":4200}]
   ],
   "wx4/da": [
-    ["gl5/da", "Why can two airports at the same elevation have different pressure altitudes?", "Different pressures can occur at the same elevation. At 5,000 ft here, a setting of 30.10 inHg gives about 4,820 ft pressure altitude. Lower the setting to 29.92 and pressure altitude rises to 5,000 ft."]
+    ["gl5/da", "Why can two airports at the same elevation have different pressure altitudes?", "Different pressures can occur at the same elevation. At 3,600 ft here, a setting of 29.52 inHg gives about 4,000 ft pressure altitude. Raise the setting to 29.92 and pressure altitude falls to 3,600 ft."]
   ],
   "wx4/eff": [
     ["wx4/da", "Why does the runway pass faster on a hot day at the same indicated liftoff speed?", "In thinner air, the same indicated speed takes more true airspeed. Both airplanes here show 65 KIAS, but the hotter, higher one covers the ground at about 73 kt with no wind. Try Fly 10 s.", 2]

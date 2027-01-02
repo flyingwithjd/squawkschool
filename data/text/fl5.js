@@ -1,28 +1,34 @@
 export default {
   sections: [
-    { id: "what", label: "Slips · AFH 9", title: "How a slip differs from a crab",
-      body: `<p>Start with the view from above. The dashed blue line shows your path over the ground. The arrow ahead of the propeller shows where the nose points. Now check the view from behind. Which wing is lower?</p>
-<p>In an intentional <strong>slip</strong> you use opposite aileron and rudder inputs. Air meets the side of the fuselage, increasing drag.</p>
-<p>A [[sideslip]] on landing lets you move through the air toward the low wing just enough to cancel drift. The nose stays aligned with the runway. In a <strong>forward slip</strong> you yaw the nose away from the ground track to steepen the descent. In a <strong>crab</strong> the nose also points away from the track, but the wings are level and the airplane flies coordinated. <span class="src">AFH 9</span></p>`,
+    { id: "what", label: "Slips · AFH 9", title: "Slips compared with a crab",
+      body: `<p>In an intentional <strong>slip</strong> you lower one wing with aileron and apply opposite rudder. The airplane moves partly sideways through the air, so air meets the side of the fuselage and drag rises sharply.</p>
+<ul><li>A [[sideslip]] cancels crosswind drift. The nose stays aligned with the runway and the upwind main wheel touches first, as in <a href="/lesson/fl8/xwind">crosswind landings</a>.</li>
+<li>A <strong>forward slip</strong> loses altitude. The nose yaws away from the ground track while the airplane keeps moving along it.</li>
+<li>A <strong>crab</strong> also points the nose off the track, but the wings are level and flight is coordinated. <span class="src">AFH 9</span></li></ul>`,
       viz: { type: "slip", opts: { mode: "crab" } },
-      body2: `<p><strong>Where do the wheels meet the ground?</strong> For the private pilot forward slip task, touch down on the specified point or up to 400 ft beyond it. Use the proper pitch attitude, over and aligned with the centerline or landing path, with no sideways drift. A landing 50 ft short still misses that window. Go around if the landing is unsafe. <span class="src">ACS PA.IV.M.S8</span></p>`,
+      body2: `<p><strong>When to use a forward slip:</strong> to lose excess altitude without gaining speed, especially in a forced landing, over obstacles into a confined area, or when flaps are inoperative or not installed. <span class="src">AFH 9</span></p>
+<p>On the private pilot test, touch down on the specified point or within 400 ft beyond it, aligned with the centerline and with no sideways drift. Touching down short misses the standard. <span class="src">ACS PA.IV.M.S8</span></p>`,
       kdr: { k: "A crab angles the nose into the crosswind. A landing sideslip lines it up with the runway.", d: "In a landing sideslip with wind from the right, which main wheel touches first? What changes if the wind comes from the left?", r: "You can track the centerline in a crab and still touch down crooked, loading the landing gear sideways.", codes: ["PA.IV.M.K3", "PA.IV.M.K4", "PA.IV.M.S7", "PA.IV.M.R8"] } },
-    { id: "fwd", label: "Forward slip · AFH 9", title: "Managing height in a forward slip",
-      body: `<p>Your instructor has planned a high approach to a clear runway so you can practice losing height. Lowering the nose alone can build speed. In an approved <strong>forward slip</strong>, extra drag lets you descend more steeply at the same airspeed. Agree on where to recover and when to go around before you start.</p>
-<p>In the FAA demonstration, reduce power to idle. In a crosswind, lower the upwind wing and use opposite rudder to point the nose away from the ground track. Keep tracking the centerline. Use pitch to manage speed and bank to adjust descent rate. If you run out of rudder, more bank starts a turn. <span class="src">AFH 9</span></p>`,
-      body2: `<p><strong>In some airplanes</strong> the angled airflow changes pressures at the pitot tube and static ports. The indicated airspeed can be misleading in either direction. Cross-check the pitch picture, sound and feel you learned with your instructor.</p>
-<p>Recover smoothly. Reduce bank and rudder together as you return to the normal glide attitude. With wind from the right, keep enough right bank to stop drift and enough left rudder to align the nose for touchdown. Recheck speed, alignment, drift and room to land. <span class="src">AFH 9</span></p>`,
+    { id: "fwd", label: "Forward slip · AFH 9", title: "Flying a forward slip",
+      body: `<p>Lowering the nose alone builds speed. A <strong>forward slip</strong> adds drag, so you descend more steeply at the same airspeed.</p>
+<ol><li>Reduce power to idle.</li>
+<li>Lower one wing with aileron and apply opposite rudder together. In a crosswind, lower the upwind wing.</li>
+<li>Keep the original ground track along the centerline.</li>
+<li>Control airspeed with pitch and sink rate with bank. Steeper bank gives a steeper descent.</li></ol>
+<p>Available rudder sets the limit. Once you hold full rudder, more bank starts a turn. <span class="src">AFH 9</span></p>`,
+      body2: `<p><strong>In some airplanes</strong> the angled airflow disturbs the pitot tube and static ports, so indicated airspeed can read high or low. Judge speed by pitch attitude, airflow sound and control feel as well.</p>
+<p><strong>Recover</strong> by leveling the wings and releasing rudder at the same time while returning to the normal glide attitude. Releasing rudder abruptly swings the nose around and builds excess speed. In a crosswind, transition straight into a sideslip: with wind from the right, keep the right wing low and hold left rudder. <span class="src">AFH 9</span></p>`,
       viz: { type: "slip", opts: { mode: "fwd" } },
       kdr: { k: "Extra drag in a forward slip lets the airplane descend more steeply without gaining airspeed.", d: "You’ve finished a forward slip and regained the normal glidepath. Name three things to check before continuing toward touchdown.", r: "Angled airflow can distort the airspeed reading. Chasing the needle alone can leave you too fast or too slow.", codes: ["PA.IV.M.K1", "PA.IV.M.S8", "PA.IV.M.R7"] } },
-    { id: "risk", label: "Limits · POH 4", title: "Slip limits in the POH",
-      body: `<p><strong>Check the exact airplane.</strong> The 172S NAV III handbook describes possible slight elevator oscillation in steep slips with more than 20° of flap. Airspeed, slip angle and loading matter. For strong crosswinds this handbook calls for the minimum flap setting needed for field length and favors the wing-low technique. <span class="src">C172S POH 4</span></p>
-<p><strong>Why check the fuel?</strong> With a quarter tank or less, a prolonged slip can move fuel away from a tank outlet and interrupt flow to the engine. The Nav III 172S handbook sets these rules.</p>
+    { id: "risk", label: "Limits · POH 4", title: "Slip limitations and risks",
+      body: `<p><strong>Flaps.</strong> The 172S NAV III handbook describes possible slight elevator oscillation in steep slips with more than 20° of flap. The older round-gauge handbook says to avoid such slips. For strong crosswinds this handbook calls for the minimum flap setting needed for field length and favors the wing-low technique. <span class="src">C172S POH 4</span></p>
+<p><strong>Fuel.</strong> With a quarter tank or less, a prolonged slip can move fuel away from a tank outlet and interrupt flow to the engine. The Nav III 172S handbook sets these rules.</p>
 <ul><li>Keep the fuel selector on BOTH for takeoff, climb, landing and any slip or skid longer than 30 seconds.</li>
 <li>With one tank dry, limit any slip or skid to 30 seconds.</li>
 <li>Use LEFT or RIGHT in level flight only. With a quarter tank or less on either one, prolonged uncoordinated flight is prohibited. The systems section puts that limit at 30 seconds too.</li></ul>
-<p>Other airplanes have their own fuel and flap limits. Review those, along with tailplane stall risk and airspeed errors, with your instructor. <span class="src">172SIMAUS-03 §§2, 7 · AFH 9 · ACS PA.IV.M.R7</span></p>
-<p><strong>Slip or skid?</strong> A planned slip can still stall. Trying to tighten an overshot turn with extra inside rudder is a skid. A stall with that yaw can lead to a spin. Keep turns coordinated and go around if the approach gets away from you. <span class="src">AFH 5, 9</span></p>`,
-      body2: `<p><strong>Choose the runway first.</strong> Check wind, surface, distance, obstacles and the touchdown area against aircraft performance and your skills. For a forward slip with wind from the left, lower the left wing and use right rudder to hold the ground track. Reverse the controls for wind from the right. Extra power works against the descent by replacing some of the energy lost to drag. Go around for an unsafe runway, wake turbulence, wind shear or a rushed approach. Keep scanning for traffic. <span class="src">AFH 9</span></p>`,
+<p>The test standards name three slip risks: interrupted fuel flow, tail stalls with flaps extended, and airspeed control. Other airplanes have their own limits, listed in their handbooks. <span class="src">172SIMAUS-03 §§2, 7 · AFH 9 · ACS PA.IV.M.R7</span></p>
+<p><strong>Slips and skids.</strong> A planned slip on final is controlled. Using extra inside rudder to tighten an overshot turn is a skid, the setup for the <a href="/lesson/fl3/spin">stall and spin</a> you studied earlier. <span class="src">AFH 5, 9</span></p>`,
+      body2: `<p>Plan the slip before you need it, with a touchdown area that suits the wind, surface and obstacles. Carrying extra power replaces some of the energy lost to drag and flattens the descent. If the approach is rushed or unstable, go around. <span class="src">AFH 9</span></p>`,
       viz: { type: "worked", opts: { example: "fl5/risk" } },
       kdr: { k: "A prolonged slip can uncover a tank outlet and interrupt fuel flow even with fuel still aboard.", d: "In this Nav III 172S, why might flap setting matter to the elevator during a steep slip?", r: "Extra inside rudder to salvage an overshoot can cause a skid. A stall in that skid can lead to a spin.", codes: ["PA.IV.M.R7", "PA.IV.M.R9", "PA.IV.M.R1", "PA.IV.M.R2", "PA.IV.M.R3", "PA.IV.M.R4", "PA.IV.M.R6"] } },
   ],
@@ -45,15 +51,15 @@ export const reasoning = {
   },
   "fwd": {
     question: "Why could chasing the airspeed needle in a slip make the approach worse?",
-    why: "Crossflow can change pressure at the pitot tube and static ports. Reacting as if the whole indication were a speed change could put you too fast or too slow. Cross-check the attitude, sound and control feel learned with your instructor.",
+    why: "The needle may be wrong. Crossflow disturbs the pitot tube and static ports, so reacting to the whole change could leave you too fast or too slow. Cross-check attitude, sound and control feel.",
     change: "You’re back on the glidepath with a crosswind from the left. Which correction will you keep for touchdown?",
-    answer: "Recover smoothly and retain the needed wind correction. In the wing-low method, the left wing stays low with right rudder as needed for alignment. Reassess speed, drift and the landing plan.",
+    answer: "Keep the left wing low with right rudder to align the nose. That sideslip stops drift through touchdown.",
     find: "forward slip, pitot error, recovery, slip limit, neutral rudder",
     source: "AFH 9",
   },
   "risk": {
     question: "Why might a steep forward slip with full flaps work in one trainer and cause trouble in another?",
-    why: "Fuel pickups, pressure ports and airflow around the tail can all differ. Check the specific handbook for flap guidance, fuel restrictions and slip limitations, then brief the maneuver and recovery with your instructor.",
+    why: "Designs differ in where fuel is picked up, where the pressure ports sit and how air flows around the tail. Each handbook lists its own flap guidance and fuel limits for slips.",
     change: "Your airplane allows forward slips. On short final you’re high, fast and unsure whether the runway is clear. Would you slip to save the approach?",
     answer: "Approval describes aircraft capability. It can’t restore traffic awareness or create recovery room. Go around and keep clear of the other traffic.",
     find: "flap limits, tail stall, fuel flow, 172S elevator oscillation, unstable approach",

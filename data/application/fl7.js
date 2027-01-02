@@ -31,13 +31,13 @@ export const situations = {
 export const diagrams = [
   ["gl2/ignition","magcheck","Compare two magneto limits",["fl7-01"],{"draft":{"fault":"limit","pos":"BOTH"}}],
   ["fl4/dec","worked","Airspeed outside the approach brief",["fl7-02"],{"initial":0}],
-  ["fl10/other","worked","A skidding turn onto final",["fl7-04"],{"initial":0}],
+  ["fl3/spin","spin","Spin or spiral dive",["fl7-04"]],
   ["gl3/lift","aoa","Airflow beyond the stall angle",["fl7-05"],{"initial":{"angle":18}}],
   ["em1/fly","mnemo","Glide speed and a landing site",["fl7-06"],{"draft":{"bySet":{"abcde":{"open":[true,true]}}}}],
   ["fl6/point","groundref","Circling in a 20 kt south wind",["fl7-07"],{"draft":{"track":{"mode":"point","from":180,"kt":20,"u":0,"fly":false}}}],
   ["fl1/taxi","taxi-corner","Southwest wind through a taxi turn",["fl7-08"],{"draft":{"from":"SW","track":"0"}}],
   ["gl3/drag","experiment","How slow flight changes power required",["fl7-09"],{"initial":{"u":65}}],
-  ["fl5/fwd","slip","Forward slip in a left crosswind",["fl7-10"],{"draft":{"slip":{"mode":"fwd","kt":-10}}}],
+  ["fl5/fwd","slip","Flying a forward slip",["fl7-10"]],
   ["gl17/stress","sleep-log","Sleep over several nights",["fl7-11"],{"initial":{"week":"short"}}],
   ["fl4/exec","leftturn","Go-around with landing trim",["fl7-12"],{"initial":{"mode":"trim"}}],
 ];

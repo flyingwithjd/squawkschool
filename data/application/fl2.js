@@ -49,7 +49,7 @@ export const diagrams = [
   ["fl2/att","sight-picture","Checking the outside picture",["fl2-16"],{"draft":{"state":{"index":"1"}}}],
   ["gl2/primary","controls","Starting a right roll",["fl2-18"],{"initial":{"preset":"roll"}}],
   ["fl9/fly","worked","Rollout from a 45° bank",["fl2-19"]],
-  ["fl11/cp","instpanel","Descending toward 4,500 feet",["fl2-20"],{"initial":{"maneuver":"Drift"},"draft":{"phase":2}}],
+  ["fl11/cp","instpanel","Descending toward a target altitude",["fl2-20"],{"initial":{"maneuver":"Drift"},"draft":{"phase":2}}],
   ["fl2/turn","turn-space","Speed and turn radius",["fl2t-01"]],
 ];
 
