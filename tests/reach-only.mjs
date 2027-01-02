@@ -61,11 +61,13 @@ try {
         const count = await steps.count();
         for (let i = 0; i < count - 1; i++) await steps.nth(i).tap();
       } else await one(".choice .k").first().tap();
+      if (exam) { await one(".exam-next").tap(); continue; }
       const chips = one(".conf .chip");
       assert.deepEqual(await chips.allTextContents(), ["Guessed", "Fairly sure", "Certain"]);
       await chips.last().tap();
       if (!exam) await one(".verdict [data-primary]").tap();
     }
+    if (exam) await one(".exam-submit").tap();
     await one(".quiz-results").waitFor();
     const after = (await saved()).items;
     for (const id of asked) assert.equal(after[id]?.n, (before[id]?.n || 0) + 1, id);

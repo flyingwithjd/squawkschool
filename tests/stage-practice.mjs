@@ -64,12 +64,12 @@ try {
     await fits();
     // The deterministic shuffle puts the correct answer first.
     await el(".choice").nth(1).click();
-    await el(".conf .chip").last().click();
+    await el(".exam-next").click();
     await el(".q-count").waitFor();
     assert.equal(await el(".q-count").innerText(),"2 / 60");
     assert.equal(await el(".verdict").count(),0);
     await el(".qend").click();
-    await el(".qend").click();
+    await el(".exam-submit").click();
     await el("#kt-start").waitFor();
     const result=(await read()).sims.at(-1);
     assert.equal(result.stage,"s4");
@@ -87,13 +87,12 @@ try {
     await fits();
     await el(".timed-card").first().click();
     await el("#begin-set").click();
-    await el(".choice").first().click();
-    await el(".conf .chip").last().waitFor();
+    await el(".choice").first().waitFor();
     // Simulate a tab resuming after the deadline before its next tick.
     await page.evaluate(()=>{
       const end = Date.now()+61*60000;
       Date.now=()=>end;
-      document.querySelector(".conf .chip:last-child").click();
+      document.querySelector(".choice").click();
     });
     await el(".quiz-results").waitFor();
     assert.match(await el(".quiz-results").innerText(),/No answers submitted/);

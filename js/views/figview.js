@@ -11,6 +11,12 @@ import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
 import { FIGURE_ITEMS } from "../../data/references.js?v=026efb1c50";
 import { withQuestions } from "./practice.js?v=026efb1c50";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
+// The band of the viewport left clear by the fixed header and navigation.
+function clearView() {
+  const nav = document.getElementById("nav"), head = document.getElementById("top");
+  return [(head && ["sticky", "fixed"].includes(getComputedStyle(head).position) ? head.getBoundingClientRect().bottom : 0) + 8,
+    innerHeight - (nav && getComputedStyle(nav).position === "fixed" ? nav.offsetHeight : 0) - 8];
+}
 export function figViewer(nums, { compact = false, guided = false, finish = null, questionId = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
   if (!nums.length) return wrap;
@@ -23,6 +29,45 @@ export function figViewer(nums, { compact = false, guided = false, finish = null
   const zg = h("div", { class: "figv-zoom" }, out, lvl, inn, fitB); bar.append(tabs, zg);
   const img = h("img", { alt: "", decoding: "async", draggable: "false" }); const box = h("div", { class: "figv-box", tabindex: "0" }, img);
   const cap = h("p", { class: "src figv-cap" }); wrap.append(bar, box, cap);
+  // Sectional excerpts get an on-demand plotter for distance and course.
+  let plot = null, plotHost = null, plotB = null;
+  if (!finish && nums.some(n => FIGS[n].g === "chart")) {
+    plotB = h("button", { type: "button", class: "chip plot-toggle", "aria-expanded": "false" }, "Measure distance and course");
+    plotHost = h("div", { class: "plot" }, plotB);
+    cap.before(plotHost);
+    plotB.onclick = async e => {
+      if (plot) { closePlot(); if (!focus) layout(); return; }
+      if (plotB.hasAttribute("aria-busy")) return;
+      const chart = F, keyboard = e.detail === 0;
+      plotB.setAttribute("aria-busy", "true");
+      try {
+        const { plotter } = await import("./fig-measure.js?v=026efb1c50");
+        if (chart !== F || !wrap.isConnected) return;
+        plotB.textContent = "Done";
+        plotB.setAttribute("aria-expanded", "true");
+        plotHost.classList.add("on");
+        plot = plotter({ F, box, img, panel: plotHost, toggle: plotB });
+        if (!focus) layout();
+        if (keyboard) plot.seed(); else plotB.focus({ preventScroll: true });
+        const [ceiling, floor] = clearView();
+        const room = wrap.getBoundingClientRect().top - ceiling;
+        const below = plotHost.getBoundingClientRect().bottom + 40 - floor; // room for the longer hint
+        const by = room < 0 ? room : Math.min(Math.max(below, 0), room);
+        if (by) window.scrollBy({ top: by, behavior: "instant" });
+      } catch {
+        plotB.textContent = "Couldn’t load. Try again";
+      } finally { plotB.removeAttribute("aria-busy"); }
+    };
+  }
+  function closePlot() {
+    if (!plotHost) return;
+    const focused = plotHost.contains(document.activeElement);
+    plot?.remove(); plot = null;
+    plotHost.classList.remove("on");
+    plotB.textContent = "Measure distance and course";
+    plotB.setAttribute("aria-expanded", "false");
+    if (focused) plotB.focus({ preventScroll: true });
+  }
   const mark = h("div", { class:"figv-frame", "aria-hidden":"true", hidden:true });
   if (guided) box.append(mark);
   const maxZ = () => Math.max(2, 1.6 / fit);
@@ -31,7 +76,9 @@ export function figViewer(nums, { compact = false, guided = false, finish = null
   function layout() {
     boxW = box.clientWidth || wrap.clientWidth || 340;
     const vh = window.innerHeight || 800;
-    const maxH = Math.min(compact ? vh * .56 : vh * .60, compact ? 560 : 780);
+    let maxH = Math.min(compact ? vh * .56 : vh * .60, compact ? 560 : 780);
+    // While measuring, keep the chart and the readout on screen together.
+    if (plot) { const [ceiling, floor] = clearView(); maxH = Math.max(220, Math.min(maxH, floor - ceiling - 230)); }
     fit = Math.min(boxW / F.w, maxH / F.h);
     fitHeight = Math.floor(F.h * fit);
     size();
@@ -52,6 +99,7 @@ export function figViewer(nums, { compact = false, guided = false, finish = null
     fitB.disabled = z <= 1.001 && !focus;
     inn.disabled = z >= maxZ() - .001;
     mark.hidden = !focus;
+    plot?.draw();
     if (!focus) return;
     const [l,t,r,b] = focus;
     Object.assign(mark.style, {
@@ -85,7 +133,8 @@ export function figViewer(nums, { compact = false, guided = false, finish = null
   out.onclick = () => step(-1);
   inn.onclick = () => step(1);
   fitB.onclick = () => locate(null);
-  function show(n) { F = FIGS[n]; z = 1; tabBtns.forEach((b, i) => { b.classList.toggle("on", nums[i] === n); b.setAttribute("aria-pressed", String(nums[i] === n)); });
+  function show(n) { F = FIGS[n]; z = 1;
+    if (plotHost) { closePlot(); plotHost.hidden = F.g !== "chart"; } tabBtns.forEach((b, i) => { b.classList.toggle("on", nums[i] === n); b.setAttribute("aria-pressed", String(nums[i] === n)); });
     img.src = F.src; img.alt = `${credit(F.n)}: ${F.t}`; box.setAttribute("aria-label", `${credit(F.n)}, ${F.t}. Zoomable: use the plus and minus buttons, pinch, or Ctrl and the scroll wheel.`);
     cap.innerHTML = `<span>${esc(credit(F.n))} · ${esc(F.t)}</span> <a href="${esc(figLink(F.n))}" target="_blank" rel="noopener">FAA PDF ↗</a> <a href="${esc(F.src)}" target="_blank" rel="noopener">Full size ↗</a>`;
     layout(); box.scrollTo(0, 0); }
