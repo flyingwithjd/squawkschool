@@ -325,7 +325,7 @@ export function mount(host, opts = {}) {
     if (p.leg !== E.legNow) { E.legNow = p.leg; for (const [k, t] of Object.entries(E.legs)) { const on = k === p.leg; t.setAttribute("fill", on ? ACC : INK); t.setAttribute("opacity", on ? 1 : 0.84); } }
     if (!red && wkt > 0) { const off = (now * wkt * 0.012) % 220; E.wmov.setAttribute("transform", `translate(${off.toFixed(1)} 0)`); drawSock(Math.sin(now / 170) * (1 + 3 * (1 - Math.min(1, wkt / 15))),true); }
   }
-  const run = loop(F, (now) => { if (!reduced()) running = true; if (now - lastDraw < 33) return; lastDraw = now; frameFn(now); });
+  const run = loop(F, (now) => { if (!reduced()) running = true; if (now - lastDraw < 33) return; lastDraw = now; frameFn(now); }, { ambient: 16000 });
   function fit() {
     const next=F.stage.getBoundingClientRect().width<665;
     if(next===compact)return;

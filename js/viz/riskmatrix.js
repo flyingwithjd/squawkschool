@@ -1,4 +1,5 @@
-// FAA-H-8083-2A fig. 4-1. Each rating belongs to a single illustrative
+// FAA-H-8083-2A fig. 4-1 and p. 4-2: high red, serious yellow, medium
+// green, low uncolored. Each rating belongs to a single illustrative
 // hazard. These judgments are fixed examples, never live go/no-go advice.
 import { htmlScene } from "./kit.js?v=026efb1c50";
 import { h } from "../core/util.js?v=026efb1c50";
@@ -45,7 +46,7 @@ export const examples = [
   {
     key:"Charts", title:"Tablet shuts down",
     start:[1,1], end:[1,3],
-    brief:"The tablet in direct sun holds all your charts. How could you limit the harm if it overheats?",
+    brief:"Over unfamiliar terrain near restricted airspace, the tablet in direct sun holds all your charts. How could you limit the harm if it overheats?",
     action:"Add current paper charts",
     change:"You laid out current paper charts before departure. What happens now if the tablet fails?",
     initial:"Without another way to check the route, a tablet shutdown could lead to a serious navigation error.",
@@ -122,6 +123,8 @@ export function mount(host,{initial:scenario}={}){
   const head=([word,short])=>h("div",{class:"rm-head",title:word},
     h("span",{},word),h("abbr",{"aria-label":word},short));
   const rows=likelihood.map(head),cols=severity.map(head);
+  rows.forEach(el=>el.classList.add("rm-row"));
+  cols.forEach(el=>el.classList.add("rm-col"));
   grid.append(h("span"),...cols);
   const cells=riskLevels.map((line,r)=>{
     grid.append(rows[r]);
@@ -161,6 +164,7 @@ export function mount(host,{initial:scenario}={}){
     const sameChance=row===ex.start[0];
     hint.textContent=!compare?"Select any cell to explore the matrix.":
       sameChance?"→ Less harm · Same likelihood":"↓ Less likely · Same severity";
+    result.dataset.level=level.toLowerCase();
     result.textContent=custom?"Explore · "+level+" risk":after?initial+" → "+level+" risk":level+" risk";
     reading.textContent=!compare?chance+" likelihood · "+impact.toLowerCase()+" severity":
       sameChance?"Severity · "+severity[ex.start[1]][0]+" → "+impact:
@@ -170,5 +174,26 @@ export function mount(host,{initial:scenario}={}){
       after?ex.revised:ex.initial;
   }
   update();
+  // Spell out each axis wherever its longest word fits. Measure the real
+  // text so zoom and font fallbacks never clip a header.
+  function fitHeads(){
+    if(!grid.clientWidth)return;
+    grid.classList.add("rm-measured");
+    grid.classList.remove("rm-short-rows","rm-short-cols");
+    const clipped=()=>cols.some(el=>el.firstChild.offsetWidth>el.clientWidth);
+    if(!clipped())return;
+    grid.classList.add("rm-short-rows");
+    if(!clipped())return;
+    grid.classList.replace("rm-short-rows","rm-short-cols");
+    if(Math.min(...cells[0].map(el=>el.clientWidth))<54)grid.classList.add("rm-short-rows");
+  }
+  let width=0;
+  const watch=new ResizeObserver(()=>{
+    if(grid.clientWidth===width)return;
+    width=grid.clientWidth; fitHeads();
+  });
+  watch.observe(grid);
+  F.on(()=>watch.disconnect());
+  document.fonts?.ready.then(fitHeads);
   return {destroy(){F.destroy();}};
 }

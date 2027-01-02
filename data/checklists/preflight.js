@@ -233,6 +233,6 @@ function walkAround(glass){
     group("Left trailing edge",aileron("l",72),flap("l",132),
       r("final","plane","Final look","Area clear",
         "Step back. Account for locks, covers, chocks, ropes and tools. Scan for people, leaks and damage. Remove even a trace of frost, ice or snow from wings, tail and controls.",
-        "An interruption can leave a cap loose or a cover in place. Use the aircraft checklist to pick up again. Keep the airplane secured and resolve discrepancies with your instructor before starting."))
+        "An interruption can leave a cap loose or a cover in place. After an interruption, Go back to the last item you know you completed, or restart the section if you’re unsure. Keep the airplane secured and resolve discrepancies with your instructor before starting."))
   ];
 }

@@ -1,7 +1,7 @@
 // Lessons use unlit surfaces, wire edges and a few illustrated effects.
 // Keep the same scene, camera, controls and hit tests if the device has no
 // WebGL context. The CPU drawing code is downloaded only on those devices.
-import { Color, Vector4, WebGLRenderer } from "three";
+import { Color, Vector4, WebGLRenderer } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { h, loadPart } from "../core/util.js?v=026efb1c50";
 
 const loadSoftware = () => loadPart(import.meta.url,"./line-plot.js");

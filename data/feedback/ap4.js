@@ -1,5 +1,7 @@
+import rev from "../revisions/ap4.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap4-01": {
     "Yellow on black": "Yellow lettering on black tells you which taxiway or runway you occupy. Look for a red background with white lettering or a white symbol to identify a mandatory instruction.",
     "Black on yellow": "A yellow sign can point you toward a runway with a black arrow. As you approach the hold, look for the mandatory sign with the runway number in white on red.",
@@ -117,3 +119,5 @@ export default {
     "Turn onto Bravo to reach Runway 9–27": "A turn onto Bravo would be shown by a black B and arrow on yellow. This yellow B on black confirms your position on Bravo. The red panel marks the hold for Runway 9–27."
   }
 };
+
+export default applyFeedback(notes, rev);

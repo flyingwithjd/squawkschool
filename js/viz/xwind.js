@@ -70,7 +70,7 @@ function plan(parent,F,wca,limit) {
   const motion=loop(F,(_,ms)=>{
     drift=(drift+speed*ms*.0027)%61;
     air.setAttribute("stroke-dashoffset",-drift);
-  });
+  },{ambient:10000});
   let near,far;
   if(wca) {
     line(g,"M0 132 V-131",cool,3,{"stroke-dasharray":"7 5"});

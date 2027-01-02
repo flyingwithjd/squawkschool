@@ -7,7 +7,7 @@
 // pressure moves aft (nose-down pitch); split flap = hinged from the lower surface, slightly more lift than plain but more
 // drag; slotted flap = a slot lets high-energy air from below flow over the flap, delaying separation, more lift than plain
 // or split; Fowler flap = slides aft on tracks before hinging down, adding camber and wing area: the largest lift increase
-// with the least drag. Slots route air to the upper surface and slats move forward to open a slot; both delay separation to
+// with very little drag early on; late in its travel it adds drag with little more lift. Slots route air to the upper surface and slats move forward to open a slot; both delay separation to
 // a higher angle of attack. Spoilers kill lift and add drag (descent, roll control on some airplanes, after touchdown).
 // Trim tab: moves opposite the surface and holds it. Balance tab: linked so it moves opposite the surface and helps move it.
 // Servo tab: the cockpit control moves only the tab, and the tab's force moves the surface. Antiservo tab: moves in the
@@ -20,10 +20,10 @@ import { h, s, clamp, reduced } from "../core/util.js?v=026efb1c50";
 import { T } from "./kit.js?v=026efb1c50";
 const D = Math.PI / 180;
 export const WING = {
-  plain: { name: "Plain flap", dl: 0.5, dd: 0.6, crit: 16, say: ["Plain flap", "The entire trailing edge hinges down, increasing camber. Watch the flow near its tip as you add more flap."] },
-  split: { name: "Split flap", dl: 0.55, dd: 0.9, crit: 16, say: ["Split flap", "Only the lower panel swings down. The upper surface stays put and a large wake adds drag."] },
-  slotted: { name: "Slotted flap", dl: 0.7, dd: 0.45, crit: 16, say: ["Slotted flap", "Air from below travels through the gap, delaying separation over the flap and allowing more lift."] },
-  fowler: { name: "Fowler flap", dl: 0.9, dd: 0.35, crit: 16, say: ["Fowler flap", "As the flap slides aft it adds wing area. Lowering it adds camber and, especially at large deflections, drag."] },
+  plain: { name: "Plain flap", dl: 0.5, dd: 0.85, curve: [2.2, 0.25, 2], crit: 16, say: ["Plain flap", "The entire trailing edge hinges down, increasing camber. Watch the flow near its tip as you add more flap."] },
+  split: { name: "Split flap", dl: 0.56, dd: 1.05, curve: [2.2, 0.35, 1.8], crit: 16, say: ["Split flap", "Only the lower panel swings down. The upper surface stays put and a large wake adds drag."] },
+  slotted: { name: "Slotted flap", dl: 0.74, dd: 0.75, curve: [2, 0.2, 2.2], crit: 16, say: ["Slotted flap", "Air from below travels through the gap, delaying separation over the flap and allowing more lift."] },
+  fowler: { name: "Fowler flap", dl: 0.95, dd: 0.72, curve: [2.8, 0.08, 3.6], crit: 16, say: ["Fowler flap", "As the flap slides aft it adds wing area. Lowering it adds camber and, especially at large deflections, drag."] },
   slot: { name: "Slot", dl: 0, dd: 0.05, crit: 22, say: ["Fixed slot", "High-pressure air from under the wing flows up through the slot and over the top, re-energizing the airflow there. It stays attached longer, so the wing stalls at a higher angle of attack."] },
   slat: { name: "Slat", dl: 0.15, dd: 0.1, crit: 22, say: ["Slat", "The leading edge moves forward to open a slot, delaying the stall to a higher angle of attack."] },
   spoiler: { name: "Spoiler", dl: -0.6, dd: 0.8, crit: 16, say: ["Spoiler", "A panel on top spoils the airflow: less lift, more drag. Descend without speeding up."] },
@@ -114,6 +114,19 @@ export function tabCue(type, k, pose = poseOf(type, k)) {
     opacity: clamp(Math.abs(hinge) / (6 * D), 0, 1)
   };
 }
+// Share of a flap's full lift and drag gain at deflection k (PHAK 6).
+// curve = [lift easing, linear share of drag, drag exponent]: most lift
+// arrives early and most drag arrives late. Other devices stay linear.
+function flapShare({ curve }, k) {
+  if (!curve) return [k, k];
+  const [ease, lin, late] = curve;
+  return [1 - (1 - k) ** ease, lin * k + (1 - lin) * k ** late];
+}
+// Graded wording for a change from the clean wing, in WING units.
+export function grade(change, high = 0.58) {
+  const size = Math.abs(change), word = change > 0 ? "more" : "less";
+  return size < 0.01 ? "similar" : size < 0.25 ? "a bit " + word : size < high ? word : "much " + word;
+}
 export function flowState(dev, aoa, k) {
   if (!dev) return { regime: "tail", stalled: false, sepU: 1.02, str: 0, liftV: 0.5, dragV: 0.2 };
   if (dev === "slot") k=1; // A fixed slot stays open, whatever the last slider value.
@@ -123,8 +136,9 @@ export function flowState(dev, aoa, k) {
   const spoiled = !stalled && dev === "spoiler" && k > 0.08;
   if (spoiled) { sepU = Math.min(sepU, 0.6); str = Math.max(str, Math.min(0.6, k * 0.8)); }
   const regime = stalled ? "stalled" : spoiled ? "spoiled" : sepU < 0.99 ? "separating" : "attached";
-  const liftV = Math.max(0.05, (stalled ? 0.6 : 1) * (0.35 + aoa / 30 + Wd.dl * k * 0.6)), dragV = 0.2 + aoa / 60 + Wd.dd * k * 0.6 + (stalled ? 0.3 : 0);
-  return { crit, stalled, regime, sepU, str: clamp(str, 0, 1), liftV, dragV, nearStall: !stalled && aoa > crit - 4 };
+  const [kl, kd] = flapShare(Wd, k);
+  const liftV = Math.max(0.05, (stalled ? 0.6 : 1) * (0.35 + aoa / 30 + Wd.dl * kl * 0.6)), dragV = 0.2 + aoa / 60 + Wd.dd * kd * 0.6 + (stalled ? 0.3 : 0);
+  return { crit, stalled, regime, sepU, str: clamp(str, 0, 1), liftV, dragV, gain: [Wd.dl * kl, Wd.dd * kd], nearStall: !stalled && aoa > crit - 4 };
 }
 export function mount(host, { initial } = {}) {
   const device = initial?.device;
@@ -159,7 +173,7 @@ export function mount(host, { initial } = {}) {
     const fill=s("rect",{x:0,y:4,height:4,fill:i?"#eff4fc":"#ffbc50"},el);
     const tick=s("rect",{y:1,width:1.5,height:10,fill:"#c6d7eb",stroke:"#0a131e","stroke-width":.6},el);
     return (clean)=>{
-      const scale = i ? 67 : 72;
+      const scale = i ? 76 : 70;
       tick.setAttribute("x",clamp(clean[key]*scale,1,99)-.75);
       fill.setAttribute("width",clamp(st[key]*scale,0,100));
     };
@@ -286,7 +300,7 @@ export function mount(host, { initial } = {}) {
     if (!tail) { const sp2 = dev === "spoiler" && k > 0.05, lv = dev === "slot" || dev === "slat", q = rotP([QC[0] - (sp2 ? CH * 0.57 : lv ? CH * 0.22 : 0), QC[1] + CH * (lv ? 0.075 : 0.09)], A, QC), L1 = .5 + 1.23 * st.liftV, y0 = q[1] + (sp2 ? 0.95 : lv ? 0.3 : 0.55), zl = ZF;   // with a spoiler up, the (small) lift arrow stands behind the panel, never on it
       liftTip=[q[0],y0+L1,zl];
       liftA.set([q[0], y0, zl], liftTip); liftA.opacity = 1;
-      const L2 = 0.3 + 1.5 * st.dragV;
+      const L2 = Math.min(2.5, 0.3 + 1.5 * st.dragV + 1.1 * Math.max(0, st.gain[1]));
       dragTip=[xTE-0.35-L2,pTE[1],ZF];
       dragA.set([xTE - 0.35, pTE[1], ZF], dragTip); dragA.opacity = 1; tabA.opacity = 0; tailA.opacity = 0; }
     else {
@@ -327,9 +341,10 @@ export function mount(host, { initial } = {}) {
     const Wd = WING[dev];
     const clean = flowState("plain",aoa,0);
     for (const update of scales) update(clean);
-    const delta = (value,base) => Math.abs(value-base)<.01 ? "similar" : value>base ? "more" : "less";
-    setR(0,delta(st.liftV,clean.liftV),"lift");
-    setR(1,delta(st.dragV,clean.dragV),"drag");
+    // Slots and slats mostly help by delaying the stall, so compare totals.
+    const [lift,drag] = dev === "slot" || dev === "slat" ? [(st.liftV-clean.liftV)/.6,(st.dragV-clean.dragV)/.6] : st.gain;
+    setR(0,grade(lift),"lift");
+    setR(1,grade(drag,.6),"drag");
     setR(2, st.regime, "top flow");
     const say = dev!=="slot" && k===0 && tgt===0 && !st.stalled && !st.nearStall
       ? [Wd.name+" · retracted","At zero deflection the wing keeps its clean shape. Move the Deflection slider to see "+extend[dev]+"."]

@@ -42,6 +42,12 @@ await diagramTest(async({open,p,press,fit})=>{
     const lines=["hold","toff","rbound"].includes(k);
     assert.equal(await scene.locator(".sg-ladder path").count(),ladder?10:0,k+" Pattern B");
     assert.equal(await scene.locator(".sg-limit path").count(),lines?15:0,k+" Pattern A");
+    if(k==="apch"){
+      await press(fig.locator("[data-v=lines]"));
+      assert.equal(await scene.locator(".sg-limit path").count(),15,"older approach hold");
+      await press(fig.locator("[data-v=ladder]"));
+      assert.equal(await scene.locator(".sg-ladder path").count(),10);
+    }
     if(k==="rbound")assert.match(alt,/solid black lines above two dashed/);
     if(["rloc","dist","noent"].includes(k)){
       const paint=await scene.locator(".sg-dashes path").evaluateAll(nodes=>nodes.map(n=>{

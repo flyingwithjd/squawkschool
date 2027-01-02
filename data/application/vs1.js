@@ -1,3 +1,5 @@
+import rev from "../revisions/vs1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "vs1-09": ["At 2,550 lb, power off and wings level, the 172S stall table gives 40 KIAS and 48 KCAS with full flaps. The panel displays indicated airspeed. Which table entry can you compare directly with the dial?","40 KIAS","48 KCAS","Both figures describe the same stall. The dial shows indicated speed. Calibrated speed includes corrections for instrument and position errors, which can be large at high angle of attack.","172SIM Fig 5-3 · PHAK 8"],
@@ -26,7 +28,7 @@ export const situations = {
   "vs1-12": ["In a still-air simulation, the climb must gain 800 ft in as little horizontal distance as possible. Which speed best meets that goal?","VX, best angle of climb. It gives the steepest path in still air for that configuration. Use the airplane’s published procedure for an actual obstacle departure."],
   "vs1-13": ["A 2,550 lb 172S climb card labels 62 KIAS “best rate” at sea level with flaps up. How would you correct it?","Label 62 KIAS best angle, VX. For best rate, VY, use 74 KIAS. The best rate gives the greatest altitude gain per minute."],
   "vs1-14": ["With flaps up, the 172S handbook gives VX and VY as 62 and 74 KIAS at sea level, then 67 and 72 KIAS at 10,000 ft. How much closer are the two speeds up high?","They’re 7 knots closer. VX rises from 62 to 67 KIAS while VY falls from 74 to 72 KIAS, leaving a gap of just 5 knots."],
-  "vs1-15": ["After a cruise engine failure, a 2,550 lb 172S glides into a headwind, flaps up and propeller windmilling. Which instrument should show 68 knots for best glide?","Look for 68 KIAS on the airspeed indicator. GPS shows groundspeed, which the headwind reduces. The handbook’s still-air glide distance may be out of reach.","172SPHAUS-04 p. 3-6, Fig 3-1 · PHAK 8"],
+  "vs1-15": ["After a cruise engine failure, a 172S glides into a headwind, flaps up and propeller windmilling. Which instrument should show 68 knots for best glide?","Look for 68 KIAS on the airspeed indicator. GPS shows groundspeed, which the headwind reduces. The handbook’s still-air glide distance may be out of reach.","172SPHAUS-04 p. 3-6, Fig 3-1 · PHAK 8"],
   "vs1-16": ["On a normal 172S takeoff video, the nosewheel starts rising at 55 KIAS while the mains are still rolling. Is the timing off?","That matches the normal rotation cue. At 55 KIAS the nosewheel starts up. The main wheels leave the runway when the wings develop enough lift to support the airplane.","172SPHAUS-04 p. 4-19 · AFH 6"],
   "vs1-17": ["The 172S normal approach ranges are 60–70 KIAS with full flaps and 65–75 flaps up. A student briefs 73 KIAS for full flaps in calm air. Which setting does that speed actually fit?","It fits the flaps-up range of 65–75 KIAS. With full flaps, the normal range is 60–70 KIAS. Match the speed to the flap setting before briefing final."],
   "vs1-18": ["Two 172S pull-ups each produce 4,400 lb of lift, one at 2,200 lb and one at 1,900 lb. Which airplane sees more g, and what happens to VA?","The lighter airplane sees about 2.32 g versus 2 g. Divide lift by weight. It takes less lift to reach the same load factor at lighter weight, so maneuvering speed is lower."],
@@ -73,3 +75,5 @@ export const diagrams = [
   ["gl13/asi","worked","Indicated and calibrated speeds",["vs1t-01"],{"initial":0}],
   ["vs1/dial","vspeeds","Maneuvering speed and the green arc",["vs1t-03"],{"draft":{"selected":"va","variants":{"va":"1900"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

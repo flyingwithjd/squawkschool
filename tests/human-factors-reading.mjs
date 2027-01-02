@@ -45,11 +45,15 @@ await diagramTest(async({open,press,fit})=>{
     const [left,threshold]=view.surface(-view.half,0);
     const y=threshold+4+(h-threshold-4)*.25;
     const drawn=await canvas.evaluate((c,y)=>{
-      const row=c.getContext("2d").getImageData(0,Math.floor(y*c.height/c.clientHeight),c.width,1).data;
+      const ctx=c.getContext("2d"),at=Math.floor(y*c.height/c.clientHeight);
+      const row=ctx.getImageData(0,at,c.width,1).data;
       const center=Math.floor(c.width/2);
+      // Daylight grass is bright too. A measurement line sits on a dark band.
+      const above=ctx.getImageData(center,at-Math.round(6*c.height/c.clientHeight),1,1).data;
+      const marked=i=>above[1]<60&&row[i*4+1]>100;
       let start=center,end=center;
-      while(start>0&&row[(start-1)*4+1]>100)start--;
-      while(end<c.width&&row[end*4+1]>100)end++;
+      while(start>0&&marked(start-1))start--;
+      while(end<c.width&&marked(end+1))end++;
       // The dimension extends one CSS pixel past each edge at its cap.
       return Math.max(0,(end-start)*c.clientWidth/c.width-2);
     },y);

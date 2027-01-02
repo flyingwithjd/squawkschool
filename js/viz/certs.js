@@ -43,7 +43,7 @@ const docs = {
       ["Owner","Example club","Check for changes","The certificate is evidence of registration. A transfer of ownership can invalidate it before the printed expiration date.","14 CFR 47.41"],
       ["Issued","Mar 14, 2026","Start with the month","Use the last day of March as your starting point when checking a normal seven-year term.","14 CFR 47.40"],
       ["Expires","Mar 31, 2033","Seven years","A March 2026 issue normally runs through the last day of March 2033. The owner can apply for renewal in the six months before expiration.","14 CFR 47.40"],
-      ["Location","On board","Check before boarding","Carry the current registration aboard. Temporary authority using a second application copy is conditional, time limited and restricted to U.S. operations.","14 CFR 91.203(a), 47.31(c)"]
+      ["Location","On board","Check before boarding","Carry the current registration aboard. For an eligible airplane, the second copy of the application gives temporary authority inside the U.S. until the FAA issues the certificate or denies the application.","14 CFR 91.203(a), 47.31(c)"]
     ]
   },
   radio: {

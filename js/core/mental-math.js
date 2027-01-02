@@ -153,7 +153,7 @@ export const drills = {
               [21,132],[19,12],[8,110],[1,22],[36,120],[28,95],[22,100]],(d,v)=>{
     const fast=v>=100;
     const code=String((fast?50:0)+d).padStart(2,"0")+String(v%100).padStart(2,"0");
-    return enter(`The first four digits in a U.S. winds aloft group are ${code}. Which wind do they encode?`,
+    return enter(`The first four digits in a legacy U.S. winds aloft group are ${code}. Which wind do they encode?`,
       deg(d*10)+" / "+v+" kt",[{label:"From (° true)",value:d*10,north:true,digits:3,min:1,max:360,error:"Enter a direction from 000° to 360°."},{label:"Speed (kt)",value:v}],
       "The first pair is tens of degrees true and the second is knots. If the first pair is 51–86, subtract 50 from it and add 100 to the speed.",
       fast?`(${50+d} − 50) × 10 = ${deg(d*10)}\n${code.slice(2)} + 100 = ${v} kt`:
@@ -1066,7 +1066,7 @@ export const drills = {
         [mins]:"That’s the number of minutes. Multiply by your groundspeed in nautical miles per minute to find the distance."
       });
   }),
-  glideWind:cases([[3000,600,-12],[2400,600,18],[3600,600,-22],[1800,600,8],[3000,500,-2],[3000,500,8],[2000,500,-12],[2400,600,-27]],(height,sink,change)=>{
+  glideWind:cases([[3200,800,-12],[2400,800,18],[4000,800,-24],[1600,800,9],[3200,800,-3],[2400,800,6],[4000,800,-18],[2400,800,-24]],(height,sink,change)=>{
     const gs=72+change,minutes=height/sink,nm=minutes*gs/60,head=change<0;
     return calculate(`In a straight glide you have ${feet(height)} to lose. Sink is ${sink} ft/min and horizontal airspeed is 72 kt. With a steady ${kt(Math.abs(change))} ${head?"headwind":"tailwind"}, how far over the ground can this model glide?`,
       measure(nm,"Distance","NM",{decimal:true}),

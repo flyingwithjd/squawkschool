@@ -1,7 +1,7 @@
 import { hoverPointer } from "./part-preview.js?v=026efb1c50";
 import { repaintOnRestore } from "./lesson-renderer.js?v=026efb1c50";
 import { groundGrid } from "./ground-grid.js?v=026efb1c50";
-import * as T from "three";
+import * as T from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import {wireFocus} from "./wire-focus.js?v=026efb1c50";
 import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=026efb1c50";
 import {buildPlane} from "./c172-model.js?v=026efb1c50";

@@ -2,8 +2,8 @@
 export const systems = {
   engine:"engine4", catlim:"vg", ignition:"magcheck", fuellim:"fueltab", "fuellim:2":"fuellim",
   fuel:"fuel3d", induct:"carbice", elec:"elecsys", oilcool:"enginegauges", mixture:"mixture",
-  prop:"prop", secctl:"flaptypes", icing:"icing", "icing:2":"icing3d", "icing:3":"frost", oxygen:"hypoxia", koel:"koel",
-  press:"pressurization", heat:"cabinheat", "heat:2":"heat3d", ap:"ap3d", airframe:"gear3d", starting:"starter",
+  prop:"prop", secctl:"flaptypes", icing:"icing", "icing:2":"frost", oxygen:"hypoxia", koel:"koel",
+  press:"pressurization", heat:"cabinheat", ap:"ap3d", airframe:"gear3d", starting:"starter",
   pitot:"pitotstatic", "gyro:2":"standby",
 };
 export async function selectVisual(page,base,sec,type){

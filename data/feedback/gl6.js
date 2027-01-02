@@ -1,5 +1,7 @@
+import rev from "../revisions/gl6.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl6-01": {
     "98 KIAS": "The 98 KIAS recommendation goes with 2,200 lb. At 2,550 lb the maximum recommended speed in turbulent air is 105 KIAS. Recheck your weight as fuel burns. No speed protects against every load.",
     "90 KIAS": "At 1,900 lb, a given increase in lift produces a larger change in load factor. That lighter weight goes with 90 KIAS. Today’s 2,550 lb row gives a maximum of 105 KIAS. Keep control inputs smooth."
@@ -86,3 +88,5 @@ export default {
     "26.5 gallons": "You’ve got the usable amount for one full tank. Each wing holds 28 gallons, of which 26.5 are usable. Both wings together give 53 before start and taxi."
   }
 };
+
+export default applyFeedback(notes, rev);

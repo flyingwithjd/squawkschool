@@ -1,5 +1,7 @@
+import rev from "../revisions/ap2.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap2-01": {
     "Yellow": "A yellow taxi line can lead you onto a runway. Look for white numbers, white threshold stripes and a broken white centerline to help confirm the runway.",
     "Red": "Red behind white runway numbers warns of a holding position as you taxi toward a runway. On final, the numbers, threshold stripes and centerline on the runway itself are white.",
@@ -116,3 +118,5 @@ export default {
     "3,400 ft": "A result of 3,400 ft takes 700 ft off each end. Only the near threshold moved here. Subtract 700 ft once from 4,800 ft to get 4,100 ft. Verify published distances before flight."
   }
 };
+
+export default applyFeedback(notes, rev);

@@ -4777,6 +4777,29 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 .viz.spin-path .ctrl .chips > button.chip:last-child {grid-column:auto}
 
+/* ---- Curriculum: lesson page topic label and hidden explanation ---- */
+.reader .study-topic { display:block; margin:0 0 8px; font:500 12px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.1em; color:var(--gold); }
+.why-reading [hidden] { display:none !important; }
+.why-gate { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+.why-gate span { color:var(--ink2); font:400 15px/1.4 var(--sans); }
+.why-toggle { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; border:1px solid #487064; border-radius:9px; background:#152a2c; color:#adedd5; font:500 14px/1.3 var(--sans); cursor:pointer; }
+.why-toggle::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-1px) rotate(45deg); margin:0 2px; }
+.why-toggle[aria-expanded=true]::after { transform:translateY(2px) rotate(225deg); }
+.why-toggle:hover { background:#1c3b3b; border-color:#8ad3b8; }
+.why-reading.is-closed { border-left-color:transparent; padding-left:0; }
+.why-gate + p { margin-top:12px; }
+.why-reading h3 + .why-gate { margin-top:10px; }
+.study-reading + .why-reading { margin-top:24px; }
+.reader .study-reading > .why-reading:first-child { margin:0 0 24px; }
+.reader .study-reading > .why-reading + .study-tag + .prose { margin-top:12px; }
+/* ---- end curriculum ---- */
+
+/* ---- Curriculum: hands-on skill diagrams ---- */
+[data-viz=skill] { container:experiment / inline-size; min-width:0; }
+.skill-view .expt-choices { flex-wrap:wrap; }
+.skill-view .expt-choices button { flex:1 1 auto; min-width:56px; padding:5px 8px; overflow-wrap:normal; }
+.skill-view .expt-result { min-height:9em; }
+/* ---- end skill diagrams ---- */
 /* ---- Exam mode: navigation, answer sheet, resume and ACS breakdown ---- */
 .qhead.exam-head .qend[hidden] { display:none; }
 .quiz.exam-mode .choice.sel { background:rgba(var(--accent-rgb),.1); box-shadow:inset 0 0 0 1px var(--acc); }

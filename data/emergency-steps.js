@@ -34,7 +34,7 @@ export const exercises={
   },
   after:{
     name:"Engine failure just after liftoff",short:"Just airborne",
-    intro:"Power fails a few seconds after liftoff. There’s usable runway ahead. Rehearse only what the available height and time allow.",
+    intro:"Power fails a few seconds after liftoff. There’s open ground ahead. Rehearse only what the available height and time allow.",
     steps:glass=>[
       air(glass,true),cut,fuel,keyOff,
       step("flaps","Wing flaps",glass?"As required · full recommended":"As required","Match the flap setting to the landing area. Extra drag can shorten your glide. The flap motor needs power, which is why the master comes later."),
@@ -48,7 +48,7 @@ export const exercises={
     name:"Restart at altitude",short:"Restart",
     intro:"Power fails in cruise with no sign of fire. You have a field in reach and time for a restart attempt.",
     steps:()=>[
-      step("glide","Airspeed","68 KIAS in this example","Pitch for the glide and turn toward a suitable field. This exercise assumes 2,550 lb, flaps up and a windmilling propeller. The distance chart assumes zero wind."),
+      step("glide","Airspeed","68 KIAS in this example","Pitch for the glide and turn toward a suitable field. This exercise assumes flaps up and a windmilling propeller. The distance chart assumes zero wind."),
       step("fuelOn","Fuel shutoff","Push to ON","Follow the fuel path. A pulled shutoff blocks the supply even with both tanks selected."),
       step("selector","Fuel selector","BOTH","Check that the selector draws from both tanks. This is a separate control from the push-pull shutoff."),
       step("pumpOn","Auxiliary fuel pump","ON","The electric pump provides another source of fuel pressure. Check for signs of power returning."),
@@ -63,7 +63,7 @@ export const exercises={
     name:"Landing without engine power",short:"Forced landing",
     intro:"Power hasn’t returned. You can reach a field and still have electrical power. Fly the approach throughout.",
     steps:glass=>[
-      step("upright",glass?"Pilot and passenger seat backs":"Passenger seat backs","Most upright position","Keep flying while you prepare the cabin. Brief occupants on the landing and exits. Declare distress as workload allows."),
+      step("upright",glass?"Pilot and passenger seat backs":"Passenger seat backs","Most upright position","Keep flying while you prepare the cabin. Brief occupants on the landing and exits. Declare distress as workload allows. Before touchdown, switch the ELT on if it has a cockpit switch."),
       step("belt","Seats and belts","Check secure","Verify front seats are locked on their rails. Check everyone’s lap belt and shoulder harness."),
       air(glass),cut,fuel,keyOff,
       step("flaps","Wing flaps","As required · full recommended","Extending flaps early can put the field out of reach. If the master is already off after a fire, plan with the actual flap position."),

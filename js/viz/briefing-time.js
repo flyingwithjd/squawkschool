@@ -10,7 +10,7 @@ const departure=26;
 const calls=[
   [19,"You’re deciding whether the trip looks possible. You haven’t checked the weather yet."],
   [20,"You want a first look at weather along the route."],
-  [23,"You need a full briefing. So far you’ve had only a planning outlook."],
+  [23,"This is your first call about the trip, and you haven’t looked at any weather yet."],
   [25,"You had a full briefing at 23Z on the 14th. You need only the changes along the route."]
 ];
 const kinds=[["standard","Standard"],["abbreviated","Abbreviated"],["outlook","Outlook"]];
@@ -71,7 +71,7 @@ export function mount(host,{start=0,draft={}}={}){
     f.caption(!chosen?"Your call":correct?"That fits":"Try again",`It’s ${zulu(now)}Z on the ${now<24?"14th":"15th"}. Departure is at 02Z on the 15th. ${need}`);
     const why=!chosen?"Which Flight Service briefing fits your timing and the information you need?"
       : kind==="outlook"?`From ${zulu(now)}Z to midnight is ${24-now} hours. Add two more to reach 02Z. At six hours or more, ask for an outlook for planning. Get a full briefing closer to departure.`
-      : kind==="standard"?"You’re three hours from departure. An outlook helped you plan. Now you need the full picture, so request a standard briefing."
+      : kind==="standard"?"You’re three hours from departure with no earlier weather information. Request a standard briefing for the full picture. An abbreviated briefing updates information you already have."
       :"Ask for an abbreviated briefing. Give the source and time of your earlier briefing and say what you need updated. If this were your first call and you needed the full picture, you’d ask for a standard briefing.";
     f.explain(`<p>${why}</p><p class="assumptions">The date changes at 00Z. <span class="src">AIM 7-1-5</span></p>`);
   }

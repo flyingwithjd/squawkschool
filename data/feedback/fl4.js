@@ -1,5 +1,7 @@
+import rev from "../revisions/fl4.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl4-01": {
     "Configuration, power, attitude": "Reaching for the flaps first risks losing lift while you’re still sinking. Apply takeoff power promptly, control pitch and direction as it comes in, then change configuration per the handbook.",
     "Attitude, configuration, power": "Pitching up for a climb before you have the power can cost precious airspeed. Lead with power, manage attitude at the same time and follow the airplane’s configuration procedure.",
@@ -107,3 +109,5 @@ export default {
     "The nose strut locks after the first compression": "The strut can work normally and the swings still grow. A late correction can push the nosewheel into the runway harder each time. Start a go-around immediately if the porpoising is severe or getting worse."
   }
 };
+
+export default applyFeedback(notes, rev);

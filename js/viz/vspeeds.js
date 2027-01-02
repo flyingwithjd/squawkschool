@@ -52,7 +52,7 @@ export const VS = {
   vg: { label: "Best glide", sub: "G", name: "Best glide (maximum glide)", v: 68, where: "Not on the dial",
     means: "With the engine out, the speed that carries you the farthest for the altitude you have.",
     why: "For the same height, flying faster or slower reduces range in still air. Follow the emergency checklist for the phase of flight.",
-    vary: "This example uses 2,550 lb. The chart specifies flaps up, a windmilling propeller and zero wind. Pilots often call best glide V<sub>G</sub>.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
+    vary: "The chart specifies flaps up, a windmilling propeller and zero wind. Pilots often call best glide V<sub>G</sub>.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
   va: { sub: "A", name: "Design maneuvering speed", where: "Not on the dial", variants: { label: "Weight", def: "2550", opts: [["2550", "2,550 lb", 105], ["2200", "2,200 lb", 98], ["1900", "1,900 lb", 90]] },
     means: "A design speed based on a single full control movement in one axis. Use smooth inputs at all speeds.",
     why: "In a single pull-up a lighter airplane reaches the same load factor with less lift. Its design maneuvering speed goes down.",

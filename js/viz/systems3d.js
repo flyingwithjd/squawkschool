@@ -165,7 +165,7 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
       "Left main wheel, inboard side. The line reaches a caliper with a pad on either side of the disc.");
   }
   S.setOverlay(now => {
-    const on = live?.includes("lights"), t = reduced()?0:now/1000;
+    const on = live?.includes("lights"), t = reduced()?0:S.resting()?.05:now/1000;
     glows.land.set(LDG, on ? 1 : 0); glows.navL.set(TIPL, on ? 0.95 : 0); glows.navR.set(TIPR, on ? 0.95 : 0); glows.navT.set(TAIL, on ? 0.8 : 0);
     glows.beacon.set(BCN, on ? lightPulse(t, "beacon") : 0); const fl = on ? lightPulse(t, "strobe") : 0; glows.strobesL.set(STBL, fl); glows.strobesR.set(STBR, fl);
     updateWheelSide();
@@ -292,7 +292,7 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
     ctlI=-1;
     ctlT0=0;
     const run=v==="auto";
-    S.setFlow(run,run?cycle:null);
+    S.setFlow(run,run?cycle:null,{settle:SEG*CYC.length-400,canRest:now=>(now-ctlT0)%SEG<120});
     if(run)cycle(performance.now());
     else {
       const i=CYC.findIndex(([k])=>k===v);

@@ -258,30 +258,28 @@ function imsafe(i){
       path("M36 8L50 34M77 8L63 34M52 6L56 18 61 6",red,2.1)+note("After an argument","Still angry?");
   }
 }
-// Compare the same south wind on two runway centerlines. North is up.
+// Compare the same north wind on two runway centerlines. North is up.
 function p3(i){
   if(i===1) {
     const x=n=>8+n*6.5;
     return label(8,18,"Crosswind",ink,"start",14)+
-      box(8,32,x(15)-8,13,navy,edge,1)+box(8,32,x(10)-8,13,"#26564e",green,1)+
-      box(x(10),32,13,13,"#694035",red,1)+
+      box(8,32,x(15)-8,13,navy,edge,1)+box(8,32,x(8)-8,13,"#26564e",green,1)+
+      box(x(8),32,32.5,13,"#694035",red,1)+
       many(4,k=>line(x(k*5),46,x(k*5),52,steel,1.1)+label(x(k*5)+1,64,k*5,dim,"middle",12))+
-      path("M86 46V29L82 24H90L86 29",red,1.4)+
-      label(57,85,"Limit 10 kt",green,"middle",13)+note("12 kt across","Over your limit",red);
+      path("M92.5 46V29L88.5 24H96.5L92.5 29",red,1.4)+
+      label(57,85,"Limit 8 kt",green,"middle",13)+note("13 kt across","Over your limit",red);
   }
   const a=i?edge:ink,b=i?ink:edge;
   const strip=c=>box(-7,-39,14,78,navy,c,1)+
     many(6,n=>line(0,-32+n*11,0,-26+n*11,c,1.2))+
     many(4,j=>[-1,1].map(k=>line(-4.5+3*j,34*k,-4.5+3*j,37*k,c,.9)).join(""));
-  // The sock trails north from its wide end. The arrows use the same
-  // wind and runway orientation in both steps of the exercise.
+  // The wind marks are mirrored so the wind blows from the north.
   const wind=dot(91,88,5,navy,steel,1)+dot(91,88,1.7,gold)+
     path("M91 88L86 82H96ZM86 82L89 59H93L96 82Z",gold,1.1,"#c16e2f")+
     path("M86.4 78L87 73H95L95.6 78ZM88 68L88.5 63H93.5L94 68Z",ink,.6,ink);
-  return wind+group(strip(a),54,45,90)+group(strip(b),61,49)+
-    many(3,k=>arrow(13+k*10,86,13+k*10,62,blue,1.5,6))+
-    (i?arrow(61,4,61,25,gold,2,6)+arrow(61,60,61,82,gold,2,6)+note("Runway 18","Wind on the nose"):
-      arrow(10,45,41,45,gold,2,6)+arrow(68,45,101,45,gold,2,6)+note("Runway 9","Wind from right"));
+  return `<g transform="translate(0 100) scale(1 -1)">`+wind+many(3,k=>arrow(13+k*10,86,13+k*10,62,blue,1.5,6))+`</g>`+group(strip(a),54,55,90)+group(strip(b),61,51)+
+    (i?arrow(61,96,61,75,gold,2,6)+arrow(61,40,61,18,gold,2,6)+note("Runway 36","Wind on the nose"):
+      arrow(10,55,41,55,gold,2,6)+arrow(68,55,101,55,gold,2,6)+note("Runway 9","Wind from left"));
 }
 
 function attitudes(i){

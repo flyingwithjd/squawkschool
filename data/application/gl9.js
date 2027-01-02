@@ -1,3 +1,5 @@
+import rev from "../revisions/gl9.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl9-38": ["A door pops open after liftoff. Everyone is secured, the trainer handles normally and its checklist doesn’t call for an immediate landing. Which return fits the AFH advice?","Climb to pattern altitude and fly a normal circuit","Turn back early at low altitude to shorten the circuit","The noise can make a rushed landing seem attractive. Keep everyone belted, protect airspeed and fly the normal pattern. Follow your airplane’s procedure and secure the door on the ground.","AFH Ch 18"],
@@ -42,7 +44,7 @@ export const situations = {
   "gl9-23": ["A radio goes silent and a sharp smell like melting insulation drifts from the panel. Why would the pilot skip routine radio troubleshooting?","Suspect an electrical fire. Hot wiring can give off an acrid odor before flames appear. Keep control and use the airplane’s electrical fire procedure immediately."],
   "gl9-24": ["During smoke removal after a cabin fire, a passenger points to a fresh plume pouring from an open vent. How should the pilot respond?","Close the vents immediately. Fresh air may be feeding a hidden fire or carrying more smoke inside. Follow the airplane’s fire procedure and land as soon as possible."],
   "gl9-25": ["A round-gauge 172S pilot training in a Nav III finds a tripped radio breaker after an electrical fire. How does the change of panel affect the response?","Both leave it out to avoid feeding the fault. With the fire out and power essential to reach the nearest suitable landing area, check breakers before restoring the master in Nav III, afterward with round gauges."],
-  "gl9-26": ["A student remembers 68 KIAS for maximum glide in a 2,550 lb round-gauge 172S. Why does an engine fire in flight change the speed plan?","After the fuel, switch and cabin air steps, the fire checklist calls for 100 KIAS initially. Airflow may help extinguish the fire. Follow the procedure within speed limits and prepare for a forced landing."],
+  "gl9-26": ["A student remembers 68 KIAS for maximum glide in a round-gauge 172S. Why does an engine fire in flight change the speed plan?","After the fuel, switch and cabin air steps, the fire checklist calls for 100 KIAS initially. Airflow may help extinguish the fire. Follow the procedure within speed limits and prepare for a forced landing."],
   "gl9-27": ["In calm air, flap extension suddenly requires left aileron and right rudder to keep the wings level and hold heading. Which flap likely extended farther?","The left flap. Its extra lift tends to roll the airplane right, calling for left aileron. Extra drag on the left pulls the nose left, calling for right rudder."],
   "gl9-28": ["With one flap stuck up, a pilot plans to hold the airplane off until the usual full-flap touchdown speed. What could happen?","The wing with its flap up could stall first and drop. Avoid an excessive flare and touch down with a safe margin above the flaps-up stall speed."],
   "gl9-29": ["A runway is 25% longer than your normal landing distance. With both flaps stuck up, assume the FAA example’s 50% increase in distance. Is there enough room?","No. If the normal landing takes 1,000 ft, the runway provides 1,250 ft and the no-flap example takes 1,500 ft. Less drag can mean more float. Check the airplane’s no-flap data and choose a runway with room to spare."],
@@ -130,3 +132,5 @@ export const diagrams = [
   ["vs1/marked","vspeeds","Flap limits at 95 knots",["gl9t-01"],{"initial":{"focus":"vfe","speed":95}}],
   ["fl2/att","trim-pressure","Holding pitch with the yoke",["gl9t-06"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -136,7 +136,7 @@ export function mount(host,{draft={},initial}={}){
       }
       scene.update(tilt,returningFrom);
     }
-  });
+  },{ambient:10000,canRest:()=>mode!=="pre"||elapsed>=1850,onRest:()=>setPaused(true)});
   function setPaused(value){
     paused=value;
     pause.classList.toggle("stopped",paused);

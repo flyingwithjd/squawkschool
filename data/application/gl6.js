@@ -1,3 +1,5 @@
+import rev from "../revisions/gl6.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl6-13": ["You move a 15 lb bag between two approved baggage stations, 10 in farther aft. How does total moment change?","150 lb-in more",null,"The new arm is longer. The 15 lb stays aboard, and its 10 in shift increases moment by 150 lb-in. Check CG again before departure.","PHAK 10"],
@@ -34,7 +36,7 @@ export const diagrams = [
   ["gl13/asi","asi","Compare flap settings at 90 KIAS",["gl6-02"],{"draft":{"speed":90,"flaps":"10"}}],
   ["vs1/marked","vspeeds","The yellow arc and rough air",["gl6-03"],{"initial":{"focus":"yel"}}],
   ["gl2/catlim","vg","Two categories at 2,200 lb",["gl6-04"],{"initial":{"weight":2200}}],
-  ["gl5/stallchart","loadfactor","Compare 0° and 60° in calibrated knots",["gl6-05"],{"initial":{"bank":60,"flaps":"30"}}],
+  ["gl5/stallchart","loadfactor","Compare 0° and 60° in calibrated knots",["gl6-05"],{"initial":{"bank":60,"flaps":"up"}}],
   ["gl3/left","leftturn","Propeller wash at the tail",["gl6-06"],{"initial":{"mode":"slip"}}],
   ["gl3/ge","groundeffect","Ground effect",["gl6-07"]],
   ["gl3/lift","experiment","The wing in a steepening descent",["gl6-08"],{"initial":{"chord":-2,"path":-5}}],
@@ -49,3 +51,5 @@ export const diagrams = [
   ["gl1/certs","certladder","A student pilot and one passenger",["gl6-19"],{"draft":{"sel":0,"friends":1}}],
   ["gl2/fuellim","fuellim","Usable fuel with both tanks full",["gl6-20"],{"usable":53}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

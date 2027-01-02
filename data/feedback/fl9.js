@@ -1,5 +1,7 @@
+import rev from "../revisions/fl9.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl9-01": {
     "1.0 times as much": "With total lift equal to weight, banking 45° leaves only about 71% of that lift acting upward. To stay level, divide the airplane’s weight by 0.71. You need about 1.4 times the lift.",
     "2.0 times as much": "Doubling lift works at 60° of bank in a coordinated level turn, where only half acts upward. At 45°, about 71% acts upward. Divide 1 by 0.71 to get about 1.4."
@@ -49,3 +51,5 @@ export default {
     "A normal increase in buffet from overbanking": "The faster outside wing can steepen the bank. Buffet after a pull is a different cue. The added load raises stall speed, so reduce angle of attack promptly and follow the stall recovery procedure."
   }
 };
+
+export default applyFeedback(notes, rev);

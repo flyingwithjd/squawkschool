@@ -38,29 +38,31 @@ for(const [id] of scheduled.review)review(id,{ok:true,conf:"sure"});
 assert.equal(dueIds().length,2);
 assert.equal(sessionRows(scheduled)[0].done,true);
 assert.equal(sessionRows(scheduled)[0].detail,"Review set complete");
-// The only trace of a former four-question check may be the draft itself.
+// An interrupted check resumes; a draft from an earlier edition is ignored.
 reset();
-const lid="gl2", key="check2";
+const lid="gl2";
 const pages=pagesOf(lid);
+const stop=plan(lid,pages).find(s=>s.kind==="cp"&&s.pages.includes("refuel")), key=stop.key;
 const read=pages.slice(0,1+pages.findIndex(s=>s.id==="refuel")).map(s=>s.id);
 const ls=S().lessons[lid]={read};
-const [first,...left]=pageIds(lid,"refuel").slice(0,4);
+const [first,...left]=stop.pages.flatMap(p=>pageIds(lid,p)).slice(0,stop.size);
 review(first,{ok:true,conf:"sure"});
-ls.checksInProgress={[key]:{end:"refuel",size:4,previous:[{id:first,ok:true}],left,time:Date.now()}};
+ls.checksInProgress={[key]:{end:"refuel",size:stop.size,previous:[{id:first,ok:true}],left,time:Date.now()}};
 assert.equal(nextStep().kind,"resume");
-assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/check2");
-cpMark(lid,key,{done:1,n:4,ok:3});
+assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/"+key);
+cpMark(lid,key,{done:1,n:stop.size,ok:3});
 assert.equal(cpState(lid,key).end,"refuel");
-assert.equal(plan(lid,pages).find(s=>s.key===key).size,4);
 // A reopened check can still have a previous score or skip. Keep that
 // record, but send the learner to their current answers until they finish.
 for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {
   reset();
   const unit="gl1", check="check1";
-  const lesson=S().lessons[unit]={read:["parts","c172"]};
+  const one=plan(unit,pagesOf(unit)).find(s=>s.key===check);
+  const lesson=S().lessons[unit]={read:[...one.pages]};
   cpMark(unit,check,previous);
   review("gl1-02",{ok:true,conf:"sure"});
-  const draft={end:"c172",size:3,previous:[{id:"gl1-02",ok:true}],left:["gl1t-01","gl1-16"],time:Date.now()};
+  for(const id of pageIds(unit,"axes").slice(0,one.size-3))review(id,{ok:true,conf:"sure"});
+  const draft={end:one.pages.at(-1),size:one.size,previous:[{id:"gl1-02",ok:true},...pageIds(unit,"axes").slice(0,one.size-3).map(id=>({id,ok:true}))],left:["gl1t-01","gl1-16"],time:Date.now()};
   lesson.checksInProgress={[check]:draft};
   const route=buildSession();
   assert.equal(nextStep().href,"/lesson/gl1/check1");

@@ -1,5 +1,7 @@
+import rev from "../revisions/ap7.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap7-01": {
     "A nationwide channel shared by all closed towers": "The word “common” means pilots at this field have a frequency to share. The next airport may use a different one. Check the CTAF designation for your destination.",
     "The frequency to open a flight plan": "Opening a flight plan is a separate task. The CTAF symbol tells you where to listen for nearby pilots and announce your position and plans after the tower closes.",
@@ -91,3 +93,5 @@ export default {
     "Announce the entry and turn ahead of the trainer": "A radio call can warn the trainer without opening a safe gap. Stay clear of downwind, watch the traffic and try the 45° entry again when you can join without cutting anyone off."
   }
 };
+
+export default applyFeedback(notes, rev);

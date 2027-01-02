@@ -1,3 +1,5 @@
+import rev from "../revisions/fl8.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl8-01": ["During takeoff your right rudder pressure has the nose aligned with the centerline. As power builds, the left wing starts to rise in a left crosswind. Which control input addresses the roll?","More left aileron","More left rudder","Use aileron into the wind to keep the upwind wing down. Keep using the rudder as needed for directional control. A level wing and a straight nose are two separate checks.","AFH 6"],
@@ -53,3 +55,5 @@ export const diagrams = [
   ["fl8/short","fieldprof","Just beyond the obstacle",["fl8t-03"],{"startStep":3}],
   ["fl8/soft","fieldprof","Soft-field takeoff and landing",["fl8t-05"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

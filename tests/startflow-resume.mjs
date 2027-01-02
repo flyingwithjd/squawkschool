@@ -40,7 +40,7 @@ await diagramTest(async ({ p, open, press }) => {
   await open("gl1/ground", ".sf-deck");
   await press(chip("g"));
   await press(chip("warm"));
-  await press(trainer.getByRole("button", {name:"Go to Start", exact:true}));
+  await press(trainer.getByRole("button", {name:/^Go to Start,/}));
   const step = await card.locator(".label").textContent();
   assert.match(step, /step 8 of 14/i);
   await p.evaluate(() => localStorage.setItem("sqs.panel", "r"));

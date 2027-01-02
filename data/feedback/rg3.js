@@ -1,5 +1,7 @@
+import rev from "../revisions/rg3.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "rg3-01": {
     "Gyroscopic heading indicator": "A conventional heading gyro can drift. Think of the compass you use to reset it. That compass is a magnetic direction indicator, the instrument named in the day VFR list.",
     "Gyroscopic rate-of-turn indicator": "Fly straight east or straight west and you’ll see zero turn rate either way. The day VFR list calls for a magnetic direction indicator so you can tell which way you’re pointing."
@@ -98,3 +100,5 @@ export default {
     "Check for a current annual and record the failure in the dispatch log": "A dispatch entry tells you what failed. Check certification rules, aircraft equipment lists, operating rules and directives to see if it’s required. Even an eligible item needs proper removal or deactivation, placarding, required records and a qualified hazard assessment."
   }
 };
+
+export default applyFeedback(notes, rev);

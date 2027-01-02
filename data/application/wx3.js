@@ -1,3 +1,5 @@
+import rev from "../revisions/wx3.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "wx3-01": ["On one approach a 12 kt headwind drops to calm. On another it drops from 24 to 21 kt over the same short distance. Which has stronger wind shear?","The approach that starts with 12 kt","The approach that starts with 24 kt","Compare the change. Losing 12 kt of headwind is a larger shift than losing 3 kt, even though the second approach is windier. Either deserves attention close to the ground.","PHAK 12"],
@@ -50,9 +52,11 @@ export const diagrams = [
   ["wx3/wake","wake","The crosswind part of a quartering wind",["wx3-13"],{"draft":{"state":{"mode":"xw","wind":3}}}],
   ["wx3/wake","wake","Wake after a go-around",["wx3-14"],{"draft":{"state":{"mode":"miss","position":90}}}],
   ["wx3/wake","wake","A 3 kt wind from the right",["wx3-15"],{"draft":{"state":{"mode":"xw","wind":-3}}}],
-  ["gl7/llws","worked","A weakening headwind on final",["wx3-16"],{"initial":0}],
+  ["wx3/shear","worked","A sudden airspeed gain",["wx3-16"],{"initial":0}],
   ["wx3/mech","worked","Compare two gust reports",["wx3-18"],{"initial":1}],
   ["wx3/mech","lee","Wind over the west row of hangars",["wx3-19"],{"draft":{"lee":{"kind":"hangar","from":"west"}}}],
   ["wx3/wake","wake","Landing after a departure",["wx3-20"],{"initial":{"mode":"after"}}],
   ["wx3/wake","wake","Wake drifting toward the left runway",["wx3t-01"],{"draft":{"state":{"mode":"xw","wind":-4}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

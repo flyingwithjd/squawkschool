@@ -69,8 +69,8 @@ function roadway(){
     patch(50,157,-.74,-.705,ink)+patch(50,157,.705,.74,ink)+centerMarks(.018)+
     group(truck,xAt(88,.36),88,0,.88);
 }
-function pavement(id){
-  const runway=["rloc","dist"].includes(id),hold=["hold","toff","rbound"].includes(id);
+function pavement(id,older){
+  const runway=["rloc","dist"].includes(id),hold=["hold","toff","rbound"].includes(id)||(older&&id==="apch");
   // AC 150/5340-1M, sections 3.4–3.5. The red sign identifies what the ladder protects.
   const paired=["ils","ibound","apch"].includes(id),turns=["dir","taxiB","dest","dest2","to22"].includes(id);
   const enter=id==="hold"||id==="toff";
@@ -102,7 +102,8 @@ function pavement(id){
       }).join("");
     }));
 }
-export function signScene(id,alt){
+// `older` draws the four-line pattern some airports still use at an approach hold.
+export function signScene(id,alt,older=false){
   const svg=s("svg",{class:"sg-scene",viewBox:"0 0 360 156",role:"img","aria-label":alt});
   svg.innerHTML=box(0,0,360,156,"#101b2b","none",0)+
     path("M0 32L52 23 78 36 115 29 140 32 190 20 219 35 261 33 305 18 337 25 360 16V58H0Z",edge,.8,"#15283e")+
@@ -110,7 +111,7 @@ export function signScene(id,alt){
     box(0,51,360,105,"#101c2a","none",0)+
     many(8,i=>line(0,depth(i),360,depth(i),"#203548",.8))+
     many(8,i=>line(xAt(51,-3.5+i*.7),51,xAt(158,-3.5+i*.7),158,"#22344a",.9))+
-    pavement(id)+elevated(plates[id])+
+    pavement(id,older)+elevated(plates[id])+
     path("M-1 157Q163 125 361 155V159H-1Z",edge,1.2,shadow)+path("M69 149Q182 135 288 148",steel,1);
   return svg;
 }

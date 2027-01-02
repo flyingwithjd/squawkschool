@@ -1,5 +1,7 @@
+import rev from "../revisions/gl13.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl13-01": {
     "Altimeter": "The altimeter’s sealed wafers respond to static pressure alone. Follow the pitot line and you’ll find the airspeed indicator. Its capsule responds to pitot pressure inside and static pressure outside.",
     "Vertical speed indicator": "The VSI does compare two pressures. Both come from the static port, with one delayed by a restriction. The airspeed indicator gets its two pressures from different openings, so either test can move it.",
@@ -314,3 +316,5 @@ export default {
     "Correct field elevation proves both pitot and static paths work": "The altimeter uses static pressure alone. A clear pitot and a covered one can both give zero airspeed while parked in still air. Stop, have the cover removed safely and check the openings before flight."
   }
 };
+
+export default applyFeedback(notes, rev);

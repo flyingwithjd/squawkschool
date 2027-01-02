@@ -1,3 +1,5 @@
+import rev from "../revisions/gl5.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg40-2": ["The chart example shows 1,375 ft of ground roll and 2,300 ft total to clear a 50 ft obstacle. How much horizontal distance does the airplane use after liftoff to reach 50 ft?","925 ft",null,"The total already includes the roll. Subtract 1,375 from 2,300 for 925 ft of airborne travel. You need room for both portions, plus a safety margin.","PHAK 11 · FAA-CT-8080-2H Fig 40"],
@@ -9,7 +11,7 @@ export const comparisons = {
   "gl5-19": ["An airport sits at 4,000 ft MSL. The setting is 30.22 inHg. Estimate pressure altitude using 1,000 ft per inch of mercury.","3,700 ft",null,"30.22 is 0.30 inHg above 29.92. Subtract 300 ft. A higher setting puts pressure altitude below the field.","PHAK 4, 11"],
   "fg08-2": ["At 6,000 ft pressure altitude the air is −7 °C. Using a standard lapse of about 2 °C per 1,000 ft from 15 °C at sea level, where is density altitude relative to pressure altitude?","Below 6,000 ft","Above 6,000 ft","At 6,000 ft standard is about 3 °C. Air 10 °C colder is denser and matches the air at a lower standard altitude.","PHAK 4, 11"],
   "gl5x-01": ["After clearing obstacles, your objective changes to gaining as much height as possible in the next minute. Which speed serves that objective?","Best rate, VY","Best angle, VX","Rate compares height gained in a fixed time. Best angle compares height in a fixed horizontal distance in still air. Use the applicable published speeds.","PHAK 11 · AFH 6"],
-  "gl5-02": ["In a 2,175 lb airplane you move a 15 lb bag from 37 in aft of the datum to 95 in aft. How much does total moment increase?","870 lb-in",null,"Only the bag moves. Its arm increases by 95 − 37, or 58 in. Multiply 15 lb by 58 in for 870 lb-in. The larger choice is the bag’s entire new moment.","PHAK 10"],
+  "gl5-02": ["In a 2,175 lb airplane you move a 15 lb bag from 37 in aft of the datum to 95 in aft. How much does total moment increase?","870 lb-in",null,"Only the bag moves. Its arm increases by 95 − 37, or 58 in. Multiply 15 lb by 58 in for 870 lb-in. If you got 1,425, that’s the bag’s entire new moment. Only the change counts.","PHAK 10"],
   "fg32-1": ["A rear passenger weighs 150 lb at an arm of 121 in. The table uses moment divided by 100. Rounding to the nearest whole number, what entry goes in your sum?","182",null,"Multiply 150 × 121 for 18,150 lb-in. Divide by 100 and round 181.5 to 182. The front seat’s 85 in arm would give 128 for the same passenger.","FAA-CT-8080-2H Fig 32"],
   "fg34-1": ["Figure 34 gives a 2,000 lb utility category limit. Your airplane weighs 2,050 lb. Which change could meet that weight limit before you recheck the new moment?","Leave 60 lb of baggage behind","Move 60 lb of baggage forward","Removing 60 lb takes you to 1,990 lb. Shifting it changes moment and CG but leaves you 50 lb overweight for utility. Plot the new weight and moment together and check the other limits.","FAA-CT-8080-2H Fig 34"],
   "gl5-15": ["In a 2,000 lb airplane you shift a 40 lb bag 50 inches forward. How far and which way does the CG move?","1 inch forward",null,"Moving 40 lb forward by 50 inches removes 2,000 lb-in of moment. Total weight stays at 2,000 lb, so the CG moves 1 inch toward the nose.","PHAK 10"],
@@ -134,7 +136,7 @@ export const diagrams = [
   ["wx4/da","densalt","Pressure altitude at a 4,000 ft field",["gl5-19"],{"chart":true,"draft":{"state":{"view":"bars","elev":4000,"alt":29.42,"t":20}}}],
   ["wx4/da","air-mile","Humidity and density altitude",["gl5-20"],{"draft":{"distance":{"pa":5000,"t":32,"rh":80,"sec":0}}}],
   ["gl3/atmo","lapse","Standard temperature at 4,000 ft",["gl5-21"],{"draft":{"state":{"alt":4000}}}],
-  ["wx4/da","air-mile","Same airspeed",["gl5-22"]],
+  ["wx4/eff","perf","Cooler air on the same runway",["gl5-22"],{"initial":{"mode":"to","pa":4000,"t":10,"rwy":3500}}],
   ["gl5/perf","perf","The takeoff table at 30 °C",["gl5-23","gl5c-04"],{"initial":{"pa":4000,"t":30,"open":true}}],
   ["gl5/perf","perf","Ground roll and climb to 50 ft",["gl5-24"],{"initial":{"pa":2000}}],
   ["gl5/perf","perf","Takeoff with a 9 kt headwind",["gl5-25"],{"initial":{"pa":2000,"wind":9,"open":true}}],
@@ -149,7 +151,7 @@ export const diagrams = [
   ["gl5/cruise","cruise-table","Cruise range",["gl5x-07"]],
   ["gl5/cruise","cruise-table","Range with a 40 kt headwind",["gl5x-08"],{"initial":{"wind":40}}],
   ["gl5/cruise","cruise-table","The 2,650 RPM cruise row",["gl5x-10"],{"initial":{"rpm":"2650"}}],
-  ["gl5/stallchart","loadfactor","Indicated and calibrated stall speeds",["gl5x-11"],{"initial":{"bank":60}}],
+  ["gl5/stallchart","loadfactor","Calibrated stall speed at 60°",["gl5x-11"],{"initial":{"bank":60}}],
   ["gl5/stallchart","loadfactor","Flap settings with wings level",["gl5x-12"],{"initial":{"bank":0}}],
   ["gl5/runway","worked","Takeoff and landing uphill",["gl5x-14"],{"initial":2}],
   ["gl5/runway","worked","Landing on a downhill runway",["gl5x-17"],{"initial":3}],
@@ -158,7 +160,7 @@ export const diagrams = [
   ["gl5/da","densalt","A chart reading at 24 °C",["gl5c-03"],{"draft":{"state":{"elev":3500,"alt":29.52,"t":24}}}],
   ["vs1/dial","vspeeds","Climb speeds at 10,000 feet",["gl5c-06"],{"initial":{"focus":"vx"},"draft":{"variants":{"vx":"10k","vy":"10k"}}}],
   ["gl5/cruise","powercurve","Power and drag",["gl5c-08"]],
-  ["gl5/cruise","powercurve","Power required in slow flight",["gl5c-09"],{"draft":{"speed":10}}],
+  ["gl5/cruise","cruise-table","Range in a headwind",["gl5c-09"],{"initial":{"rpm":"2400","temp":"0","wind":40}}],
   ["gl5/perf","perf","Landing on a hotter afternoon",["gl5c-10"],{"initial":{"mode":"ld","pa":4000,"t":30},"draft":{"held":{"total":1460,"name":"Landing · full flaps · 4,000 ft PA · 10 °C · Calm · paved"}}}],
   ["gl5/perf","perf","Landing on grass",["gl5c-11"],{"initial":{"mode":"ld","grass":true}}],
   ["gl5/perf","perf","Landing with flaps up",["gl5c-12"],{"initial":{"mode":"ld","rwy":2400,"pa":5000,"t":10}}],
@@ -197,3 +199,5 @@ export const diagrams = [
   ["gl5/perf","landing-length","Landing distance with a displaced threshold",["gl5t-13"]],
   ["gl5/perf","landing-length","Landing distance with a margin",["gl5t-14"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

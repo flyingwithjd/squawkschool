@@ -1,3 +1,5 @@
+import rev from "../revisions/gl4.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl4x-13": ["Ground assigns Runway 27 via Alpha. You reach Runway 18 on the way and haven’t heard a crossing clearance. A landing pilot reports clear of 18. What should you do?","Hold short and ask Ground for the crossing clearance","Cross after checking both directions and report clear","A runway can be empty and still require a crossing clearance. Hold short and ask Ground before moving across the marking.","AIM 4-3-18 · 14 CFR 91.129(i)"],
@@ -109,16 +111,17 @@ export const diagrams = [
   ["rg3/pre","mnemo","Preflight action (91.103)",["gl4c-02"]],
   ["gl4/kinds","experiment","Runway use just after midnight",["gl4c-03"],{"initial":{"arr":5}}],
   ["rc1/lost","lightgun","Tower signals after radio failure",["gl4c-05"],{"draft":{"state":{"k":"sg"}}}],
-  ["ap6/gun","lightgun","Steady green in flight",["gl4c-06"],{"draft":{"state":{"k":"sg"}}}],
   ["gl4/radar","surveillance","Radar & ADS-B",["gl4c-07"]],
   ["gl4/radar","surveillance","Secondary radar",["gl4c-09"],{"draft":{"state":{"source":"mode"}}}],
   ["gl4/radar","surveillance","Mode A and Mode C",["gl4c-10"],{"draft":{"state":{"source":"mode"}}}],
   ["gl4/see","clear-turn","The low-wing blind spot",["gl4c-13"],{"draft":{"state":{"type":"low"}}}],
   ["gl4/radar","surveillance","Primary and beacon radar",["gl4c-15"],{"draft":{"state":{"source":"mode"}}}],
   ["gl4/dir","traffic-call","Right traffic for Runway 9",["gl4t-01"],{"initial":{"rwy":9,"hand":"right","leg":"downwind"}}],
-  ["gl4/entry","pattern","After crossing above the pattern",["gl4t-02"],{"initial":{"mode":"high","position":292}}],
+  ["gl4/entry","pattern","After crossing above the pattern",["gl4t-02"],{"initial":{"mode":"high","position":309}}],
   ["gl4/see","clear-turn","Clear a turn",["gl4t-03"]],
   ["gl4/incursion","worked","Clear of the runway?",["gl4t-05"]],
   ["gl5/perf","landing-length","Landing distance with a displaced threshold",["gl4t-06"]],
   ["gl4/radar","surveillance","Two airplanes squawking 1200",["gl4t-07"],{"draft":{"state":{"source":"selective"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -1,3 +1,5 @@
+import rev from "../revisions/fl9.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl9-01": ["At 60° of bank half the lift acts vertically. You need 2,000 lb upward. How much total lift keeps you level?","4,000 lb",null,"At 2,000 lb total, only 1,000 lb would support the weight. Double the total to get the needed vertical lift.","PHAK 5"],
@@ -29,11 +31,13 @@ export const situations = {
 // Optional lesson preview [page, illustration, label, questions, settings?].
 export const diagrams = [
   ["fl9/forces","steepturn","Why holding altitude in a turn raises stall speed",["fl9-01"]],
-  ["gl5/stallchart","loadfactor","Calibrated speeds at 1 and 2 G",["fl9-02"],{"initial":{"bank":60,"flaps":"10"}}],
+  ["gl5/stallchart","loadfactor","Calibrated speeds at 1 and 2 G",["fl9-02"],{"initial":{"bank":60,"flaps":"up"}}],
   ["gl3/load","loadfactor","Banked at 1 G",["fl9-03"],{"initial":{"bank":45,"hold":false}}],
-  ["fl9/fly","worked","Flying a steep turn",["fl9-06"]],
+  ["fl9/fly","worked","Flying a steep turn",["fl9-06"],{"initial":1}],
   ["gl3/load","loadfactor","Bank and vertical lift",["fl9-08"],{"initial":{"bank":55,"hold":false}}],
   ["gl4/see","clear-turn","Clear a turn",["fl9-09"]],
   ["fl9/forces","steepturn","A 1,800 lb airplane in a turn",["fl9t-01"],{"initial":{"bank":60,"weight":1800}}],
   ["gl3/load","loadfactor","What happens to the stall margin",["fl9t-03"],{"initial":{"bank":60}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

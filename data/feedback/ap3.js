@@ -1,5 +1,7 @@
+import rev from "../revisions/ap3.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap3-01": {
     "The dashed side": "You’d meet the dashes first while leaving the runway. Coming the other way, stop before the solid lines. With the tower operating, wait for clearance to enter or cross.",
     "Between the two sets of lines": "Treat all four stripes as one boundary. If your nosewheel is between them, part of the airplane is already too far forward. Hold with even the propeller short of the first solid stripe."
@@ -128,3 +130,5 @@ export default {
     "“We can accept with 6,000 feet of runway.”": "The proposed hold divides that 6,000 ft runway in half. You need 3,300 ft and have only 3,000 ft before the limit. Say “Unable” and wait for a full-length landing clearance."
   }
 };
+
+export default applyFeedback(notes, rev);

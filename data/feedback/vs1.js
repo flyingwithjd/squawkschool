@@ -1,5 +1,7 @@
+import rev from "../revisions/vs1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "vs1-01": {
     "The speed limit with just 10° of flap": "The first 10° have a separate limit of 110 KIAS. Picture 95 on the dial. You’re within that first limit but above the white arc’s 85 KIAS limit for any further extension.",
     "The maximum structural cruising speed": "Maximum structural cruise is where green turns yellow, at 129 KIAS. The white arc belongs to the flaps. Its upper end limits settings beyond 10° to 85 KIAS."
@@ -142,3 +144,5 @@ export default {
     "Approach speed in the landing configuration": "Find approach speed in the airplane’s landing procedure. The blue mark shows where to get the best climb rate on one engine. High density altitude can still leave the twin descending."
   }
 };
+
+export default applyFeedback(notes, rev);

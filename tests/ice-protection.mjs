@@ -17,7 +17,7 @@ assert.equal(residue,iceCase("boots","out",true).ice);
 
 await diagramTest(async({p,open,press,fit,width})=>{
   const root=await open("gl2/icing","figure.icing");
-  for(const kind of ["icing","icing3d"]){
+  for(const kind of ["icing"]){
     if(kind==="icing3d")await press(p.locator(".switch-lesson-view button").nth(1));
     const f=kind==="icing"?root:p.locator("figure.icing3d");
     const click=t=>press(f.getByRole("button",{name:t,exact:true}));

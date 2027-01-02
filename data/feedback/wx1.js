@@ -1,5 +1,7 @@
+import rev from "../revisions/wx1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "wx1-01": {
     "17 kt": "The 17 kt reading is the headwind. At the intersection of 30° and 20 kt on the chart, read straight down for crosswind. You’ll find 10 kt.",
     "20 kt": "All 20 kt would blow across if the wind came from your right wingtip. From 300° it’s only 30° right of the nose, so half blows across.",
@@ -106,3 +108,5 @@ export default {
     "18 kt, since the whole wind is across": "All 18 kt would blow across at 90°. On the 50° line, go just inside the 20 kt arc to 18 kt. The crosswind is about 14 kt, above the demonstrated 12 kt."
   }
 };
+
+export default applyFeedback(notes, rev);
