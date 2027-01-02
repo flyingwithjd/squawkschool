@@ -45,7 +45,7 @@ export const SUBTLE = [
     "Read the restriction and route around it unless you have authorization."],
   ["It’s running rough. Let me flip through a few settings and see what happens.", "imp", "rough",
     "Identify the symptom, then follow the checklist for a rough engine."],
-  ["The wind’s over my number, but my instructor trained me better than those who diverted.", "macho", "wind",
+  ["The wind’s over my number, but I’ll show everyone I can handle it.", "macho", "wind",
     "Hold your limit and divert or wait for the wind to ease."],
   ["I’ve flown this valley for years. The people in those accident reports weren’t locals.", "inv", "valley",
     "Set a turnaround point and use it, however well you know the terrain."],
@@ -74,7 +74,7 @@ function sameDecision(counter) {
   const scene=counter?"audience":"wind";
   const challenge=(counter?SUBTLE:THOUGHTS).find(t=>t[2]===scene);
   const other=counter
-    ?"I’ll force it on for the first turnoff. Overruns happen to sloppier pilots than me."
+    ?"I’ll take the tight pattern and aim for the first turnoff. Overruns only happen to other people."
     :"That crosswind is over my limit, but losing control could never happen to me.";
   return [challenge,[other,"inv",scene,challenge[3]]];
 }

@@ -60,6 +60,8 @@ for (const it of cited) {
       assert.equal(r.url,"https://www.anzcor.org/home/first-aid/guideline-9-2-8-first-aid-management-of-rapid-breathing-including-panic-attack");
     } else if (r.id==="saib-1021") {
       assert.equal(r.url,"https://ad.easa.europa.eu/blob/SIB_201109_Pilot_Response_to_Propeller_Overspeed.pdf/SIB_2011-09_1#page=2");
+    } else if (r.id==="aah3") {
+      assert.equal(r.url,"https://www.govinfo.gov/content/pkg/GOVPUB-TD4-PURL-gpo46261/pdf/GOVPUB-TD4-PURL-gpo46261.pdf#page=25");
     } else if (r.book==="Garmin") {
       assert.match(r.id,/^garmin-nav-iii-(1|3|6|19)$/);
       assert.equal(Number(r.url.split("#page=")[1]),62+Number(r.id.split("-").at(-1)));

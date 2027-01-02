@@ -7,7 +7,7 @@ export default {
 <ul><li><strong>Desired track</strong> (<code>DTK</code>) is the direction of the active leg.</li>
 <li><strong>Track</strong> (<code>TRK</code>) is the direction you’re actually moving over the ground.</li>
 <li><strong>Bearing</strong> (<code>BRG</code>) points from your present position straight to the waypoint.</li>
-<li><strong>Cross-track</strong> (<code>XTK</code>) is how many miles you are left or right of the leg.</li></ul>
+<li><strong>Cross-track</strong> (<code>XTK</code>) is how many miles you are left or right of the leg. Displays differ. On this page L or R names the side you’re on. Some receivers instead show the direction to fly back, such as <code>FLY L</code>, so check yours.</li></ul>
 <p>To hold the leg, fly whatever heading makes track equal desired track. That heading already includes your wind correction. If you’re off the leg, matching desired track only keeps you parallel. Turn past the bearing to rejoin the leg, then roll out as cross-track nears zero. Matching track to bearing takes you to the waypoint along a new line. <span class="src">IFH 9 · FAA-H-8083-6 ch 3</span></p>
 <h3>Direct-To</h3>
 <ol><li>Press the Direct-To key and enter or highlight the waypoint.</li>
@@ -42,7 +42,7 @@ export default {
 <li><strong>Turn toward the radial.</strong> You’re south of it, so fly 40° left of 090°, a heading of 050°.</li>
 <li><strong>Hold that heading</strong> until the needle nears center, then turn onto the course early enough to avoid overshooting.</li>
 <li><strong>Track it.</strong> If the needle drifts, turn back toward it and hold a wind correction. Halve the correction if it proves too strong. <span class="src">IFH 9 · PHAK 16</span></li></ol>
-<p>To estimate the miles to cover, multiply degrees off course by distance and divide by 60. At 30 NM out and 20° off, that’s 10 NM. Close to the station or at a steep angle the needle moves quickly, so lead the turn sooner. <span class="src">PHAK 16-27</span></p>
+<p>To estimate how far you are from the radial, multiply degrees off course by your distance from the station and divide by 60. At 30 NM out and 20° off, that’s 10 NM. Close to the station or at a steep angle the needle moves quickly, so lead the turn sooner. <span class="src">PHAK 16-27</span></p>
 <h3>Common mistakes</h3>
 <p><strong>Turning the wrong way.</strong> Picture your position on the chart before you turn. The needle shows the correct side only when your heading is near the selected course.</p>
 <p><strong>Setting the radial for an inbound leg.</strong> Inbound on the 180° radial means a 360° course with TO. With 180° set, the needle senses backward.</p>
@@ -85,7 +85,7 @@ export default {
 <h3>Measure the distance</h3>
 <p>Use the side marked for sectionals, 1:500,000. Set zero on your departure point and read the nautical mile scale at the destination, since airspeed and wind are in knots. Reading the statute mile scale by mistake overstates the distance by about 15 percent. <span class="src">PHAK 16</span></p>
 <h3>Read a coordinate</h3>
-<p>A sectional draws grid lines every 30′. Each small tick is 1′, with longer ticks every 5′ and 10′. In the United States, count north from the line below your point and west from the line to its right.</p>
+<p>A sectional draws grid lines every 30′. Below 64° N each small tick is 1′, with longer ticks every 5′ and 10′. Farther north in Alaska the small ticks are 5′ apart. In the United States, count north from the line below your point and west from the line to its right.</p>
 <ol><li>For latitude, run straight across from the point to a meridian and count the ticks up from the line below.</li>
 <li>For longitude, run straight down to a parallel and count the ticks west from the line on the right.</li></ol>
 <p>A point 12 ticks north of 46°30′ and 8 ticks west of 101° is at 46°42′ N, 101°08′ W. <span class="src">PHAK 16 · Chart Users’ Guide</span></p>
@@ -132,7 +132,7 @@ export default {
       body2: `<p><strong>The chain starts with wind.</strong> True course corrected for wind gives true heading ([[TH]]). Read [[TVMDC]] in order. Start with True, apply Variation to get Magnetic, then apply Deviation to get Compass. <span class="src">PHAK 16</span></p>
 <p><strong>True to magnetic.</strong> Find the nearest dashed magenta [[isogonic line]]. It connects places of equal [[variation|Variation]]. The [[agonic line]] has zero variation. Going from true to magnetic, add west and subtract east. A 076° true heading with 8° west variation gives a magnetic heading ([[MH]]) of 084°.</p>
 <p><strong>Magnetic to compass.</strong> Read [[deviation|Deviation]] from this airplane’s correction card. If it says to steer 086° for 084° magnetic, steer 086° on the compass. The card already includes that correction. <span class="src">PHAK 8, 16</span></p>
-<p><strong>Use groundspeed for time and fuel.</strong> Nautical miles divided by knots gives estimated time en route (ETE) in hours, and hours times gallons per hour gives fuel. The <a href="/lesson/gl14/calc">next page</a> works through both. A day VFR flight in an airplane must also carry the 30-minute <a href="/lesson/rg3/fuel">fuel reserve</a>. <span class="src">14 CFR 91.151</span></p>`,
+<p><strong>Use groundspeed for time and fuel.</strong> Nautical miles divided by knots gives estimated time en route (ETE) in hours, and hours times gallons per hour gives fuel. The <a href="/lesson/gl14/calc">time, speed, distance and fuel</a> lesson works through both. A day VFR flight in an airplane must also carry the 30-minute <a href="/lesson/rg3/fuel">fuel reserve</a>. <span class="src">14 CFR 91.151</span></p>`,
       kdr: { k: "To hold course in a crosswind, the nose points upwind of the intended track.", d: "Sketch an eastbound leg with wind from the south. Which side of east should the nose point?", r: "A wind from the south blows north. Pointing north of east would add to the drift instead of canceling it.", codes: ["PA.VI.A.K5a", "PA.VI.A.K5b", "PA.VI.A.K5c", "PA.I.D.K3c"] } },
     { id: "calc", label: "Time, speed, distance and fuel · PHAK 16 · 14 CFR 91.151", title: "Time, speed, distance and fuel",
       body: `<p><strong>Use groundspeed</strong> because the checkpoints stay fixed to the ground. A stronger headwind can slow you down over the ground while your airspeed and hourly fuel flow stay the same. <span class="src">PHAK 16</span></p>

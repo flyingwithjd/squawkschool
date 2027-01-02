@@ -62,7 +62,7 @@ export default {
 <h3>When the indications go wrong</h3>
 <ul><li><strong>LOW VOLTS at idle.</strong> On the G1000 172S, raise the throttle to 1,000 RPM. If the warning stays on, maintenance has to inspect the system before flight.</li>
 <li><strong>LOW VOLTS in cruise.</strong> The radios keep working on the battery for a while. Switch the ALT side of the master off, confirm the ALT FIELD breaker is in, and switch ALT back on. If the warning returns, turn ALT off, shed unneeded electrical load and land as soon as practical.</li>
-<li><strong>High charge or voltage.</strong> For HIGH VOLTS or more than 40 amps of charge, switch <strong>[[MASTER switch]] (ALT only) OFF</strong> right away. [[Overvoltage]] protection may also disconnect the alternator by itself, which is why a high-voltage event is often followed by LOW VOLTS. <span class="src">172SPHBUS-04 pp. 3-17, 3-36–3-37 · AFH 18</span></li></ul>
+<li><strong>High charge or voltage.</strong> For HIGH VOLTS or more than 40 amps of charge, switch <strong>[[MASTER switch]] (ALT only) OFF</strong> right away. Then reduce electrical load immediately and land as soon as practical. [[Overvoltage]] protection may also disconnect the alternator by itself, which is why a high-voltage event is often followed by LOW VOLTS. <span class="src">172SPHBUS-04 pp. 3-17, 3-18, 3-36–3-37 · AFH 18</span></li></ul>
 <h3>What keeps working</h3>
 <p>The magnetos make their own spark, and mechanical pressure instruments need no electricity. Electronic displays do. On the G1000 172S an armed [[standby battery]] powers selected equipment on the essential bus, including the primary display, for a limited time. <span class="src">PHAK 7, 8 · 172SPHBUS-04 p. 3-20</span></p>`,
       viz: { type: "elecsys", after: "p:nth-of-type(4)" },
@@ -227,7 +227,7 @@ export const reasoning = {
     source: "POH 7 · PHAK 7",
   },
   "fuellim": {
-    initial: {level:"limit"},
+    initial: {level:"limit"}, lessonStart: true,
     question: "Both 172S fuel gauges sit at their upper stop, about 24 gallons. How do you find out whether the tanks are really full?",
     why: "Look in each tank. The float stops at about 24 gallons indicated, and a full tank holds 26.5 usable, so the last few gallons don’t move the gauge.",
     change: "One 172S tank is full at 26.5 usable gallons. The other is at its filler tab, or 17.5 usable gallons. How much can you count on before start?",
@@ -270,8 +270,8 @@ export const reasoning = {
     source: "PHAK 8 · POH 7",
   },
   "elec": {
-    question: "The lights and radios are on, and the battery ammeter reads zero. Where is their current coming from?",
-    why: "From the alternator. This meter sits in the battery branch, so when the alternator supplies exactly what the loads draw, no current flows through the battery. A loadmeter on the alternator side would show the full load.",
+    question: "The lights and radios are on, and the battery ammeter reads only +2 amps. Where is their current coming from?",
+    why: "From the alternator. This meter sits in the battery branch, so it shows only the 2 amps left over to charge the battery after the alternator has supplied the loads. A loadmeter on the alternator side would show the full load.",
     change: "Now the alternator supplies 8 amps and the loads need 13. What does the battery meter show?",
     answer: "About −5 amps. The battery is making up the difference. This can happen briefly at idle. In cruise a continuing discharge and low voltage require the appropriate abnormal checklist even while the radios work.",
     find: "battery not charging,ammeter at zero,alternator failure,low volts light,loadmeter",

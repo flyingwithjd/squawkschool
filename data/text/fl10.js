@@ -21,7 +21,7 @@ export default {
 <li>In the 172S, retract flaps to 20° right away, as in a go-around, and establish a climb.</li>
 <li>Accelerate to V<sub>X</sub> or V<sub>Y</sub>, retract the remaining flaps in stages and return to the assigned altitude and heading.</li>
 </ol>
-<p>The 172S handbook gives no separate stall procedure, so these steps follow FAA guidance. The same applies to the rest of this unit. <span class="src">AFH 5 · ACS PA.VII.B · C172S POH 4, 5</span></p>`,
+<p>The 172S handbook gives no separate stall procedure, so these steps follow FAA guidance. The same applies to the other stalls in this unit. Spins follow the 172S procedure. <span class="src">AFH 5 · ACS PA.VII.B · C172S POH 4, 5</span></p>`,
       kdr: { k: "An unexpected stall warning on approach calls for an immediate reduction in angle of attack.", d: "Imagine the horn stays silent. Name two other signs the wing may be nearing a stall.", r: "Waiting for the nose to drop can waste what little height you have left on final.", codes: ["PA.VII.B.K1", "PA.VII.B.K4", "PA.VII.B.S2", "PA.VII.B.S6", "PA.VII.B.S7", "PA.VII.B.S9", "PA.VII.B.R2", "PA.VII.B.R3", "PA.VII.B.R4", "PA.VII.B.R1", "PA.VII.B.K3", "PA.VII.B.R6"] } },
     { id: "poweron", label: "Power-on stalls · AFH 5 · ACS PA.VII.C", title: "Power-on stalls",
       body: `<p>A power-on stall rehearses over-rotating on takeoff, forcing a climb over an obstacle or mishandling a go-around. Full power doesn’t prevent it. With the chord 12° above the horizon and the airplane sinking 4°, the angle of attack is already 16°. <span class="src">AFH 5 · PHAK 5</span></p>
@@ -38,7 +38,7 @@ export default {
 <ol>
 <li>At the break, promptly lower the nose enough to stop the stall warning.</li>
 <li>Level the wings with coordinated aileron and rudder. Relax right rudder as speed returns.</li>
-<li>Confirm full power.</li>
+<li>Apply full power, or confirm it’s already set.</li>
 <li>Return to a climb at V<sub>X</sub> or V<sub>Y</sub> and clean up any flaps.</li>
 </ol>
 <p>High density altitude weakens the climb after recovery, and turbulence can trigger the stall early. <span class="src">AFH 5 · ACS PA.VII.C</span></p>`,

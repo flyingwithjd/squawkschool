@@ -173,7 +173,7 @@ export const CASES = {
       "A 1,500 ft/min down arrow and a shorter 500 ft/min up arrow combine to give 1,000 ft/min down."),
     scene("Tailwind", "The airplane is beyond the downdraft and now faces a tailwind component.", "A sudden headwind at the edge of a microburst raised your airspeed. Now you have a 10 kt tailwind and still travel at 65 kt over the ground.",
       "Why was the airspeed gain misleading?",
-      "Subtract the 10 kt tailwind from 65 kt groundspeed. That leaves just 55 kt of forward motion through the air. Airspeed and lift can fall abruptly. Apply full power at once and follow the go-around procedure. Going around at the first sign leaves more height to recover.",
+      "Subtract the 10 kt tailwind from 65 kt groundspeed. That leaves just 55 kt of forward motion through the air. Airspeed and lift can fall abruptly. Apply full power at once and hold a climb attitude short of the stall warning. Going around at the first sign leaves more height to recover.",
       "With a 10 kt tailwind at this instant, 65 kt over the ground means only 55 kt of forward motion through the air.")),
   "fl4/dec": example("Decide before the threshold", "approach", afh(9),
     scene("Clear ahead", "The airplane is high at 80 KIAS. The runway is clear. You briefed 60–70 KIAS.", "The runway is clear. At your 500 ft visual check you’re high and flying at 80 KIAS. You briefed 60–70 KIAS.",

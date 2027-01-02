@@ -8,7 +8,7 @@ const F=[
   ["Short on sleep",3,"Rested overnight",0,1],
   ["Rusty in type",3,"Instructor aboard",1,2],
   ["Night arrival",3,"Daylight arrival",1,1],
-  ["Low clouds",4,"Clouds lifted",1,1],
+  ["Gusty winds",4,"Winds eased",1,1],
 ];
 function gauge(y,s,before){
   const seg=(a,b,c,t)=>box(X(a),y,X(b)-X(a)-2,24,c,"none",3)+label((X(a)+X(b))/2,y+17,t,bg,"middle",13);
@@ -36,7 +36,7 @@ export default {
   source:"RMH 3 · RMH 4 · PHAK 2 Fig 2-6 · Point values and score ranges are an example.",
   height:256,
   controls:[choice("p","Pilot factors",["None","Short sleep","Rusty","Both"],1),
-    choice("e","Conditions",["None","Night","Low clouds","Both"],1),
+    choice("e","Conditions",["None","Night","Gusty winds","Both"],1),
     choice("m","Mitigation",["None","Fly tomorrow","Instructor","Both fixes"])],
   scene({p,e,m}){
     const on=[p&1,p&2,e&1,e&2];
@@ -50,7 +50,7 @@ export default {
     let how="";
     if(m&&before===s)how=" That fix doesn’t address any factor selected here.";
     else if(m){
-      const ch=[[p&1&&m&1,"a full night’s sleep"],[e&1&&m&1,"a daylight arrival"],[e&2&&m&1,"lifted clouds"],[p&2&&m&2,"an instructor aboard"]].filter(x=>x[0]).map(x=>x[1]);
+      const ch=[[p&1&&m&1,"a full night’s sleep"],[e&1&&m&1,"a daylight arrival"],[e&2&&m&1,"calmer winds"],[p&2&&m&2,"an instructor aboard"]].filter(x=>x[0]).map(x=>x[1]);
       const list=ch.length>1?ch.slice(0,-1).join(", ")+" and "+ch[ch.length-1]:ch[0];
       how=` With ${list}, the total drops from ${before} to ${s}.`;
     } else if(rows.filter(r=>r.on).length>1)how=" No single factor reaches the caution range. Together they "+(s>=9?"reach the high range.":"do.");

@@ -22,7 +22,9 @@ const authorities=new Set([
   // Aircraft documentation, Flight Service and specialist first-aid guidance.
   "static.garmincdn.com","static.garmin.com","support.garmin.com","cirrusaircraft.com",
   "www.flykentucky.com","oregonstateflyingclub.org","www.mfu-pilotenclub.at","motor.uppsalaflygklubb.se",
-  "www.1800wxbrief.com","www.anzcor.org"
+  "www.1800wxbrief.com","www.anzcor.org",
+  // Archived FAA handbooks.
+  "www.govinfo.gov"
 ]);
 const destinations=new Set();
 const labels=new Set();

@@ -55,6 +55,7 @@ export const reasoning = {
     source: "PHAK 2, 11 · 14 CFR 61.89",
   },
   "perf": {
+    initial: {wind:-9}, lessonStart: true,
     question: "With a 9 kt tailwind, the wheels leave the ground well before the end of this 3,000 ft runway. Why is the takeoff still unsafe?",
     why: "The airplane can’t climb over the 50 ft tree at the end. Ground roll is about 1,900 ft, but reaching 50 ft takes 3,248 ft, which is 248 ft more than you have.",
     change: "Your takeoff chart gives 3,248 ft to reach 50 ft. A 50 ft tree stands 3,300 ft from the start of the roll. Is the 52 ft difference your height above the tree?",

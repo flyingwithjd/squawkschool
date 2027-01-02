@@ -16,7 +16,7 @@ export default {
 <li>Bring that number and a government photo ID. The exam must happen within 60 days of submitting.</li></ol>
 <p>A third-class medical covers private flying. If you plan a flying career, apply for the highest class you may need.</p>
 <h3>Apply for your student certificate</h3>
-<p>Register in [[IACRA]], the <a href="https://www.faa.gov/pilots/become/student_cert" target="_blank" rel="noopener noreferrer">FAA’s online application system ↗</a>, and keep the FAA tracking number it gives you. Start a student pilot application. Your instructor checks your identification, and you both sign electronically. The card arrives by mail in about three weeks, so apply well before your solo. <span class="src">PHAK 1 · 14 CFR 61.85</span></p>
+<p>Register in [[IACRA]], the <a href="https://www.faa.gov/pilots/become/student_cert" target="_blank" rel="noopener noreferrer">FAA’s online application system ↗</a>, and keep the FAA tracking number it gives you. Start a student pilot application. Your instructor checks your identification, and you both sign electronically. A temporary certificate you can print is usually available in IACRA about a week after TSA vetting. The plastic card arrives by mail in about three weeks. Apply well before your solo. <span class="src">PHAK 1 · 14 CFR 61.85 · FAA student pilot page · AC 61-141</span></p>
 <h3>Budget for realistic hours</h3>
 <p>The usual minimum is 40 flight hours, but the FAA says most pilots need <strong>60 to 75</strong>. To estimate your cost:</p>
 <ol><li>Multiply your planned hours by the airplane’s hourly rate, and ask whether fuel is included.</li>
@@ -154,8 +154,8 @@ export const reasoning = {
     source: "PHAK 3",
   },
   "c172": {
-    question: "The 172S holds 56 gallons of fuel. How much of that can you plan to use?",
-    why: "53 gallons. The other 3 gallons sit where they can’t reliably reach the engine in every flight condition, so they don’t count toward the flight or your reserve.",
+    question: "Why might an airplane hold more fuel than you’re allowed to plan with?",
+    why: "Some fuel sits where it can’t reliably reach the engine in every flight condition. The 172S holds 56 gallons, but 3 are unusable, so you plan with 53. The unusable fuel doesn’t count toward the flight or your reserve.",
     change: "You start full and burn 20 gallons. How much usable fuel is left?",
     answer: "33 gallons. Subtract the 3 unusable gallons first, then the 20 you burned: 56 − 3 − 20 = 33.",
     find: "cessna skyhawk,how to identify a 172,high wing,usable fuel,fuel capacity,nose wheel",
@@ -496,7 +496,7 @@ export const reasoning = {
     question: "Why doesn’t passing the FAA knowledge test clear you for solo?",
     why: "Solo depends on your instructor’s own test and endorsement. Your instructor checks local rules and airplane knowledge, observes your flying and endorses you for that specific make and model. The FAA knowledge test covers private pilot topics in general.",
     change: "Your student solo endorsement for a Cessna 172S is 40 days old. Does it also cover a Cessna 152?",
-    answer: "An endorsement can be current by date and still be wrong for the airplane. Check the make, model, restrictions and required training with your instructor before any solo flight.",
+    answer: "No. A solo endorsement covers only the make and model it names. You need training and a separate endorsement for the 152.",
     find: "solo endorsement,student pilot,90 days,pre solo knowledge test,Part 141",
     source: "14 CFR 61.87, 61.89, 61.103",
   },

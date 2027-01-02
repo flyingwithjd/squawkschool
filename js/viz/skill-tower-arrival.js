@@ -36,7 +36,7 @@ const plans = [
     tag: "NUMBER 2 · FOLLOW", name: "following traffic" },
   { base: 340, seq: [262, DY, 90], traffic: [[290, RY, 270], [130, RY, 270]], fin: [270, RY, 270],
     call: "Extend downwind for traffic on a three-mile final.", reply: `Extending downwind, ${ME}.`,
-    why: "Keep flying past your usual turn point. The extra distance opens a gap behind the airplane on final.",
+    why: "Keep flying past your usual turn point. The extra distance opens a gap behind the airplane on final. If the controller says “I’ll call your base,” wait for that call. Ask if you’re unsure when to turn.",
     tag: "EXTEND DOWNWIND", name: "extended downwind" },
   { base: 248, seq: [170, DY, 90], traffic: [[340, RY, 270], [320, RY, 270]], fin: [216, RY, 270],
     call: "Make short approach, traffic on a six-mile final.", reply: `Short approach, ${ME}.`,
@@ -117,6 +117,17 @@ const mloop = `<g transform="translate(360 0) scale(-1 1)">${dash(loop)}</g>`;
 function exam(pos, tr, tag) {
   return field("9", true) + north(344) + mloop + (tr ? other(...tr) : "") + me(...pos) + strip(tag);
 }
+// A closer ground map for the one case where a second runway crosses the way to the ramp.
+function crossing(tag) {
+  const pave = "#2a3a4c", ty = 112, cx = 170;
+  const hold = (x, y, across) => [0, 4].map(o => across ? line(x - 11, y + o, x + 11, y + o, gold, 1.5) : line(x + o, y - 11, x + o, y + 11, gold, 1.5)).join("");
+  return path(`M276 200V${ty}H96`, pave, 18) + box(24, 78, 80, 68, pave, "none", 4) + label(62, ty + 5, "RAMP", dim, "middle", 13) +
+    box(cx - 13, 10, 26, 218, "#3a4b5e", edge, 2) + line(cx, 40, cx, 218, dim, 1.5, "7 6") + label(cx, 30, "18", ink, "middle", 13) +
+    box(200, 190, 150, 24, "#3a4b5e", edge, 2) + line(236, 202, 340, 202, dim, 1.5, "7 6") + label(216, 207, "9", ink, "middle", 13) +
+    hold(276, 174, true) + hold(198, ty, false) +
+    label(304, 150, "B", gold, "middle", 13) + label(244, ty - 18, "B", gold, "middle", 13) +
+    north(344) + me(276, 146, 0) + strip(tag);
+}
 const C = "Cessna Seven One Bravo";
 const cases = [
   () => trial(exam([130, RY, 90], null, "TOWER CALLS CESSNA 71B"), "You are on final for Runway 9.",
@@ -144,7 +155,7 @@ const cases = [
     "Over the runway, climbing to pattern altitude, then crosswind", "Unless told otherwise, a VFR go-around overflies the runway while climbing to pattern altitude and rejoins on crosswind.",
     ["An immediate turn toward downwind", "Turning early cuts across the pattern."],
     ["Straight out until you leave the airspace", "The default is to rejoin the pattern."]),
-  () => trial(exam([M(96), 64, 0], null, "CESSNA 71B CLEAR ON BRAVO"), "You are clear of Runway 9 on Taxiway Bravo.",
+  () => trial(crossing("CESSNA 71B CLEAR ON BRAVO"), "You are clear of Runway 9 on Taxiway Bravo. Runway 18 crosses Bravo between you and the ramp.",
     "Ground: “Taxi to the ramp via Bravo, hold short of Runway One Eight.” Which reply does Ground need?",
     `“Via Bravo, hold short of Runway One Eight, ${C}.”`, "Controllers must get a readback of every runway hold-short instruction.",
     [`“Taxi to the ramp, ${C}.”`, "That drops the hold-short instruction."],

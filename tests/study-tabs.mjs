@@ -27,7 +27,7 @@ second.read.push("parts");
 delete second.place;
 Object.assign(second,{at:"1",visited:2,cp:{check1:{ok:2}}});
 b.S().notes.fl1="Debrief";
-b.S().blind.q1=true;
+b.S().blind.q1={n:1};
 b.setItem("q1",{n:1});
 event();
 a.save(true);
@@ -38,7 +38,7 @@ assert.equal(first.at,"1");
 assert.equal(first.cp.check1.ok,2);
 assert.deepEqual(snapshot().notes,{gl1:"My question",fl1:"Debrief"});
 assert.deepEqual(snapshot().items,{q1:{n:1}});
-assert.deepEqual(snapshot().blind,{q1:true});
+assert.deepEqual(snapshot().blind,{q1:{n:1}});
 event();
 
 // Both tabs finish different pages before the next storage event.

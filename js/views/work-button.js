@@ -4,7 +4,7 @@ import { h, loadPart } from "../core/util.js?v=026efb1c50";
 
 // A quiz already has the question. Review can offer the same unscored
 // exercise using only its catalog entry until the student asks for it.
-export function practiceButton(it, title = "Work it out", repeat = false) {
+export function practiceButton(it, title = "Work it out", repeat = false, reread = false) {
   const key=secKey(it);
   if (!key) return null;
   const trigger=h("button",{type:"button",class:"btn quiz-compare","aria-haspopup":"dialog"},title);
@@ -20,7 +20,7 @@ export function practiceButton(it, title = "Work it out", repeat = false) {
           it.q ? it : loadPart(import.meta.url,"../../data/questions/index.js")
             .then(({loadQuestions})=>loadQuestions([it.id])).then(bank=>bank[it.id])
         ]);
-        if(dialog.open && dialog.isConnected)await workThrough(dialog,key,question,repeat);
+        if(dialog.open && dialog.isConnected)await workThrough(dialog,key,question,repeat,reread);
       } catch {
         if(!dialog.open || !dialog.isConnected)return;
         const message=h("p",{role:"status"},it.q ? "Couldn’t open this exercise. Your quiz is still here." : "Couldn’t open the exercise. Your progress is saved.");

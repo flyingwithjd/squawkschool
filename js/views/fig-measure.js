@@ -103,23 +103,26 @@ export function plotter({ F, box, img, panel, toggle }) {
     el.addEventListener("pointerdown", e => {
       if (e.button) return;
       e.preventDefault(); e.stopPropagation();
-      el.setPointerCapture(e.pointerId);
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      // Follow the pointer on the window: WebKit can drop capture mid-drag.
+      addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
       drag = { id: e.pointerId, from: at(e), start: pts[i].slice(), touch: e.pointerType !== "mouse" };
       el.classList.add("held");
       if (drag.touch) magnify(i);
     });
-    el.addEventListener("pointermove", e => {
+    const move = e => {
       if (drag?.id !== e.pointerId) return;
       const r = img.getBoundingClientRect();
       pts[i] = [clamp(drag.start[0] + (e.clientX - r.left) / r.width - drag.from[0], 0, 1),
         clamp(drag.start[1] + (e.clientY - r.top) / r.height - drag.from[1], 0, 1)];
       redraw();
       if (drag.touch) magnify(i);
-    });
-    const end = () => { drag = null; loupe.hidden = true; el.classList.remove("held"); };
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
-    el.addEventListener("lostpointercapture", end);
+    };
+    const end = e => {
+      if (drag && e.pointerId !== drag.id) return;
+      removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+      drag = null; loupe.hidden = true; el.classList.remove("held");
+    };
     // Keep the browser from treating the drag as a scroll or fling.
     el.addEventListener("touchmove", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     el.addEventListener("keydown", e => {

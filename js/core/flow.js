@@ -29,7 +29,8 @@ export function studyMinutes(lid, count, total, questions) {
 const RECAP = 5, CARRY = 10, STOP_MAX = 12, STOP_MIN = 2, PAGE_MIN = 3, SECOND = 0.2;
 const pageOf = id => secKey(QUESTIONS[id]);
 const preferred = new Set(Object.values(FIRST_LOOK).flatMap(o => Object.values(o).flat()));
-const authoredFirst = ids => [...ids.filter(id => preferred.has(id)), ...ids.filter(id => !preferred.has(id))];
+// Extra figure practice (fx IDs) is for review and exams.
+const authoredFirst = ids => [...ids.filter(id => preferred.has(id)), ...ids.filter(id => !preferred.has(id) && !/^fx\d/.test(id))];
 
 // The fixed guided questions for one stop: each core concept's primary
 // question, one for every other substantive page, and a second question on
@@ -49,7 +50,7 @@ function stopPlan(lid, pages) {
     (c.unit === lid && pagesOf(lid).findIndex(p => lid + "/" + p.id === c.page) < pagesOf(lid).findIndex(p => p.id === pages[0])));
   for (const page of here) {
     if (covered.has(page) || count() >= STOP_MAX) continue;
-    const ids = (byPage()[page] || []).filter(id => QUESTIONS[id].lesson === lid);
+    const ids = (byPage()[page] || []).filter(id => QUESTIONS[id].lesson === lid && !/^fx\d/.test(id));
     if (ids.length < PAGE_MIN) continue;
     const sib = authoredFirst(ids.filter(id => taught(conceptOf(id))))[0];
     const id = sib || authoredFirst(ids.filter(id => !conceptOf(id)))[0];

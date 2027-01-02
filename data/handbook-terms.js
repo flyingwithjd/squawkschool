@@ -781,15 +781,18 @@ group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
   ["Prevailing visibility", "A human observer reports the greatest distance visible across at least half the horizon. The clear sectors can be separate. An automated station uses sensors. Check visibility toward your approach.", "AWH 24 · AIM 7-1"],
 ]);
 
-group("gl7/ts", "PHAK Ch 12, AWH 20, 22", [
+group("gl7/ts", "PHAK Ch 12, AWH 22", [
   ["Thunderstorm|thunderstorms|electrical storm|TS|METAR TS", "A convective storm with lightning and thunder. Moisture, instability and lift support its development. Turbulence, hail and outflow can reach beyond the visible rain."],
   ["Lightning", "A sudden electrical discharge within a cloud, between clouds or between a cloud and the ground. A flash inside a cloud can reveal thunderstorm activity even when the rain shaft is hidden."],
-  ["Icing|aircraft icing|in flight icing", "Ice forming on an airplane or in one of its systems. Supercooled droplets can freeze on a wing and change its shape. Ice can also form inside a carburetor in clear air.", "PHAK Ch 7, 12 · AC 91-74B"],
   ["Thunderstorm life cycle|stages of a thunderstorm|cumulus stage|mature stage|dissipating stage", "In the cumulus stage an updraft builds the cloud. In the mature stage, precipitation and downdrafts join the updraft. In the dissipating stage downdrafts dominate. Outflow can still cross your runway."],
   ["Embedded thunderstorm|embedded cell", "A thunderstorm hidden by other cloud layers. Visual avoidance may be impossible. Stay well clear of the area."],
   ["Tornado|tornadic circulation", "A violently rotating column of air extending from the base of a convective cloud to the ground. The funnel may be hidden or incomplete."],
   ["Convective weather", "Weather driven by vertical air movement, from thermals to thunderstorms. Rapid vertical development can signal strong turbulence, lightning, hail and outflow."],
   ["St. Elmo’s fire|Saint Elmos fire", "A glow from an intense electric field near points such as propeller tips or antennas. It signals an electrically charged environment."],
+]);
+
+group("gl7/ice", "AWH 20 · PHAK Ch 12", [
+  ["Icing|aircraft icing|in flight icing", "Ice forming on an airplane or in one of its systems. Supercooled droplets can freeze on a wing and change its shape. Ice can also form inside a carburetor in clear air.", "PHAK Ch 7, 12 · AC 91-74B"],
   ["Structural icing|airframe icing", "Ice on exposed surfaces such as the wings, tail or windshield. By changing the wing’s shape it can raise stall speed and add drag long before its weight becomes a concern.", "AWH 20 · PHAK Ch 12"],
 ]);
 
@@ -844,7 +847,7 @@ group("gl8/sources", "FAA Flight Service, NOAA Aviation Weather Center", [
 ]);
 
 group("gl8/fb", "Aviation Weather Handbook", [
-  ["Winds and temperature aloft forecast|winds and temperatures aloft|FB|FD", "Predicted winds and temperatures for specified levels and times. Use the GFA map or Flight Service. The coded FB (formerly FD) table ended in November 2026. Winds are from true directions. Match the altitude and time before planning drift or fuel."],
+  ["Winds and temperature aloft forecast|winds and temperatures aloft|FB|FD", "Predicted winds and temperatures for specified levels and times. Use the GFA map or planning software. The coded FB (formerly FD) table ended in November 2026. Winds are from true directions. Match the altitude and time before planning drift or fuel."],
 ]);
 
 

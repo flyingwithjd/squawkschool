@@ -49,7 +49,7 @@ function walk() {
   return CORE.filter(c => !seen.has(c.id)).map(c => c.id);
 }
 assert.deepEqual(walk(), [], "every core concept is on the guided path");
-assert.ok(asked.length >= 300 && asked.length <= 400, "guided volume " + asked.length);
+assert.ok(asked.length >= 350 && asked.length <= 450, "guided volume " + asked.length);
 const bank = Object.entries(F.byPage()).filter(([, v]) => v.length >= 4).map(([k]) => k);
 const touched = new Set(asked.map(q => secKey(QUESTIONS[q])));
 const skipped = bank.filter(k => !touched.has(k));
@@ -109,7 +109,7 @@ for (let i = 0; i < 2; i++) {
 }
 assert.equal(isBlind(next), false);
 
-// Repeated misses come back less often.
+// Repeated misses wait a little longer, capped at a few days.
 {
   const k = M.concept("carb-ice"), events = [], waits = [];
   let t = now;
@@ -118,8 +118,9 @@ assert.equal(isBlind(next), false);
     const m = M.replay(k, events);
     waits.push(m.ivl); t = m.due;
   }
-  assert.deepEqual(waits.slice(0, 5), M.RETRY);
-  assert.equal(waits[6], M.RETRY.at(-1));
+  assert.deepEqual(waits.slice(0, 3), [0.5, 2, 4]);
+  assert.equal(Math.max(...waits), 4);
+  assert.ok(!M.needsReread(M.replay(k, events.slice(0, 1))) && M.needsReread(M.replay(k, events.slice(0, 2))));
 }
 
 // A history of misses leaves a mark even after recovery.

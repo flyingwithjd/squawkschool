@@ -2,7 +2,7 @@
 import { ink, dim, muted, gold, blue, green, red, bg, rad, deg, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=026efb1c50";
 
 const MAG="#f08cf0", K=10, X=e=>20+e*K, Y=n=>262-n*K;
-const HOME=[0,12], BEND=[16,12], MILL=[30,2], ZONE=[14,1,23.5,7];
+const HOME=[0,12], BEND=[16,12], MILL=[30,2], ZONE=[13,1,21.5,7];
 const FIELDS=[["PINE",4,3,"2,100 ft"],["ELM",13,18.5,"5,000 ft"],["MILL",30,2,"4,200 ft"]];
 const brg=([a,b],[c,d])=>Math.round((Math.atan2(c-a,d-b)*180/Math.PI+360)%360)%360;
 const dist=([a,b],[c,d])=>Math.hypot(c-a,d-b);
@@ -66,7 +66,7 @@ function scene({mode,off,trk}){
   // Lower the map contents under the taller list.
   const S=([e,n])=>[X(e),266-n*8.6];
   const [px,py]=S(p);
-  let art=top+box(4,86,352,188,"#0f1c2a","#2c4258",6)+box(X(14),266-7*8.6,95,6*8.6,"#ff9d8322",red,2)+label(X(18.75),266-4*8.6+5,"RESTRICTED",red,"middle",13);
+  let art=top+box(4,86,352,188,"#0f1c2a","#2c4258",6)+box(X(ZONE[0]),266-ZONE[3]*8.6,(ZONE[2]-ZONE[0])*K,(ZONE[3]-ZONE[1])*8.6,"#ff9d8322",red,2)+label(X((ZONE[0]+ZONE[2])/2),266-(ZONE[1]+ZONE[3])/2*8.6+5,"RESTRICTED",red,"middle",13);
   for(const f of list){const [x,y]=S(f.q);art+=line(px,py,x,y,f===list[0]?gold:muted,1.5,"4 4");}
   for(const f of list){const [x,y]=S(f.q),c=f===list[0]?gold:blue;
     art+=dot(x,y,6,bg,c,2.2)+line(x-4,y+4,x+4,y-4,c,2)+(f.id==="ELM"?label(x+12,y+5,f.id,c,"start",13):f.id==="PINE"?label(x+12,y+5,f.id,c,"start",13):label(x,y-13,f.id,c,"middle",13));}
@@ -90,7 +90,7 @@ function sketch(dtk,trk,off,show={}){
   return g;
 }
 const cases=[
-  ()=>trial(strip([["DTK","270°",MAG],["TRK","270°",gold],["BRG","279°",green],["XTK","2.0 L"]])+sketch(270,270,2,{brg:1}),
+  ()=>trial(strip([["DTK","270°",MAG],["TRK","270°",gold],["BRG","279°",green],["XTK","2.0 L"]])+sketch(270,270,-2,{brg:1}),
     "Desired track 270°, track 270°, bearing 279°, cross-track 2.0 NM left.",
     "You hold this track. What happens to the cross-track reading?","It stays at 2.0 NM",
     "A track equal to the desired track runs parallel to the course. Turn right, past 279°, to rejoin it.",
@@ -130,7 +130,7 @@ const cases=[
 
 export default {
   name:"GPS moving map",
-  source:"IFH 9, 11 · Example route and airports. Distances in NM.",
+  source:"IFH 9, 11 · Example route and airports. Distances in NM. XTK L/R is your side of the leg.",
   height:278,
   controls:[
     choice("mode","Function",["Route","Direct-To","Nearest"]),

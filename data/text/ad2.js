@@ -4,10 +4,10 @@ export default {
       label: "3P practice · PHAK 2",
       title: "3P practice: choosing a runway",
       body: `<p>Work this departure with the <a href="/lesson/gl16/three">3P model, CARE and TEAM</a>, and repeat the loop after any change. Decide each step before you open it.</p>
-<p><strong>The situation.</strong> You’re holding short of Runway 9, which has 3,600 ft. Tower reports wind from 360° at 13 knots. Your personal crosswind limit is 8 knots. Runway 36 has 2,000 ft. Your 172S is at 2,550 lb, pressure altitude is 3,000 ft and the temperature is 20 °C. Your rental is due back this afternoon.</p>
+<p><strong>The situation.</strong> You’re holding short of Runway 9, which has 3,600 ft. Tower reports wind from 360° at 13 knots. Your personal crosswind limit is 8 knots. Runway 36 has 2,000 ft. Your 172S is at 2,550 lb, pressure altitude is 4,000 ft and the temperature is 20 °C. Your rental is due back this afternoon.</p>
 <details class="worked"><summary>Perceive and process</summary>
 <p><strong>Perceive.</strong> All 13 knots blow across Runway 9 from your left. The heavy airplane and the short crossing runway add performance concerns, and the rental deadline adds pressure.</p>
-<p><strong>Process.</strong> The consequence of using Runway 9 is a takeoff 5 knots over your limit. The alternatives are Runway 36, a lighter load or waiting. The reality check is the handbook: 2,240 ft to clear a 50 ft obstacle. Crediting 10% for a 9-knot headwind leaves about 2,016 ft, still longer than Runway 36. The external factor is the rental clock. <span class="src">PHAK 2 · C172S POH 5</span></p></details>
+<p><strong>Process.</strong> The consequence of using Runway 9 is a takeoff 5 knots over your limit. The alternatives are Runway 36, a lighter load or waiting. The reality check is the handbook: 2,480 ft to clear a 50 ft obstacle. The headwind credit is 13 ÷ 9 × 10%, about 14%, which leaves about 2,120 ft, still longer than Runway 36. The external factor is the rental clock. <span class="src">PHAK 2 · C172S POH 5</span></p></details>
 <details class="worked"><summary>Perform, then run the loop again</summary>
 <p>Neither runway works as loaded. <strong>Eliminate</strong> the risk by canceling, or <strong>mitigate</strong> it by offloading weight and recomputing the distance for Runway 36. <strong>Accepting</strong> 13 knots of crosswind would break your own limit. <strong>Transferring</strong> could mean asking the chief instructor to make the call, or having a more experienced pilot fly as pilot in command. <span class="src">PHAK 2</span></p>
 <p>If a lighter load makes Runway 36 work, perceive the new hazards. The taxi route may cross a runway, and you need an explicit clearance for each crossing. <span class="src">AIM 4-3-18</span></p></details>`,
@@ -50,8 +50,8 @@ export const reasoning = {
   "p3": {
     "question": "Wind is from the north at 13 knots, over your 8-knot crosswind limit. Runway 9 has 3,600 ft and Runway 36 has 2,000 ft. What do you gain and lose by switching to 36?",
     "why": "You gain a runway with no crosswind and lose 1,600 ft of pavement. The switch trades a wind problem for a performance problem, so the next pass through the 3P loop compares your takeoff distance with those 2,000 ft.",
-    "change": "Your loaded 172S needs about 2,016 ft to clear a 50 ft obstacle, even with headwind credit. What are your options on this departure?",
-    "answer": "Neither runway works as loaded. Runway 36 is 16 ft short before any margin, and Runway 9 is 5 knots over your crosswind limit. Reduce the weight and recompute, wait for lighter wind, or cancel.",
+    "change": "Your loaded 172S needs about 2,120 ft to clear a 50 ft obstacle, even with headwind credit. What are your options on this departure?",
+    "answer": "Neither runway works as loaded. Runway 36 is about 120 ft short before any margin, and Runway 9 is 5 knots over your crosswind limit. Reduce the weight and recompute, wait for lighter wind, or cancel.",
     "find": "3P, PAVE CARE TEAM, mitigate, eliminate, risk management, runway change",
     "source": "PHAK 2",
   },

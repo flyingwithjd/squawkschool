@@ -680,4 +680,9 @@ html:has(.study-help[open]) { overflow: hidden; }
 
 .eng-more{margin:24px 0 0}.eng-more a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:none;font-size:16px}
 .eng-session-actions{display:inline-flex;flex-wrap:wrap;align-items:center;column-gap:16px;vertical-align:middle}.eng-session-actions .session-topic{margin-inline:0}
+.reader .study-lead{margin:12px 0 0;padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.05);color:var(--ink2);font:400 16px/1.5 var(--sans);max-width:76ch}
+.reader .study-later{margin:28px 0 0;max-width:76ch}
+.reader .study-later .opening-case{display:grid;margin:0}
+.reader .study-later .opening-case p{grid-area:1/1;margin:0;font-weight:600;color:var(--ink);text-wrap:pretty}
+.reader .why-gate[hidden]+p{margin-top:0}
 /* ---- end learning engine ---- */

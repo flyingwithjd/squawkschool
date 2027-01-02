@@ -91,9 +91,11 @@ await diagramTest(async({p,press,fit,width})=>{
   await p.locator(".q-count").waitFor();
   assert.equal(await p.locator(".q-count").innerText(),"1 / 30");
   assert.equal(await p.locator(".q-clock").count(),0);
+  while(!await p.locator(".choice").count())await press(p.locator(".exam-next"));
+  const at=await p.locator(".q-count").innerText();
   await press(p.locator(".choice").first());
   await press(p.locator(".exam-next"));
-  await p.getByText("2 / 30",{exact:true}).waitFor();
+  await p.getByText((parseInt(at)+1)+" / 30",{exact:true}).waitFor();
   await press(p.locator(".qend"));
   await press(p.locator(".exam-submit"));
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem("ppg.v1")).sims?.at(-1)?.stage==="presolo");

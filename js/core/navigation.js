@@ -1,5 +1,7 @@
 import { directoryURL, navigate, replacePath, routePath } from "./route.js?v=026efb1c50";
 import { S, save } from "./store.js?v=026efb1c50";
+import { MISSIONS } from "../../data/course.js?v=026efb1c50";
+const lessonOrder = MISSIONS.flatMap(m => m.units);
 // One small bookmark per history entry. Never keep a lesson, canvas or renderer
 // mounted while the learner follows a link. The browser owns Back and Forward.
 let current, pending, leaving, stopRestore, replaced = false, stepTarget, resume;
@@ -151,8 +153,9 @@ function nameBack(path, visit = current) {
     const target = /^\d+$/.test(step) ? "Page " + (Number(step) + 1) :
       /^check\d+$/.test(step) ? "Check " + step.slice(5) :
       step === "wrap" ? "Wrap-up" : step === "brief" ? "Briefing" : "";
-    label = target && path.split("/")[1] === "lesson" && path.split("/")[2] === id ? target : id.toUpperCase();
-    title = [id.toUpperCase(), target, visit.fromTitle].filter(Boolean).join(" · ");
+    const n = lessonOrder.indexOf(id) + 1, name = n ? "Lesson " + n : "Lesson";
+    label = target && path.split("/")[1] === "lesson" && path.split("/")[2] === id ? target : name;
+    title = [name, target, visit.fromTitle].filter(Boolean).join(" · ");
   }
   back.querySelector("span").textContent = label;
   back.title = "Back to " + title;

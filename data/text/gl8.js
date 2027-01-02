@@ -7,7 +7,7 @@ export default {
 <h3>Before you open a map</h3>
 <p>Write down the route, altitude, departure time and time en route in UTC, plus candidate alternates. Every later step is judged against those times.</p>
 <h3>The order</h3>
-<ol><li><strong>Adverse conditions.</strong> Scan G-AIRMETs, SIGMETs, flight restrictions and closures. Here a turbulence advisory starts at 18Z, after you land.</li>
+<ol><li><strong>Adverse conditions.</strong> Scan G-AIRMETs, SIGMETs, flight restrictions and closures. Here the 18Z G-AIRMET shows no turbulence on the route and the 21Z snapshot does, so assume it could begin any time after 18Z, two hours after you land.</li>
 <li><strong>Synopsis.</strong> Use the <a href="/lesson/gl8/charts">surface analysis and prog charts</a> to find what is driving the weather. A cold front moving south reaches the route near 18Z. That becomes your deadline.</li>
 <li><strong>Current conditions.</strong> Read METARs, radar, satellite and pilot reports at departure, en route and destination. Both fields are clear. You may skip this step if departure is over two hours away.</li>
 <li><strong>En route forecast.</strong> Step the <a href="/lesson/gl8/gfa">GFA</a> through climb, cruise and descent at the times you’ll be there.</li>
@@ -15,7 +15,7 @@ export default {
 <li><strong>Winds aloft.</strong> Interpolate for your altitude. A sharp change along the route often marks a front.</li>
 <li><strong>NOTAMs and airspace.</strong> Read airport, special use airspace and [[TFR]] notices, then any ATC delays. B’s crosswind runway is closed. <span class="src">AC 91-92 §7.4</span></li></ol>
 <h3>Make the decision</h3>
-<p>Compare what you found with your [[personal minimums]], fuel needs and runway performance. The 14Z departure is a go with conditions: a latest takeoff time, an alternate south of the route and a point where you’ll turn around. Slide the same flight to 18Z and three items fail, so it’s a no-go.</p>
+<p>Compare what you found with your [[personal minimums]], fuel needs and runway performance. The 14Z departure is a go with conditions: a latest takeoff time, an alternate south of the route and a point where you’ll turn around. Slide the same flight to 18Z and several items fail, so it’s a no-go.</p>
 <p>If your briefing is an hour old or the weather is questionable, get an abbreviated update just before takeoff. Even a narrow update covers new adverse conditions, changes since the last briefing and new flight restrictions. Call Flight Service when something doesn’t add up. <span class="src">AC 91-92 §7.5, §8.1</span></p>
 <h3>Common mistakes</h3>
 <ul><li>Reading only the two airport reports. Weather between stations can be worse, especially with a temperature–dew point spread of 3 °C or less.</li>
@@ -94,10 +94,10 @@ export default {
       viz: [{ type: "metar", opts: { kind: "taf", kinds: ["taf"] } }, { type: "experiment", opts: { id: "timing" } }],
       kdr: { k: "An FM group replaces the prevailing forecast. TEMPO changes only the elements it lists.", d: "On day 11 the TAF shows 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090. Brief the wind at 13Z and 15Z.", r: "A temporary drop in visibility can cover your whole approach. Check every group that overlaps your arrival.", codes: ["PA.I.C.K2c"] } },
     { id: "fb", readFirst: true, label: "Winds aloft · AWH 27 · PHAK 13", title: "Winds aloft forecast",
-      body: `<p><strong>Get your [[winds aloft]] from a forecast map or from Flight Service.</strong> The wind at cruise altitude sets your heading, groundspeed and fuel burn. The temperature tells you how well the airplane will perform and where ice could form. The old coded text table, the FB forecast, ended in November 2026. <span class="src">Aviation Weather Center · AWH 27.2 · PHAK 11, 16</span></p>
+      body: `<p><strong>Get your [[winds aloft]] from the [[GFA]] forecast map or from planning software that imports model winds.</strong> The wind at cruise altitude sets your heading, groundspeed and fuel burn. The temperature tells you how well the airplane will perform and where ice could form. The old coded text table, the FB forecast, ended in November 2026. <span class="src">Aviation Weather Center · AWH 27.2 · PHAK 11, 16</span></p>
 <h3>Where to get winds and temperatures aloft</h3>
-<ul><li><strong>Forecast map.</strong> Open the <a href="https://aviationweather.gov/gfa/#winds" target="_blank" rel="noopener">Winds</a> and <strong>Temperature</strong> views in Graphical Forecasts for Aviation ([[GFA]]) on the Aviation Weather Center site. This is the source the weather service recommends.</li>
-<li><strong>Flight Service.</strong> A standard briefing includes winds aloft for your planned altitude. The briefer estimates values between forecast levels. Ask for temperatures aloft, which come on request. You can also self-brief at 1800wxbrief.com. <span class="src">AIM 7-1-5 · FAA Flight Service</span></li>
+<ul><li><strong>Forecast map.</strong> Open the <a href="https://aviationweather.gov/gfa/#winds" target="_blank" rel="noopener">Winds</a> and <strong>Temperature</strong> views in Graphical Forecasts for Aviation (GFA) on the Aviation Weather Center site. This is the source the weather service recommends.</li>
+<li><strong>Flight Service.</strong> The AIM lists winds aloft in a standard briefing, interpolated for your altitude, with temperatures on request. Since the FB table ended, Flight Service directs pilots to the GFA Winds view, so get your winds there and ask a specialist if you have questions. <span class="src">AIM 7-1-5 · FAA Flight Service</span></li>
 <li><strong>Planning software.</strong> Flight planning apps import winds and temperatures from computer weather models. Two apps using different models can disagree, so leave a margin in your fuel plan. <span class="src">AWH 27.2</span></li></ul>
 <h3>Read the forecast map</h3>
 <p><strong>Set the altitude and the time first.</strong> The level slider steps every 3,000 ft above sea level up to 30,000 ft. It counts in hundreds of feet, so <code>090</code> means 9,000 ft MSL. Move the time slider to the hour you’ll be on that leg. Hourly forecasts reach about 18 hours ahead, and the extended range reaches four days. <span class="src">AWC GFA Help</span></p>
@@ -108,7 +108,7 @@ export default {
 <p>Read the forecast again where your route turns or the pattern on the map changes. The <a href="/lesson/gl8/fbcalc">next lesson</a> covers flying between two levels. <span class="src">PHAK 16</span></p>
 <p><strong>Use the temperature too.</strong> Air warmer than standard lowers performance. Air near or below freezing combined with visible moisture can put ice on the airplane. Find the <a href="/lesson/gl7/ice">freezing level</a> and keep clear of clouds and precipitation there. <span class="src">PHAK 11, 12</span></p>
 <h3>Legacy FB table for the knowledge test</h3>
-<p>The National Weather Service stopped issuing the coded FB table for the contiguous U.S., Alaska and Hawaii on November 3, 2026. The ACS still names it, and the FAA is phasing it out of knowledge tests during the first quarter of 2027. Learn to decode it for the test and use a current source for flight planning. <span class="src">ACS PA.I.C.K2e · Aviation Weather Center</span></p>
+<p>The National Weather Service stopped issuing the coded FB table for the contiguous U.S., Alaska and Hawaii on November 3, 2026. The ACS still names it, and the FAA is phasing it out of knowledge tests during the first quarter of 2027. Learn to decode it for the test and use a current source for flight planning. <span class="src">NWS SCN 26-47 · FAA ATCA Dec 2026 · ACS PA.I.C.K2e</span></p>
 <p>The header gives a <code>VALID</code> time and a <code>FOR USE</code> interval. Find the station row and follow it to the altitude column. Blank slots hold their place. Skipping one gives you the wind for the wrong altitude.</p>
 <p>Read <code>2321-04</code> in pairs. The wind is from <strong>230° true</strong> at 21 kt and the temperature is −4 °C. <span class="src">AWH 27.2</span></p>
 <ul><li>Read <code>9900</code> as light and variable, under 5 kt. Look for this code before applying the high-speed rule.</li>
@@ -116,7 +116,7 @@ export default {
 <li>The table omits wind for levels within 1,500 ft of the station elevation and temperature within 2,500 ft. The 3,000 ft column has no temperature. At Amarillo the 6,000 ft level is about 2,400 ft above the station, so you get the wind alone.</li></ul>
 <p>The decoder below uses separate samples from FAA Figure 17 and the Aviation Weather Handbook. <span class="src">PHAK 13 · AWH 27.2</span></p>`,
       viz: { type: "metar", opts: { kind: "fb", kinds: ["fb"] } },
-      kdr: { k: "Get winds aloft from the GFA map or Flight Service. Directions are true, so compare them with your true course.", d: "The forecast wind is from 230° true at 21 kt. Sketch it beside a course of 230° true, then reverse the course.", r: "The Max setting on the wind map can show a jet stream wind far above your altitude. Set the level and time first.", codes: ["PA.I.C.K2e"] } },
+      kdr: { k: "Get winds aloft from the GFA map or planning software. Directions are true, so compare them with your true course.", d: "The forecast wind is from 230° true at 21 kt. Sketch it beside a course of 230° true, then reverse the course.", r: "The Max setting on the wind map can show a jet stream wind far above your altitude. Set the level and time first.", codes: ["PA.I.C.K2e"] } },
     { id: "adv", label: "Inflight advisories · PHAK 13; AWH 26", title: "AIRMETs, SIGMETs and other advisories",
       body: `<p>Match every advisory to your route in <strong>place, time and altitude</strong>. In the lower 48, the graphical [[G-AIRMET]] replaced the old text [[AIRMET]]. It gives snapshots up to 12 hours ahead, at most three hours apart, issued every six hours and updated as needed. <strong>Plan for the hazard between snapshots</strong> if it appears at either end, unless more specific timing is given. <span class="src">AWH 26 · NWS SCN 24-92</span></p>
 <ul><li><strong>[[Sierra|AIRMET Sierra]]</strong> flags IFR conditions or widespread mountain obscuration. Both airports could be clear while a ridge between them disappears in cloud.</li>
@@ -156,7 +156,7 @@ export default {
 export const reasoning = {
   "self": {
   "question": "Both airports are clear this morning, and a cold front reaches your route around 18Z. What should your briefing for a 14Z departure settle first?",
-  "why": "Whether anything hazardous overlaps your flight. Start with advisories and restrictions, then the synopsis. Here the turbulence advisory and front both arrive around 18Z, two hours after you land.",
+  "why": "Whether anything hazardous overlaps your flight. Start with advisories and restrictions, then the synopsis. Here the front arrives around 18Z and turbulence could begin any time after that, two hours after you land.",
   "change": "A late passenger pushes departure to 18Z. How does the same briefing change your decision?",
   "answer": "It becomes a no-go. You’d now meet the turbulence advisory, low ceilings en route and showers at arrival, with a crosswind on the one open runway.",
   "find": "self-briefing, self brief, AC 91-92, briefing checklist, go no-go decision, preflight weather briefing order",
@@ -325,7 +325,7 @@ export const reasoning = {
   },
   "fb": {
     question: "The forecast wind at 9,000 ft is from 230° at 21 kt. You’re flying a 230° true course at 110 kt true airspeed. What groundspeed do you expect?",
-    why: "89 kt. Winds aloft are named for the direction they come from, in degrees true, so this is a direct headwind. Pilots get these forecasts from the GFA map or Flight Service.",
+    why: "89 kt. Winds aloft are named for the direction they come from, in degrees true, so this is a direct headwind. Pilots get these forecasts from the GFA map or planning software.",
     change: "You delay departure by four hours. What do you change on the GFA wind map before reusing your plan?",
     answer: "Move the time slider to the new time for each leg and keep the level nearest your cruise altitude. Then recompute groundspeed and fuel.",
     find: "winds aloft, winds and temperatures aloft, GFA winds, where to get winds aloft, FB winds aloft discontinued, legacy FB, headwind versus tailwind, 9900, wind forecast, groundspeed time",

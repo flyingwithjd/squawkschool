@@ -9,7 +9,7 @@ import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from ".
 import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=026efb1c50";
 import { S, save } from "../core/store.js?v=026efb1c50";
 import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { conceptOf, standing, LEVEL_NAMES } from "../core/mastery.js?v=026efb1c50";
+import { conceptOf, standing, LEVEL_NAMES, needsReread } from "../core/mastery.js?v=026efb1c50";
 import { reviewAt } from "../core/progress.js?v=026efb1c50";
 import reviewPanes from "../../data/review-panes.js?v=026efb1c50";
 
@@ -222,7 +222,8 @@ function session(host, opts, item) {
     const b = core.qs.map(q => S().blind[q]).find(x => x && !x.done);
     const target = s.confident ? 3 : 2;
     let text;
-    if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
+    if (!e.ok && needsReread(s)) text = `You’ve missed ${core.name} more than once. Reread the lesson before the next try.`;
+    else if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
     else if (s.anchor !== e.t) text = "Extra practice. Your scheduled review is what moves this topic forward.";
     else if (s.recover) text = `Blind spot · ${s.fixed} of ${target} correct reviews in a row to clear.`;
     else if (e.c === "guess") text = "You earned the quiz point. We’ll revisit this topic soon.";
@@ -256,7 +257,8 @@ function session(host, opts, item) {
     nb.onclick = next;
     const actions=h("div", { class:"btns mt" }, nb);
     if (follow || !ok || ["guess","unsure"].includes(r.h.at(-1)?.c)) {
-      const practice=practiceButton(it,follow?"Try a different situation":"Work it out",follow);
+      const core = conceptOf(it.id), again = !ok && (core ? needsReread(standing(core)) : S().blind[it.id]?.n > 1);
+      const practice=again ? practiceButton(it,"Reread the lesson",true,true) : practiceButton(it,follow?"Try a different situation":"Work it out",follow);
       if (practice) actions.append(practice);
     }
     v.append(actions);

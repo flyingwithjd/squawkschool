@@ -175,11 +175,12 @@ if (!only && !process.argv.includes("--report")) {
   assert.ok(w.acc > 0.6 && w.acc < 0.78, "weaker student is realistic: " + w.acc);
   assert.ok(d.endReady - t.endReady > 0.04 && t.endReady - w.endReady > 0.08, "readiness separates students at finish");
   assert.ok(d.ready - w.ready > 0.15, "readiness separates students later");
-  assert.ok(d.endReady - skip.endReady > 0.06, "skipped reviews show");
+  assert.ok(d.endReady > skip.endReady && skip.worst > d.worst + 20, "skipped reviews show");
   for (const k of ["Diligent, 30-minute sessions only", "Typical, 30-minute sessions only", "Weaker, 30-minute sessions only"])
-    assert.ok(R(k).forward === 1 && R(k).worst <= 70, k + " keeps moving and keeps up");
-  assert.ok(R("Weaker, 30-minute sessions only").days <= 95, "a weaker student still progresses");
-  assert.ok(w.most <= 14 && R("Weaker, 30-minute sessions only").most <= 20, "repeated misses are capped");
+    assert.ok(R(k).forward === 1 && R(k).worst <= (k.startsWith("Weaker") ? 80 : 50), k + " keeps moving and keeps up");
+  const ws = R("Weaker, 30-minute sessions only");
+  assert.ok(ws.days <= R("Diligent, 30-minute sessions only").days * 1.25, "a weaker student still progresses");
+  assert.ok(w.most <= 16 && ws.most <= 30, "repeated misses are limited: " + w.most + " " + ws.most);
   assert.ok(R("Crammer, 50 new/day").endReady < 0.65, "cramming can't fake mastery");
   assert.ok(R("No reviews").ready < 0.4, "skipping review shows");
   assert.ok(d.repeats < 0.15, "reviews vary the question");

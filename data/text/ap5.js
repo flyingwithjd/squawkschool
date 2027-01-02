@@ -58,7 +58,7 @@ export const reasoning = {
     why: "Because the lights never give clearance. The warning can end before the other airplane has cleared the runway. Confirm your crossing clearance with ATC and look for traffic before moving.",
     change: "You resolve the warning with tower, but a red stop bar remains lit across your taxiway. Now what?",
     answer: "Remain behind the line and report the lit stop bar. A clearance cannot make it safe to cross an illuminated red stop bar.",
-    find: "RWSL,red stop bar,REL,runway entrance lights,THL,takeoff hold lights",
+    find: "RWSL,red stop bar,stop bar,REL,runway entrance lights,THL,takeoff hold lights",
     source: "AIM 2-1-6, 2-1-10",
   },
   "rwy/2": {
@@ -66,7 +66,7 @@ export const reasoning = {
     why: "They mark different distances. Alternating red and white starts with 3,000 ft left. The yellow edge caution zone on this instrument runway starts with 2,000 ft left. Solid red centerline lights mark the last 1,000 ft.",
     change: "The instrument runway is only 3,000 ft long. Where does the yellow edge begin?",
     answer: "At halfway, with 1,500 ft remaining. Half this runway is shorter than 2,000 ft, so the half-length rule sets the caution zone.",
-    find: "runway centerline lights,caution zone,yellow lights,remaining runway",
+    find: "runway centerline lights,RCLS,runway edge lights,caution zone,yellow lights,remaining runway",
     source: "AIM 2-1-4, 2-1-5",
   },
   "bcn": {
@@ -75,7 +75,7 @@ export const reasoning = {
     why: "To restart the 15-minute timer. The first pilot may have switched the lights on almost 15 minutes ago. Keying again near the airport keeps them on through your landing.",
     change: "You see a bright white and green beacon but no runway lights. Does the beacon mean you keyed the right frequency?",
     answer: "No. The beacon helps identify the airport. Verify the lighting frequency, system and operating notes separately. A receiver may also require you to be close to the airport.",
-    find: "pilot controlled lighting,seven clicks,PCL timer,airport beacon,runway light clicks,mic clicks,activate runway lights,turn on runway lights",
+    find: "pilot controlled lighting,seven clicks,PCL timer,airport beacon,runway light clicks,mic clicks,activate runway lights,turn on runway lights,runway lights timing out,clicks on CTAF",
     source: "AIM 2-1-8, 2-1-9",
   },
 };
