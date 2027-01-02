@@ -274,16 +274,16 @@ export const SCEN3 = {
   ],
   ad1: [
     { id: "attitude", t: "Talking yourself into it", reading: "ad1/att", acs: ["PA.I.H.R2"], src: "PHAK 2",
-      set: "Weather ahead is closing in. The diversion airport and the route behind you are clear, but you keep thinking, “It’s too late. Anything I do now will make things worse.”",
+      set: "Clouds ahead are getting lower. Another airport and the route behind you are clear, but you keep thinking, “It’s too late. Anything I do now will make things worse.”",
       steps: [
         { q: "Which attitude is blocking the decision?", o: [
           ["Resignation.", "best", "You still have influence over the outcome. Name one safe action you can take now, such as turning toward known good weather."],
           ["Invulnerability.", "poor", "Invulnerability sounds like a belief that the risk can’t happen to you. Here you’ve given up on affecting it."],
           ["Impulsivity.", "poor", "Impulsivity pushes action before evaluation. Here the danger is failing to act at all."]] },
         { q: "You’re still in clear air. Now you feel a rush to turn in any direction. There’s time to think. What do you say to yourself?", o: [
-          ["“Check the way back, then make the turn.”", "best", "Use the time you have to confirm terrain, traffic, airspace, weather and fuel for the diversion. Once you have a safe route, take it."],
+          ["“Check the way back, then make the turn.”", "best", "Use the time you have to confirm the terrain, traffic, weather and fuel for the new route. Once you have a safe route, take it."],
           ["“Start the turn and sort out the route as I go.”", "poor", "That’s impulsivity. An immediate turn can be necessary in an emergency, but here you still have time to check where the turn will take you."],
-          ["“Keep going until ATC suggests an airport.”", "poor", "ATC can help, but waiting to be told what to do could cost you the clear route behind you."]] }],
+          ["“Keep going until a controller suggests one.”", "poor", "Air traffic control can help, but waiting to be told what to do could cost you the clear route behind you."]] }],
       deb: "If you catch yourself thinking it’s too late, name one option you still have. Check it and act while it’s available." },
     { id: "pave", t: "Risks that add up", reading: "ad1/pave", acs: ["PA.I.D.R1", "PA.I.D.R4"], src: "PHAK 2 · AC 60-22",
       set: "You slept poorly. The trainer’s log has an unresolved note about a flickering radio. Rain crosses the route and your passenger has to be home tonight. Each problem seems small by itself.",
@@ -293,7 +293,7 @@ export const SCEN3 = {
           ["Pilot fitness after a poor night’s sleep.", "poor", "Fatigue can hurt your judgment on either flight. What changed when you added a passenger is the pressure to get home."],
           ["The environment along the rainy route.", "poor", "Rain can limit your view on either trip. The passenger’s deadline changes how much risk you feel pushed to accept."]] },
         { q: "The passenger takes the train. Which parts of PAVE still need your attention?", o: [
-          ["Your rest, the radio problem and route weather.", "best", "You’ve reduced external pressure. Check your own fitness, resolve the aircraft’s airworthiness and get a current route briefing before deciding again."],
+          ["Your rest, the radio problem and route weather.", "best", "You’ve reduced external pressure. Decide whether you’re rested, have the radio problem resolved and get a fresh weather briefing before deciding again."],
           ["Your rest, the lighter load and the arrival time.", "poor", "Recalculate the load, but the open maintenance item and the rain along the route still need decisions too."],
           ["The new load, the radio problem and route weather.", "poor", "The passenger’s weight is gone. The poor night’s sleep isn’t. Decide whether you’re rested enough to manage the flight."]] }],
       deb: "Run PAVE again after a change. The pilot, aircraft, environment and external pressures can each give you a reason to stay down." },
