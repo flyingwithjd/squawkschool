@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { oxygenRule, spo2 } from "../js/viz/hypoxia.js";
+import { oxygenRule, spo2, nextRow } from "../js/viz/hypoxia.js";
 import { QUESTIONS } from "../data/index.js";
 for (const a of [5000,10000,12500,12501,13000,14000,14001,15000,15001,15500]) {
   for (const m of [1,20,30,31,40,60]){
@@ -10,6 +10,10 @@ for (const a of [5000,10000,12500,12501,13000,14000,14001,15000,15001,15500]) {
   }
 }
 for(const [a,v] of [[0,96],[5000,94],[10000,90],[15000,70],[20000,62],[20001,null]])assert.equal(spo2(a),v);
+for(const a of [13000,18000,20000,25000,45000])assert.equal(nextRow(a),null);
+assert.deepEqual(nextRow(19000),{at:20000,time:"5–12 min",aim:true});
+assert.deepEqual(nextRow(20500),{at:22000,time:"5–10 min",aim:false});
+assert.deepEqual(nextRow(44500),{at:45000,time:"9–15 s",aim:false});
 assert(!/paper bag/i.test(JSON.stringify(QUESTIONS)));
 if (!process.env.BROWSER) {
   console.log("Cabin pressure altitude, exposure time and physiology table passed.");

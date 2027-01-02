@@ -8,7 +8,8 @@ import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=026efb1c5
 
 // Keep one viewing angle while comparing inputs. The student's View
 // adjustment survives centering the controls and visiting the parts tour.
-const rampView = {tg:[-2.3,3.8,0], az:-164, el:4, fov:20, d:27, fitAll:true};
+// High enough behind the tail to see the top of each moving surface.
+const rampView = {tg:[-4.5,4.4,0], az:-162, el:28, fov:20, d:27, fitHere:.74};
 const controls = {
   ailerons: {
     label:"Yoke right", title:"Ailerons", pose:{ail:22},
@@ -138,7 +139,7 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     step.dataset.next = majors[index+1] || "";
     if (last) {
       step.textContent = "Read on";
-      step.setAttribute("aria-label","Continue reading about the five parts");
+      step.setAttribute("aria-label","Read on about the five parts");
       step.onclick = () => step.dispatchEvent(new CustomEvent("lesson-read",{bubbles:true}));
     } else {
       step.textContent = PARTS[majors[index+1]].name;

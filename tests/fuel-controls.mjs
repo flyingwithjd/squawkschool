@@ -5,7 +5,7 @@ import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({p,open,press,fit})=>{
   const deck=p.locator(".sf-deck");
-  const phase=name=>press(deck.getByRole("button",{name:"Go to "+name,exact:true}));
+  const phase=name=>press(deck.getByRole("button",{name:new RegExp("^Go to "+name+",")}));
   const button=selector=>press(deck.locator(selector));
   const fuel=async(root,expected,cutoff)=>{
     const diagram=root.locator('svg[aria-label^="Fuel path from tanks"]');

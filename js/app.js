@@ -123,6 +123,10 @@ document.querySelector(".skip")?.addEventListener("click", event => {
 whenUnlocked(() => {
   interceptLinks(path => routes.some(([pattern]) => pattern.test(path)));
   addEventListener("sqs:route", route);
+  // Keep visited lessons available offline. See /sw.js.
+  let offline = !/^(?:localhost|127\.)/.test(location.hostname);
+  try { offline ||= localStorage.getItem("sqs.offline") === "1"; } catch {}
+  if (offline) setTimeout(() => import("./core/offline.js?v=026efb1c50").then(m => m.startOffline(moduleBuild)).catch(() => {}), 4000);
   return route();
 });
 // A phone can keep an old page across releases. Check the ten-character

@@ -11,7 +11,7 @@ import { fitView } from "./section-models.js?v=026efb1c50";
 import { cylModel, crownX, CYL } from "./combustion.js?v=026efb1c50";
 import { h, s, reduced } from "../core/util.js?v=026efb1c50";
 import { rich } from "../core/rich.js?v=026efb1c50";
-import * as THREE from "three";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { T, L, P, INK, GRAY, DIM } from "./kit.js?v=026efb1c50";
 const { BR, CR, ROD, PIN, XC, BAR, domeX, PLUGS } = CYL, D = Math.PI / 180;
 const STROKES = [
@@ -135,8 +135,10 @@ export function mount(host, {draft = {}} = {}) {
     sl.input.setAttribute("aria-valuetext", `${sl.value}°, ${STROKES[k].k}, piston ${motion}, ${valves}${sp?", plugs firing":""}`);
     S.kick(); }
   function setPlay(on) { playing = on; play.textContent = on ? "❚❚ Pause" : "▶ Play"; play.setAttribute("aria-pressed", String(on)); play.classList.toggle("on", on); F.root.dataset.live = on ? "1" : ""; F.root.dataset.playing = on ? "1" : "0";
-    if (on) { last = 0; S.animate(step); } else S.animate(null); }
-  const step = (now) => { const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; tNow = now / 1000; ang = (ang + dt * SPEED) % 720; scene(); };
+    if (on) { last = 0; turned = 0; S.animate(step); } else S.animate(null); }
+  // Play one full four-stroke cycle, then rest until Play is pressed again.
+  let turned = 0;
+  const step = (now) => { const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; tNow = now / 1000; ang = (ang + dt * SPEED) % 720; turned += dt * SPEED; scene(); if (turned >= 720) setPlay(false); };
   // controls: Play/Pause and the crank slider right under the stage, the four strokes below; the caption and the stroke's sentence under them
   const r0 = row(F.ctrl, "Crank"); const play = h("button", { class: "chip e4-play", type: "button" }, "❚❚ Pause"); r0.append(play);
   const sl = slider(r0, { label: "Crank", min: 0, max: 720, step: 1, value: ang, fmt: (v) => `${v}°`, oninput: (v) => { setPlay(false); ang = v; scene(); } });

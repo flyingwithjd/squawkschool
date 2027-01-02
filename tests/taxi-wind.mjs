@@ -42,10 +42,14 @@ try {
   const warm=(await snap()).memory;
   assert.equal(warm.textures,first.memory.textures);
   assert.ok(warm.geometries<=first.memory.geometries+1,'only the elevator outline may be new');
-  // Regression for the reported stall: wind must still move well after eight seconds with no interaction.
-  await p.locator('.tw .stage').scrollIntoViewIfNeeded(); await p.waitForTimeout(8500);
+  // Wind keeps moving for several seconds, then rests until replayed.
+  await p.locator('.tw .stage').scrollIntoViewIfNeeded(); await p.waitForTimeout(3000);
+  const mid = await snap(); await p.waitForTimeout(450); assert.ok((await snap()).windTick !== mid.windTick,'wind must continue for several seconds');
+  const replay = p.locator('.tw .motion-replay'); await replay.waitFor({timeout:15000}); await p.waitForTimeout(600);
   const late = await snap(); await p.waitForTimeout(450); const later = await snap();
-  assert.ok(later.frames > late.frames && later.windTick !== late.windTick,'wind must continue after >8 seconds');
+  assert.ok(later.frames === late.frames && later.windTick === late.windTick,'wind rests after about 8 seconds');
+  await replay.click(); await p.waitForTimeout(300);
+  const again = await snap(); await p.waitForTimeout(450); assert.ok((await snap()).windTick !== again.windTick,'replay restarts the wind');
   // IntersectionObserver: no frames while the whole visual is offscreen, then resumes on return.
   await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await p.waitForTimeout(700);
   const off = await snap(); await p.waitForTimeout(450); assert.equal((await snap()).frames,off.frames,'offscreen must pause');

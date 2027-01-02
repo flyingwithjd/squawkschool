@@ -69,13 +69,11 @@ await diagramTest(async({p,open,press,touch,fit})=>{
     await press(part("gear").locator("rect").last());
     await chosen("gear",/nosewheel right/);
   } else {
-    // With the first view fitted to the wingspan, the wheel offset from
-    // center scales with the canvas width, even on a tall phone screen.
     const canvas=root.locator("canvas").first();
     await canvas.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
     await p.waitForTimeout(650);
-    const r=await canvas.boundingBox();
-    const position={x:r.width*.403,y:r.height*.5+r.width*.065};
+    const [x,y]=(await root.locator(".stage").getAttribute("data-wheel")).split(",").map(Number);
+    const position={x,y};
     if(touch)await canvas.tap({position});else await canvas.click({position});
     await chosen("gear",/nosewheel right/);
   }

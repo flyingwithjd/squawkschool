@@ -135,6 +135,7 @@ export const reasoning = {
   },
   "entry": {
     initial: { mode: "high" },
+    lessonStart: true,
     question: "You arrive from the side opposite downwind and cross above the middle of the runway. Why keep flying away from the field before turning back to join the pattern?",
     why: "To descend clear of traffic. Downwind may hold airplanes at the altitude you need. Flying about two miles out gives you room to scan, descend and return level on the 45°.",
     change: "You find a 1,500 ft turbine pattern over a 1,000 ft light aircraft pattern. Is a 1,500 ft crossing still a good plan?",

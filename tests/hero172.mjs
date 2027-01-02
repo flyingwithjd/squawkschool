@@ -1,4 +1,4 @@
-// First-visit screen: Begin stays visible on a phone, the fleet draws at <= 30 fps on screen, 0 off screen, 0 with reduced motion.
+// First-visit screen: Begin stays visible on a phone, the Skyhawk draws at <= 30 fps on screen, 0 off screen, 0 with reduced motion.
 // Usage: node tests/hero172.mjs
 import { navigateSchool } from "./viz-driver.mjs";
 import { createRequire } from "module"; const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
@@ -61,12 +61,10 @@ for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, fa
   const d0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(2000); const d1 = await pg.evaluate(() => window.__draws); const fps = (d1 - d0) / 2;
   if (rm) ok(d1 - d0 === 0, `${L}: still (${d1 - d0} draws in 2 s)`); else ok(fps >= 10 && fps <= 31, `${L}: on screen ${fps} draws/s (cap 30)`);
   if (w===1100) {
-    await stage.evaluate(el=>new Promise((resolve,reject)=>{
-      const timeout=setTimeout(()=>reject(new Error("No Vision Jet")),14000);
-      const check=()=>{if(el.dataset.aircraft==="sf50"){clearTimeout(timeout);resolve()}else requestAnimationFrame(check)};
-      check();
-    }));
-    ok(await pg.locator(".hero172 canvas").count()===1,L+": handed off to Vision Jet on a single canvas");
+    await pg.waitForTimeout(6000);
+    const r0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(1000);
+    ok(await pg.evaluate(() => window.__draws) === r0, L + ": rests after one pass");
+    ok(await pg.evaluate(()=>!performance.getEntriesByType("resource").some(e=>/fleet\/(?!c172)\w+\.bin/.test(e.name))), L+": only the Skyhawk is downloaded");
     await pg.emulateMedia({reducedMotion:"reduce"});
     await pg.waitForTimeout(550);
     ok(await stage.getAttribute("data-aircraft")==="c172",L+": reduced motion freezes the Skyhawk");

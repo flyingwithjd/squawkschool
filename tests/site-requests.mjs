@@ -31,8 +31,8 @@ await diagramTest(async ({p})=>{
     assert.deepEqual(files.filter(file=>/\/Inter-\d+\.woff2$/.test(file)),[],url);
     const vendor=files.filter(file=>file.startsWith("/vendor/three/"));
     if(url==="/flight/cockpit/"){
-      assert.equal(count("/vendor/three/build/three.core.js"),1);
-      assert.equal(count("/vendor/three/build/three.module.js"),1);
+      assert.equal(count("/vendor/three/build/three.course.min.js"),1);
+      assert.deepEqual(vendor,["/vendor/three/build/three.course.min.js"]);
       assert.equal(vendor.length,new Set(vendor).size);
     } else assert.deepEqual(vendor,[],url);
   }

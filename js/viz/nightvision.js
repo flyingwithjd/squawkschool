@@ -87,7 +87,7 @@ const message={
   off:["Light returns","The light is now to the right of your gaze. Its image falls to the left of the fovea, where rods pick up faint light. Try Stare and watch the same spot as the ring fills."],
   sunHold:["Look directly for detail","Holding your gaze off to the side won’t sharpen the airplane’s outline. Try Direct. In daylight, you can pick out more detail at the center of your vision."],
   duskHold:["The light is still there","At twilight, rods and cones are both working. Keep Stare selected and switch to Dark sky. Watch the light as the ring fills."],
-  hold:["Light fades again","Even off center, a faint light can fade if you stare. Keep shifting your gaze every 2–3 seconds or sooner. Try Glance to pick it up again."]
+  hold:["Light fades again","Even off center, a faint light can fade if you stare. Keep shifting your gaze every 2–3 seconds or sooner. Try Glance 10° left to pick it up again."]
 };
 
 export function mount(host,{initial={}}={}){

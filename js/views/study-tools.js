@@ -168,8 +168,8 @@ export function lessonOutline(header, lesson, go) {
     list.replaceChildren();
     for (const r of rows) {
       const b = h("button", {type:"button", "data-i":r.i, "aria-current":r.on ? "step" : null,
-        class:r.cls, "aria-label":[r.t,r.st,r.tag].filter(Boolean).join(" · ")},
-        h("span",{class:"outline-marker","aria-hidden":true},r.ic),h("span",{},r.t));
+        class:r.cls, "aria-label":[/\d/.test(r.ic) ? r.ic + " " + r.t : r.t,r.st,r.tag].filter(Boolean).join(" · ")},
+        h("span",{class:"outline-marker","aria-hidden":true},r.ic)," ",h("span",{},r.t));
       if (r.check && !r.on && r.st === "Skipped") b.firstChild.textContent = "–";
       if (r.tag) b.append(h("span",{class:"outline-alert",title:r.tag},"•"));
       list.append(h("li",{},r.group ? h("span",{class:"outline-group"},r.group) : null,b));

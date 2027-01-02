@@ -512,8 +512,8 @@ export function mount(host, opts = {}) {
         const index=L.findIndex(x=>x.p===k);
         if(index<0)return;
         const jump=nb("",()=>{i=index;done=false;render();phases.children[k].focus({preventScroll:true})},node.className);
-        jump.innerHTML=node.innerHTML;
-        jump.setAttribute("aria-label","Go to "+PHF[k]);
+        jump.innerHTML=node.innerHTML.replace("</span><span","</span> <span");
+        jump.setAttribute("aria-label","Go to "+PH[k]+", "+jump.lastChild.textContent+(PHF[k]!==PH[k]?" ("+PHF[k]+")":""));
         if(node.classList.contains("cur"))jump.setAttribute("aria-current","step");
         node.replaceWith(jump);
       });

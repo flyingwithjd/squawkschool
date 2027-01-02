@@ -11,7 +11,6 @@ const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 
 async function check(label, route, type) {
   await pg.goto(BASE + route);
-  if(type==="heat3d")await pg.getByRole("button",{name:"Cabin ducts", exact:true}).first().click();
   await pg.waitForSelector(`[data-viz="${type}"] figure`);
   await pg.waitForTimeout(1500);
   await pg.evaluate((type) => { const v = document.querySelector(`[data-viz="${type}"]`); const tb = document.querySelector(".top"); if (v) window.scrollTo(0, v.getBoundingClientRect().top + scrollY - (tb ? tb.getBoundingClientRect().height : 8)); }, type);

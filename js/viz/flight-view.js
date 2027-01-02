@@ -41,6 +41,7 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
   // Reduced motion opens on a useful still. If the learner opts into
   // playback, show the whole maneuver unless they picked a specific frame.
   let preview=paused&&!repeat;
+  let laps=0, rested=false;
   let initialized=false, accumulator=0, factor=2, drag, manual=false;
   const options=views.map(([label],i)=>h("button",{type:"button",onclick:()=>{select(i);showPlayback(F.stage)}},label));
   const flat=h("button",{type:"button",class:"flight-diagram",onclick:()=>{select(-1);showPlayback(F.stage)}},"Diagram");
@@ -50,6 +51,7 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
   heading?.before(cue);
   const play=h("button",{type:"button",onclick:()=>{
     if(t>=1||preview)t=0;
+    laps=0;rested=false;
     preview=false;
     paused=!paused;
     if(!paused)showPlayback(F.stage);
@@ -93,12 +95,15 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
   const driver=duration?loop(F,(_,delta)=>{
     accumulator+=delta;
     if(accumulator<31)return;
+    const before=t;
     t+=accumulator/1000/duration;
     accumulator=0;
     if(t>=1){
-      if(repeat)t%=1;
+      if(repeat){t%=1;laps++;}
       else { t=1;paused=true;sync(); }
     }
+    // Repeating maneuvers play for about 15 seconds, then rest on their still frame.
+    if(repeat&&laps*duration>=15&&(before<start||before>t)&&t>=start){t=start;paused=rested=true;laps=0;sync();}
     paint();
   },{always:true,threshold:repeat?0:.6}):null;
   function sync(){
@@ -107,7 +112,7 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
     icon(play,paused?(t>=1?"Replay":"Play"):"Pause");
     if(moving)driver.start();else driver.stop();
   }
-  function scrub(v){preview=false;paused=true;t=v;sync();paint()}
+  function scrub(v){rested=false;preview=false;paused=true;t=v;sync();paint()}
   function select(i){
     const changed=active!==(i!==-1);
     index=i;
@@ -188,6 +193,9 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
     },
     restart(){
       if(!repeat&&!reduced()&&play.title==="Replay")paused=false;
+      if(repeat&&!reduced()&&rested)paused=false;
+      rested=false;
+      laps=0;
       preview=paused&&!repeat;
       t=paused?start:0; accumulator=0;
       paint();sync();

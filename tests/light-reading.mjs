@@ -74,6 +74,7 @@ await diagramTest(async({p,width,open,press,fit})=>{
   await airport("papi",{rr:"Low",wr:"On glidepath",ww:"High"},true);
   await airport("vasi",{rrrr:"Below glidepath",rrww:"On glidepath",wwww:"Above glidepath"});
   const fig=await open("gl15/poslights",".aspect-lights");
+  await press(fig.locator(".light-mode")); // Leave the opening puzzle.
   await fig.locator("input").fill("105");
   await press(fig.locator('[data-v="lamps"]'));
   const colors=()=>fig.locator("svg text").evaluateAll(t=>t.map(l=>l.textContent).filter(t=>/^(GREEN|RED|WHITE)$/.test(t)).join(" "));

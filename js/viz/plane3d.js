@@ -2,6 +2,7 @@
 import { frame, chips } from "./base.js?v=026efb1c50";
 import { planeStage } from "./planestage.js?v=026efb1c50";
 import { h, reduced, loadPart } from "../core/util.js?v=026efb1c50";
+import { rampCues } from "./ramp-cues.js?v=026efb1c50";
 import { tags3d } from "./tags3d.js?v=026efb1c50";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=026efb1c50";
 export async function mount(host, opts = {}) {
@@ -146,6 +147,7 @@ export async function mount(host, opts = {}) {
         parking.children.at(-1).scale.set(1.1, .54, 1);
       }
       S.scene.add(parking);
+      const cues = rampCues(S, F.stage);
       pickRamp = rampView.ramp(F, {
         previewButtons:S.previewButtons,
         turn:S.viewTurn,
@@ -154,6 +156,7 @@ export async function mount(host, opts = {}) {
           cur = null;
           showCowl();
           S.focus(parts, parts.length ? 220 : 0);
+          cues(parts, pose);
           if (view) { band(); S.setView(view, restoring ? 1 : 620); }
           animatePose(pose, restoring || reduced() ? 1 : 520);
         },
@@ -163,6 +166,7 @@ export async function mount(host, opts = {}) {
           cur = key;
           showCowl();
           S.highlight(part.hl);
+          cues();
           S.setView(part.view, restoring ? 1 : 640);
           animatePose(part.pose || {}, restoring || reduced() ? 1 : 680);
         }

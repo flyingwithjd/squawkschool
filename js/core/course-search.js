@@ -81,6 +81,12 @@ function indexTopics(rows) {
   return destinations;
 }
 let destinations = indexTopics(guides);
+function subjectTopic(subject) {
+  const known = destinations.get(subject) || destinations.get(subject.replace(/s$/, ""));
+  if (known) return known;
+  const entry = dictionary.get(findDefinition(subject));
+  return entry && (destinations.get(normalize(entry.term)) || (entry.page ? [entry.page] : null));
+}
 function preview(text) {
   if (text.length <= 108) return text;
   // Prefer a complete thought. A period in “U.S. airspace” or 29.92
@@ -178,29 +184,32 @@ function excerpt(raw, tokens) {
     (right >= 0 && right < raw.length ? "…" : "");
 }
 
-export function searchCourse(q, ids, texts = ready, target = lookupTarget(normalizeQuery(q))) {
+export function searchCourse(q, ids, texts = ready, target = lookupTarget(normalizeQuery(q)), trimmed = false) {
   const query = normalizeQuery(q).replace(/\bdistr[ui]b[ui]tion\b/g, "distribution");
   if (!query) return [];
   const tokens = query.split(" ").filter(t => !["a","an","the","of","in","and","for","on","to","regarding"].includes(t));
   if (!tokens.length) return [];
   const named = findDefinition(q) || findDefinition(query);
   const entry = dictionary.get(named);
-  const topic = target.pages || destinations.get(query.replace(/^the /, "")) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
+  const exactTopic = target.pages || destinations.get(query.replace(/^the /, "")) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
+  const raw = normalize(q);
+  const plain = !exactTopic.length && !named && discussions?.plain(query, raw, subjectTopic);
+  const topic = plain || exactTopic;
   // Short codes and interior words must match whole words. Permit a final
   // unfinished word while typing, without conflating "cover" and "recovery".
   const inText = words => tokens.every((t, i) =>
     words.includes(" "+t+" ") || (t.length >= 4 && i === tokens.length-1 && words.includes(" "+t)));
   const has = s => inText(" "+s+" ");
   const out = [], figures = [];
-  const nearby = topic.length||named ? null : [];
+  const nearby = exactTopic.length||named ? null : [];
   // Direct activity shortcuts are for an unrestricted course search only.
-  const activity=ids.length===lessonCount&&(target.tool || mathActivity(q));
+  const activity=ids.length===lessonCount&&(target.tool || (!trimmed && mathActivity(q)));
   if (activity) {
     const [t,href]=activity;
     out.push({k:"Tool",href,t,s:"Open activity",w:-.5});
   }
   const canonical=entry?normalizeQuery(entry.term):"";
-  const rank=discussions?.(query,canonical,normalize(q));
+  const rank=discussions?.(query,canonical,raw);
   if(rank===null&&!named&&!topic.length&&tokens.length>1)return out;
   for (const id of ids) {
     const L = LESSONS[id];
@@ -250,6 +259,10 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
       if(hit){hit.w=Math.min(hit.w,w);continue}
       out.push({k:"Related",href,t:title,s:line,w});
     }
+  }
+  if (!out.length && !topic.length && !named && discussions) {
+    const short = discussions.trim(query, raw, subjectTopic);
+    if (short) return searchCourse(short, ids, texts, undefined, true);
   }
   return out.sort((a,b) => a.w-b.w).slice(0,30);
 }

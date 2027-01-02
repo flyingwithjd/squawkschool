@@ -97,6 +97,7 @@ function session(host, opts, item) {
   // repeated "GL2" / "GL2 · Knowledge Check" label: "Answered x / N" moves to the left, "End session" stays on the right.
   if (inLesson && !exam) { lab.remove(); top.classList.add("in-lesson"); top.append(right, h("span", { class: "qright" }, endBtn)); } else top.append(lab, h("span", { class: "qright" }, right, endBtn));
   const bar = h("div", { class: "progress-line" }, h("i", { style: "width:0" })); const body = h("div"); wrap.append(top, bar, body);
+  if (!exam && !inLesson && host.matches("main > .page") && !host.querySelector("h1")) wrap.prepend(h("h1", { class: "sr-only" }, title));
   const timed = exam && minutes > 0;
   const clock = timed ? h("span",{class:"label q-clock",role:"timer","aria-label":"Time remaining"}) : null;
   if (exam) {
