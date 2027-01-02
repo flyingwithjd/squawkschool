@@ -14,8 +14,8 @@ const r1 = n => Math.round(n * 10) / 10;
 const aft = (x, y, len, deg) => [r1(x + len * Math.cos(deg * D)), r1(y + len * Math.sin(deg * D))];
 const stream = d => `<path class="tf-flow" d="${d}" fill="none" stroke="${blue}" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="10 9" stroke-linecap="round"/>`;
 const way = v => v > 0 ? "down" : "up";
-const tag = (x, y, text, color, to) => (to ? line(x, y + (to[1] > y ? 6 : -16), to[0], to[1], color, 1.2) : "") + label(x, y, text, color, "middle", 15.5);
-const force = (x, y, a, b, color, k) => k < .04 ? "" : `<g opacity="${r1(clamp(k * 2.5, 0, 1) * 100) / 100}">${arrow(x, y, a, b, color, 4, 12)}</g>`;
+const tag = (x, y, text, color, to) => (to ? line(x, y + (to[1] > y ? 6 : -16), to[0], to[1], color, 1.2) : "") + label(x, y, text, color, "middle", 15);
+const force = (x, y, a, b, color, k, name) => k < .04 ? "" : `<g data-force="${name}" data-dir="${b > y ? "down" : "up"}" opacity="${r1(clamp(k * 2.5, 0, 1) * 100) / 100}">${arrow(x, y, a, b, color, 4, 12)}</g>`;
 
 function tailSection(v, parked) {
   const HX = 176, EL = 112, TL = 66;
@@ -36,18 +36,20 @@ function tailSection(v, parked) {
   const [mx, my] = aft(tx, ty, TL * .6, tabDeg), [cx, cy] = aft(HX, Y, EL * .5, v.elev);
   // Each label sits opposite the force arrow on the same surface.
   const eSide = v.elev > .5 ? 1 : -1;
-  const push = v.push > 0 ? 1 : -1, dir = v.lift > 0 ? 1 : -1;
+  // Screen direction (+1 down). A lowered tab is pushed up. A raised
+  // elevator (v.lift < 0) adds downward force on the tail.
+  const push = v.push > 0 ? 1 : -1, dir = v.lift > 0 ? -1 : 1;
   const tSide = parked || Math.abs(v.push) < .04 ? (v.tab < -.5 ? -1 : 1) : -push;
   const sSide = Math.abs(v.lift) < .04 ? 1 : -dir;
   const row = sd => sd < 0 ? 72 : 232;
-  out += tag(58, row(sSide), "Stabilizer", "#c5d5e6", [70, Y + sSide * 15]);
-  out += tag(210, row(eSide), Math.abs(v.elev) > 1 ? `Elevator ${way(v.elev)}` : "Elevator", blue, [cx, cy + eSide * 11]);
+  out += tag(52, row(sSide), "Stabilizer", "#c5d5e6", [70, Y + sSide * 15]);
+  out += tag(eSide === sSide ? 216 : 210, row(eSide), Math.abs(v.elev) > 1 ? `Elevator ${way(v.elev)}` : "Elevator", blue, [cx, cy + eSide * 11]);
   out += tag(350, row(tSide), Math.abs(v.tab) > 1 ? `Tab ${way(v.tab)}` : "Trim tab", gold, [mx, my + tSide * 7]);
   if (!parked) {
     const p = Math.abs(v.push), L = 18 + 30 * p;
-    out += force(mx + 6, my + push * (L + 12), mx + 6, my + push * 14, ink, p);
+    out += force(mx + 6, my + push * (L + 12), mx + 6, my + push * 14, ink, p, "tab");
     const l = Math.abs(v.lift);
-    out += force(118, Y + dir * 20, 118, Y + dir * (36 + 34 * l), ACC, l);
+    out += force(118, Y + dir * 20, 118, Y + dir * (36 + 34 * l), ACC, l, "tail");
   }
   // Small reminder of what the whole airplane does.
   out += label(14, 30, parked ? "← Nose · still air" : "← Nose · airflow →", dim, "start", 14);
@@ -70,7 +72,7 @@ function wingSection(v) {
   out += path(`M${HX} ${WY - 6}C160 ${WY - 30} 60 ${WY - 34} 34 ${WY - 8}C26 ${WY} 34 ${WY + 8} 60 ${WY + 10}L${HX - 6} ${WY + 12}Q${HX - 12} ${WY} ${HX} ${WY - 6}Z`, "#a9bfd6", 2, "#1d2c3f");
   out += group(path(`M0 -8C20 -12 50 -6 ${FL} 0L4 8C-8 8 -8 -6 0 -8Z`, gold, 2.2, "#b07a1e"), fx, fy, r1(f));
   const top = WY - 66 - 70 * lk;
-  out += arrow(110, WY - 32, 110, top, ACC, 4, 12);
+  out += force(110, WY - 32, 110, top, ACC, 1, "lift");
   out += label(124, top + 14, "Lift", ACC, "start", 16);
   const dx = ex + 12, dy = Math.max(ey, WY + 6);
   out += arrow(dx, dy, Math.min(392, dx + 24 + 90 * dk), dy, ink, 4, 12);
@@ -114,7 +116,8 @@ export function trimFlaps(F, { wheel, initial }) {
     }
     if (!trim) { tName.textContent = "Elevator trim"; chain.textContent = "Drag the trim wheel or try a trim setting. Watch the gold tab first."; return; }
     const up = trim < 0; tName.textContent = up ? "Nose-down trim" : "Nose-up trim";
-    chain.innerHTML = [seg(0, `Tab ${up ? "up" : "down"}`), seg(1, `air pushes ${up ? "down" : "up"}`), seg(2, `elevator ${up ? "down" : "up"}`), seg(4, `nose ${up ? "down" : "up"}`)].join(ar); };
+    const d = up ? "down" : "up", o = up ? "up" : "down";
+    chain.innerHTML = [seg(0, `Tab ${o}`), seg(1, `air pushes elevator ${d}`), seg(3, `tail goes ${o}`), seg(4, `nose goes ${d}`)].join(ar); };
   const light = () => { let prog;
     if (mode === "flaps") { const dd = flap - flap0 || 1; prog = [v.flap, v.cam, v.force, v.path].map((x) => (x - flap0) / dd); }
     else { const k = Math.abs(trim) || 1; prog = [Math.abs(v.tab) / TAB_MAX, Math.abs(v.push), Math.abs(v.elev) / ELEV_MAX, Math.abs(v.lift), Math.abs(v.pitch) / PITCH_MAX].map((x) => x / k); }
@@ -124,7 +127,7 @@ export function trimFlaps(F, { wheel, initial }) {
     if (!trim) return "Side view of the tail: stabilizer, elevator and trim tab in line.";
     const t = `The trim tab moves ${way(trim)}.`;
     return parked ? `${t} In still air the elevator stays level.`
-      : `${t} Air pushes the tab ${way(-trim)}, the elevator moves ${way(-trim)} and the nose tends to pitch ${way(-trim)}.`;
+      : `${t} Air pushes the elevator ${way(-trim)}, the tail goes ${way(trim)} and the nose goes ${way(-trim)}.`;
   }
   const apply = () => {
     svg.innerHTML = mode === "flaps" ? wingSection(v) : tailSection(v, parked, trim);
@@ -159,11 +162,14 @@ export function trimFlaps(F, { wheel, initial }) {
     : mode === "flaps"
     ? "At the same airspeed and angle of attack, extending the flaps usually adds <b>lift</b> and <b>drag</b>. The first notch mainly adds lift. Larger deflections add substantial drag, making a steeper descent possible without speeding up. " +
       src("PHAK 6 · AFH 9 · Example 172S POH 2, 7. Arrows show trends only.")
-    : "In flight, the trim wheel moves the small <b>trim tab</b>. Air pushes the tab and turns a free elevator the other way. Set the attitude with the yoke, then trim to relieve the pressure. " +
+    : (trim > 0 ? "Nose-up trim lowers the small <b>trim tab</b>. Air flowing under the tab pushes the back of the elevator up. The raised elevator pushes the tail down, which raises the nose. "
+      : trim < 0 ? "Nose-down trim raises the small <b>trim tab</b>. Air flowing over the tab pushes the back of the elevator down. The lowered elevator pushes the tail up, which lowers the nose. "
+      : "In flight, the trim wheel moves the small <b>trim tab</b>. Air striking the tab swings the elevator the opposite way. ") +
+      "Set the attitude with the yoke, then trim to relieve the pressure. " +
       src("PHAK 6 · Example 172S POH 7. Motion exaggerated to show the effect."));
   const showChips = F.chipsApi([["trim", "Elevator trim"], ["flaps", "Flaps"]], mode, (m) => show(m), "Flight control");
   F.root.insertBefore(showChips.el, title);
-  const control = wheel((x) => { trim = x; trimSelect.set(String(trim)); go(); });
+  const control = wheel((x) => { const turned = Math.sign(x) !== Math.sign(trim); trim = x; trimSelect.set(String(trim)); go(); if (turned) explain(); });
   const trimSelect = F.chipsApi([["-1", "Nose down"], ["0", "Center"], ["1", "Nose up"]], "0", x => control.set(+x), "Try a trim setting");
   const flapSelect = F.chipsApi([["0", "0°"], ["10", "10°"], ["20", "20°"], ["30", "30°"]], String(flap), x => {
     if (flap === +x) return;

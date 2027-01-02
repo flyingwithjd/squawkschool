@@ -11,8 +11,9 @@ import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=02
 import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { buildPlane } from "./c172-model.js?v=026efb1c50";
+import { replayButton } from "./base.js?v=026efb1c50";
 import { viewControl, sideName } from "./viewctl.js?v=026efb1c50";
-import { h, reduced, clamp } from "../core/util.js?v=026efb1c50";
+import { reduced, clamp } from "../core/util.js?v=026efb1c50";
 const INK = 0xf2f1ec, D = Math.PI / 180;
 const s5 = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const VIEWS = {
@@ -287,13 +288,12 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   function showReplay() {
     if (!replay) {
       if (!resting) return;
-      replay = h("button", { type:"button", class:"motion-replay", "aria-label":"Replay motion", title:"Replay motion", onclick:() => {
+      replay = replayButton(() => {
         wake(); kick();
         // The button hides itself. Keep keyboard focus inside the figure.
         const next = vctl?.el.querySelector("input") || host.querySelector(".ctrl button:enabled,.ctrl input:enabled");
         next?.focus({ preventScroll:true });
-      } });
-      replay.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4"/></svg>';
+      });
       (vctl?.el || stage).append(replay);
     }
     replay.hidden = !resting;

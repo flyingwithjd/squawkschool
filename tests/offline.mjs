@@ -1,4 +1,4 @@
-// A visited lesson reopens offline. Online, the network always wins, and a
+// A visited lesson, and the rest of its unit, reopen offline. Online, the network always wins, and a
 // new release discards the previous release's cache.
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -47,9 +47,16 @@ try {
     await until(cached, "/__shell");
     assert.deepEqual(await names(), ["sqs-course-" + first]);
 
+    // The rest of the unit arrives while idle.
+    for (const part of ["/js/viz/leftturn.js", "/js/viz/models-air.js", "/data/questions/gl3.js", "/vendor/three/"]) await until(cached, part);
+
     down = true;
     await p.reload();
     await lesson();
+    await p.goto(base + "/lesson/gl3/drag/");
+    await p.locator("[data-viz=dragcurve] figure").waitFor({ timeout: 15000 });
+    await p.locator(".switch-lesson-view button").nth(1).click();
+    await p.locator("[data-viz=experiment] .expt-chart").waitFor();
     down = false;
 
     // A release while the cache is warm: the next visit gets the new files.

@@ -5,6 +5,7 @@ import { h, toast, download } from "../core/util.js?v=026efb1c50";
 import { navigate } from "../core/route.js?v=026efb1c50";
 import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=026efb1c50";
 import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
+import { mode3d, setMode3d } from "../viz/index.js?v=026efb1c50";
 import { page, foot } from "./layout.js?v=026efb1c50";
 
 export function tools(host) {
@@ -64,7 +65,17 @@ export function settings(host) { const p = page(host); const st = S();
   file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const t = await f.text(); if (!confirm("Replace course and Flight Lab progress with the saved backup?")) return; importJSON(t); navigate("/"); if (!saveFailed()) setTimeout(()=>toast("Progress imported."),100); } catch (e) { toast(e.message || "Import failed."); } };
   const rs = h("button", { class: "btn ghost", type: "button" }, "Reset course and Flight Lab"); rs.onclick = () => { if (confirm("Clear course and Flight Lab progress in this browser? Export first to keep a backup.")) { reset(); navigate("/"); if (!saveFailed()) setTimeout(()=>toast("Progress erased."),100); } };
   c3.append(h("div", { class: "btns mt" }, ex, im, rs, file));
-  p.append(c2, c3); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
+  const modes = h("div", { class: "chips mt", role: "group", "aria-label": "3D diagrams" });
+  for (const [mode, text] of [["", "Automatic"], ["ask", "Lighter"], ["auto", "Always 3D"]]) {
+    const on = mode3d() === mode;
+    modes.append(h("button", { type: "button", class: "chip" + (on ? " on" : ""), "aria-pressed": String(on), onclick: e => {
+      setMode3d(mode);
+      for (const b of modes.children) { b.classList.toggle("on", b === e.currentTarget); b.setAttribute("aria-pressed", String(b === e.currentTarget)); }
+    } }, text));
+  }
+  const c4 = h("div", { class: "card" }, h("span", { class: "label" }, "3D diagrams"),
+    h("p", { class: "dim mt", style: "font-size:16px" }, "Lighter shows a still picture first and loads the interactive 3D view when you ask. Automatic does that on slow connections or to save data. This choice applies to this device."), modes);
+  p.append(c2, c4, c3); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
     <p>If you got it right, <b>Guessed</b> schedules a review in 12 hours and <b>Fairly sure</b> in 24 hours. With <b>Certain</b>, reviews start at 24 hours, then 3 days, then longer as you keep getting it right.</p>
     <p>${blindRule} Timed exams can include waiting questions. An early correct answer can’t earn readiness or clear a blind spot.</p><p>Choose <b>Finish page</b> at the end of each reading to unlock its questions. Some lessons include short Quick Checks along the way. You can skip a check and return later. Finish all the readings for the lesson to count as read, regardless of your score.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
   p.insertAdjacentHTML("beforeend", foot()); }

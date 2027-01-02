@@ -283,36 +283,73 @@ export function showPlayback(stage) {
 // with no animation. There is no JS frame loop, even while playing.
 export function traceControl(scene, slot, name) {
   const toggle=h("button",{class:"trace-control",type:"button"});
-  let inView=false, paused=false;
+  let inView=false, paused=false, rested=false, timer=0;
+  const host=scene.closest("figure")||scene;
   function update(){
-    scene.style.setProperty("--trace-state",inView && !paused?"running":"paused");
-    toggle.classList.toggle("stopped",paused);
-    toggle.setAttribute("aria-label",(paused?"Resume ":"Pause ")+name);
+    const still=paused||rested;
+    scene.style.setProperty("--trace-state",inView && !still?"running":"paused");
+    toggle.classList.toggle("stopped",still);
+    toggle.setAttribute("aria-label",(still?"Resume ":"Pause ")+name);
+    clearTimeout(timer);
+    // Rest after a few passes. The same button resumes.
+    if(inView && !still)timer=setTimeout(()=>{rested=true;update();},12000);
   }
-  toggle.onclick=()=>{paused=!paused;update();};
+  const wake=e=>{if(e.target===toggle||paused)return;rested=false;update();};
+  for(const type of WAKE)host.addEventListener(type,wake,true);
+  toggle.onclick=()=>{if(rested)rested=false;else paused=!paused;update();};
   const observer=new IntersectionObserver(entries=>{
     inView=entries[entries.length-1].isIntersecting;
+    if(inView)rested=false;
     update();
   });
   observer.observe(scene);
   update();
   slot.append(toggle);
-  return {toggle,destroy:()=>observer.disconnect()};
+  return {toggle,destroy:()=>{observer.disconnect();clearTimeout(timer);for(const type of WAKE)host.removeEventListener(type,wake,true);}};
 }
+
+// Shared replay button for motion that has come to rest.
+export function replayButton(onreplay) {
+  const b = h("button", { type:"button", class:"motion-replay", "aria-label":"Replay motion", title:"Replay motion", hidden:true, onclick:onreplay });
+  b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4"/></svg>';
+  return b;
+}
+const WAKE = ["click", "input", "change", "keydown"];
 
 // Animation loop that only runs while the visual is on screen and motion is allowed.
 // fn(now, dt) may return false to stop. Returns { start, stop }.
-export function loop(F, fn, { always = false, threshold = 0 } = {}) {
-  let raf = 0, vis = false, on = true, last = 0;
-  const tick = (now) => { raf = 0; if (!on || !vis) return; const dt = last ? Math.min(64, now - last) : 16; last = now; if (fn(now, dt) === false) { on = false; return; } if (on && !raf) raf = requestAnimationFrame(tick); };   // never double-schedule if fn() called start()
+// ambient: decorative motion rests after that many ms of play (once canRest()
+// agrees). Input in the figure, returning to it, or a replay button wakes it.
+// onRest replaces the shared replay button when the figure has its own control.
+export function loop(F, fn, { always = false, threshold = 0, ambient = 0, canRest = null, onRest = null, quiet = false } = {}) {
+  let raf = 0, vis = false, on = true, last = 0, seen = false, spent = 0, resting = false, again = null;
+  const rest = value => { resting = value; if (again) again.hidden = !value; F.root?.toggleAttribute("data-resting", value); };
+  const wake = () => { spent = 0; if (resting) { rest(false); api.start(); } };
+  const settle = () => {
+    if (onRest) { on = false; onRest(); return; }
+    if (!again && !quiet) {
+      again = replayButton(() => {
+        wake();
+        F.root.querySelector(".ctrl button:enabled,.ctrl input:enabled,.ctrl select")?.focus({ preventScroll:true });
+      });
+      (F.root.querySelector(":scope > .viz-heading") || F.stage).append(again);
+    }
+    on = false; rest(true);
+  };
+  const tick = (now) => { raf = 0; if (!on || !vis) return; const dt = last ? Math.min(64, now - last) : 16; last = now; if (fn(now, dt) === false) { on = false; return; }
+    if (ambient && on && (spent += dt) >= ambient && (!canRest || canRest())) { settle(); return; }
+    if (on && !raf) raf = requestAnimationFrame(tick); };   // never double-schedule if fn() called start()
   const io = new IntersectionObserver(es=>{
     const entry=es.at(-1);
     vis=entry.isIntersecting && entry.intersectionRatio>=threshold;
     last=0;
+    if (vis && seen && ambient && !onRest) wake();
+    seen = true;
     if(vis && on && !raf)raf=requestAnimationFrame(tick);
   },{threshold});
   io.observe(F.stage);
-  const api = { start() { if (!always && reduced()) { fn(performance.now(), 0); return; } on = true; if (vis && !raf) raf = requestAnimationFrame(tick); }, stop() { on = false; cancelAnimationFrame(raf); raf = 0; } };
+  const api = { start() { if (!always && reduced()) { fn(performance.now(), 0); return; } if (ambient) { spent = 0; if (resting) rest(false); } on = true; if (vis && !raf) raf = requestAnimationFrame(tick); }, stop() { on = false; if (resting) rest(false); cancelAnimationFrame(raf); raf = 0; } };
+  if (ambient && !onRest) for (const type of WAKE) F.root.addEventListener(type, wake, true);
   F.on(() => { api.stop(); io.disconnect(); });
   if (!always && reduced()) on = false;
   return api;
@@ -320,7 +357,8 @@ export function loop(F, fn, { always = false, threshold = 0 } = {}) {
 
 // Keep motion local to a visible figure. A redraw can replace its moving
 // marks without resetting elapsed time or starting a second frame loop.
-export function sceneClock(F) {
+// canRest(seconds) holds off rest until the scene reaches a useful frame.
+export function sceneClock(F, { ambient = 10000, canRest = null, onWake = null, quiet = false } = {}) {
   let pending = 0;
   const clock = { seconds: 0, update: () => {} };
   const driver=loop(F, (_, dt) => {
@@ -329,7 +367,11 @@ export function sceneClock(F) {
     clock.seconds += pending / 1000;
     pending = 0;
     clock.update(clock.seconds);
-  });
+  }, { ambient, quiet, canRest: canRest && (() => canRest(clock.seconds)) });
+  if (onWake) {
+    const start = driver.start;
+    driver.start = () => { if (F.root.hasAttribute("data-resting")) onWake(clock); start(); };
+  }
   clock.start=driver.start;
   clock.stop=driver.stop;
   clock.start();

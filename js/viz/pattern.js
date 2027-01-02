@@ -72,7 +72,7 @@ export function mount(host, opts = {}) {
   }
   // the path: solid, dim white; the current (or picked) leg in the accent; corner drop lines show height; an amber line under the airplane
   let side = opts.right ? 1 : -1, mode = opts.entries ? opts.initial?.mode??"e45" : "circuit", pick = "live", P = null, curTag = null;
-  let elapsed = 0, then = null, paused = still;
+  let elapsed = 0, then = null, paused = still, rested = false;
   let ghost = null, faint = null, drops = null, accent = null, entryL = null;
   const pairsOf = (S0, f = () => true) => { const out = []; for (let i = 0; i + 1 < S0.length; i++) if (f(S0[i])) out.push([S0[i].p, S0[i + 1].p]); return out; };
   function kill(l) { if (l) { world.remove(l); l.geometry.dispose(); } }
@@ -206,7 +206,7 @@ export function mount(host, opts = {}) {
   const phase = h("span", { class:"path-phase" });
   function syncPlay() { play.textContent = paused ? "Play" : "Pause"; S.kick(); }
   function pauseAt(s) {
-    paused = true;
+    paused = true; rested = false;
     elapsed = s;
     then = null;
     // Selecting a leg also works when the timeline is visible but the WebGL
@@ -224,7 +224,7 @@ export function mount(host, opts = {}) {
   play.onclick = () => {
     if (paused && elapsed >= P.len) elapsed = 0;
     if (pick !== "live") follow();
-    paused = !paused;
+    paused = !paused; rested = false;
     then = null;
     syncPlay();
   };
@@ -243,7 +243,8 @@ export function mount(host, opts = {}) {
       elapsed+=Math.min(.15,Math.max(0,(now-then)/1000))*SPEED*(1+2.2*away);
     }
     then = now;
-    if (!paused && elapsed > P.len + (P.loop ? 0 : 45)) elapsed = 0;
+    // Fly the route once, then wait for Play.
+    if (!paused && elapsed > P.len + (P.loop ? 0 : 45)) { elapsed = P.len; paused = rested = true; then = null; syncPlay(); }
     positionAt(Math.min(P.len, elapsed));
     drawTags();
     return !paused;
@@ -293,6 +294,7 @@ export function mount(host, opts = {}) {
   const r1 = row(F.ctrl, "Pattern");
   chips(r1, [["-1", "Left traffic"], ["1", "Right traffic"]], String(side), v => {
     side = +v;
+    if (rested) { rested = paused = false; elapsed = 0; then = null; syncPlay(); }
     rebuild();
     fit(740);
     intro();
@@ -306,6 +308,7 @@ export function mount(host, opts = {}) {
       mode = v;
       elapsed = 0;
       then = null;
+      if (rested) { rested = paused = false; syncPlay(); }
       rebuild();
       fit(630);
       intro();
@@ -322,6 +325,7 @@ export function mount(host, opts = {}) {
     setAccent();
     if (v === "live") {
       if (curTag) say(curTag);
+      if (rested) { rested = false; elapsed = 0; }
       paused = false;
       then = null;
       syncPlay();

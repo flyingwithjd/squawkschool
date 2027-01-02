@@ -13,7 +13,7 @@ const INFO = {
   B:["Get an explicit ATC clearance","Follow the gold steps toward the runways. Here the floor drops from 6,000 to 3,000 ft MSL, then to the surface. Every Bravo has its own shape. Check pilot privileges and equipment even if you plan to fly under a shelf.","AIM 3-2-3 · 14 CFR 61.95 · 14 CFR 91.131"],
   C:["Establish two-way contact","For this arrival, call Approach early. The surface area extends 5 NM. From there to 10 NM the floor is 1,200 ft above airport elevation. Both top out 4,000 ft above the airport. Check transponder and ADS-B Out requirements too.","AIM 3-2-4 · 14 CFR 91.130"],
   D:["Establish two-way contact","For this arrival, call Tower before entry. The example extends 2,500 ft above the airport. The actual boundary and hours vary. Look up which class applies when the tower closes.","AIM 3-2-5 · 14 CFR 91.129"],
-  E:["Controlled airspace","For basic VFR, the class alone requires no entry call. Compare the surface area with the surrounding 700 ft and 1,200 ft AGL floors. Class E also fills the space around the other classes up to Class A.","AIM 3-2-6"],
+  E:["Controlled airspace","For basic VFR, the class alone requires no entry call. Compare the surface area with the surrounding 700 ft and 1,200 ft AGL floors. Class E also fills the space around the other classes up to, but not including, 18,000 ft MSL, where Class A begins.","AIM 3-2-6"],
   G:["Uncontrolled airspace","Here Class G starts at the ground and ends where controlled airspace begins. Look under a shelf. Part of that space is Class E. Check height and time of day for the applicable VFR weather minimums.","AIM 3-3 · 14 CFR 91.155"]
 };
 const colors={A:0xb1cae7,B:0x6dbaff,C:0xed90df,D:0x82ceff,E:0xbb9ddb,G:0x75d2bd};
@@ -32,7 +32,7 @@ const TAGS={
   B:[["Top 10,000",[0,10000]],["6,000",[-26,6000]],["3,000",[16,3000]],["Surface",[0,0]]],
   C:[["Top 4,000",[0,4000]],["1,200",[7.5,1200]],["Surface",[0,0]]],
   D:[["Top 2,500",[0,2500]],["Surface",[0,0]]],
-  E:[["1,200",[9,eBase]],["700",[-5.2,700]],["Surface",[0,0]],["Up to 18,000 ↑",[0,RISE]]],
+  E:[["1,200",[9,eBase]],["700",[-5.2,700]],["Surface",[0,0]],["Up to 18,000 MSL ↑",[0,RISE]]],
   G:[["Below 1,200",[9,1200]],["Below 700",[-5.8,700]]]
 };
 const LETTER = { A: [GX[0] + 10, Y(19750), 0], B: [APT.B[0], Y(8000), APT.B[1]], C: [APT.C[0], Y(2600), APT.C[1]], D: [APT.D[0], Y(1300), APT.D[1]], E: [2, Y(13000), 0], G: [-4, Y(600), GZ[1] - 2] };
@@ -265,7 +265,7 @@ export function mount(host, {draft={},focus} = {}) {
   function apply() {
     outline();
     sTags.forEach((t) => t.e.remove()); tags = tags.filter((t) => !sTags.includes(t)); sTags = (TAGS[sel] || []).map(([txt, at]) => tag(txt, at));
-    F.corner("tl",sel==="G"||sel==="E"?"3D · ft AGL":profiles[sel]?"3D · ft MSL":"3D · Practice");
+    F.corner("tl",sel==="E"?"3D · floors ft AGL":sel==="G"?"3D · ft AGL":profiles[sel]?"3D · ft MSL":"3D · Practice");
     F.corner("tr",({B:"10 · 20 · 30 NM",C:"5 · 10 NM",D:"4 NM"})[sel]||"Sea level");
     fit(650);
     if(sel==="all"){
@@ -305,13 +305,13 @@ export function mount(host, {draft={},focus} = {}) {
   S.previewButtons(F.root,b=>K[b.dataset.v]?[b.dataset.v]:null,b=>({name:b.dataset.v}));
   // Fit the selected region or the full area on any stage.
   const cam = new T.PerspectiveCamera(30, 1, 0.1, 4000);
-  // each class gets its own framing: B, C and D zoom in on their shells; E takes in a wide stretch of its floor; A shows the whole block
+  // each class gets its own framing: B, C and D zoom in on their shells; E and A show the whole block
   const FOCUS = { B: [APT.B, 16, Y(10000) + 1.5], C: [APT.C, 6.5, Y(4000) + 1.3], D: [APT.D, 3.95, Y(2500) + 1.2],
-    E: [[APT.E[0]-6, APT.E[1]], 13, Y(RISE)+2.5], G: [APT.E, 6.7, Y(3900)] };
+    G: [APT.E, 6.7, Y(3900)] };
   function fit(dur = 1) { const r = F.stage.getBoundingClientRect(); if (!r.width) return; cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); const az = AZ, el = r.width < 560 ? 27 : 24;
     const fo = FOCUS[sel], pts = []; let tg;
     if (fo) { const [[cx, cz], R, yt] = fo; tg = [cx, yt * 0.42, cz]; for (const a of [0, 1, 2, 3, 4, 5, 6, 7]) for (const y of [0, yt]) pts.push(new T.Vector3(cx + R * Math.cos(a * Math.PI / 4), y, cz + R * Math.sin(a * Math.PI / 4))); }
-    else { tg = [(GX[0] + GX[1]) / 2, Y(8000), 0]; for (const x of GX) for (const z of GZ) for (const y of [0, Y(21500)]) pts.push(new T.Vector3(x, y, z)); }
+    else { tg = [(GX[0] + GX[1]) / 2, Y(sel==="E"?5000:8000), 0]; for (const x of GX) for (const z of GZ) for (const y of [0, Y(sel==="E"?12000:21500)]) pts.push(new T.Vector3(x, y, z)); }
     let lo = 5, hi = 2000;
     for (let it = 0; it < 30; it++) { const d = (lo + hi) / 2, e = (el * Math.PI) / 180, a = (az * Math.PI) / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
       const ok = pts.every((c) => { const q = c.clone().project(cam); return q.z < 1 && Math.abs(q.x) < 0.95 && q.y < 0.76 && q.y > -0.92; }); if (ok) hi = d; else lo = d; }

@@ -126,6 +126,55 @@ async function remember({ build, urls }) {
   await Promise.all([work(), work(), work(), work()]);
 }
 self.addEventListener("message", event => {
-  if (event.data?.type !== "remember" || !Array.isArray(event.data.urls)) return;
-  event.waitUntil(remember(event.data).catch(() => {}).then(() => event.ports[0]?.postMessage("done")));
+  const data = event.data;
+  const job = data?.type === "remember" && Array.isArray(data.urls) ? remember(data) : data?.type === "prefetch" ? prefetch(data) : null;
+  if (job) event.waitUntil(job.catch(() => {}).then(() => event.ports[0]?.postMessage("done")));
 });
+
+// Fill in the rest of a visited unit: each diagram with everything it
+// imports, in page order, until the byte budget for that unit is spent.
+const UNIT_BUDGET = 3 * 1024 * 1024;
+const IMPORTS = /(?:\bfrom|\bimport)\s*\(?\s*["'](\.{1,2}\/[^"'?]+\.js)(?:\?[^"']*)?["']|loadPart\(\s*import\.meta\.url\s*,\s*["'](\.{1,2}\/[^"']+\.js)["']/g;
+const PICTURES = /assets\/(?:brand\/)?[\w-]+\.(?:webp|png|svg)/g;
+const links = new Map();
+
+async function prefetch({ build, roots, skip = [] }) {
+  if (build !== await activeBuild() || !Array.isArray(roots)) return;
+  const cache = await caches.open(PREFIX + build);
+  const stamped = path => new URL(path + (path.endsWith(".js") ? "?v=" + build : ""), location.origin);
+  let spent = 0;
+  const done = new Set(skip);
+  async function take(path) {
+    if (done.has(path) || spent > UNIT_BUDGET) return;
+    done.add(path);
+    const url = stamped(path);
+    if (!isAsset(url) || OUTSIDE.test(url.pathname)) return;
+    let response = await cache.match(keyFor(url));
+    const fresh = !response;
+    if (fresh) {
+      try { response = await fetch(url.href); } catch { return; }
+      if (!usable(response)) return;
+    }
+    const body = await response.clone().arrayBuffer();
+    if (fresh) {
+      spent += body.byteLength;
+      await cache.put(keyFor(url), response);
+    }
+    if (!path.endsWith(".js") || path.startsWith("/vendor/")) return;
+    if (!links.has(path)) {
+      const text = new TextDecoder().decode(body), found = new Set();
+      for (const m of text.matchAll(IMPORTS)) {
+        const dep = new URL(m[1] || m[2], url).pathname;
+        // Follow optional imports only inside diagrams.
+        if ((m[1] && !/import\s*\(/.test(m[0])) || path.startsWith("/js/viz/")) found.add(dep);
+      }
+      if (path.startsWith("/js/viz/")) for (const [pic] of text.matchAll(PICTURES)) found.add("/" + pic);
+      links.set(path, [...found]);
+    }
+    for (const dep of links.get(path)) await take(dep);
+  }
+  for (const root of roots) {
+    if (spent > UNIT_BUDGET || build !== current) break;
+    await take(root);
+  }
+}

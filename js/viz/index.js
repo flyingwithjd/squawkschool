@@ -15,21 +15,52 @@ function track(node, destroy) {
 // When to download a 3D lesson diagram. The rule depends only on the
 // diagram type and the device, so it holds wherever a page sits in the course.
 //   - Diagrams well below the fold wait until the reader scrolls near them.
-//   - On data saver, slow connections and low-memory devices the reader
-//     chooses when to load 3D. One choice covers the rest of the visit.
-// localStorage "sqs.3d" = "ask" or "auto" overrides the automatic choice.
+//   - While a phone downloads 3D, a small still of the same scene shows.
+//   - On data saver, slow connections and low-memory devices the still
+//     stays until the reader asks for 3D. One request covers the visit.
+// Settings stores "sqs.3d" = "ask" or "auto". Unset means automatic.
 
 export const MODELS = new Set(`airspace ap3d axes carbice combustion controls elecsys engine4 flaptypes forces3d
   front fuel3d gear3d magcheck pattern plane3d prop stability startflow structure taxiwind walkaround`.split(/\s+/));
-// Aircraft scenes can show the small profile while they wait.
-const SCENES = new Set(["airspace", "front", "pattern", "carbice", "combustion", "engine4", "flaptypes", "magcheck", "prop", "startflow", "structure"]);
 
-let chosen = false;
+let chosen = false, loaded = false;
 const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
+const write = (store, key, value) => { try { value == null ? window[store].removeItem(key) : window[store].setItem(key, value); } catch {} };
 
 export function needs3d(name, opts = {}) {
   return MODELS.has(name) && !(name === "controls" && opts.mode === "secondary");
 }
+
+// Opening pictures in /assets/stills, made by tools/render-stills.mjs.
+// Checklists and inspections differ too much per page to share one.
+export function stillFor(spec) {
+  const name = diagramName(spec), o = spec.opts || {};
+  if (!needs3d(name, o) || name === "startflow" || o.inspection) return null;
+  if (o.ramp) return "ramp";
+  if (name === "plane3d") return "plane3d-" + (o.mode || "explore");
+  if (name === "pattern" && o.entries) return "pattern-entries";
+  return name;
+}
+const stillUrl = name => "/assets/stills/" + name + ".webp";
+
+// Download speed in kB/s from the files this page has already fetched.
+// Works in every browser, including Safari, which reports no connection type.
+export function measuredSpeed(entries) {
+  // Count only time spent receiving bodies, so round trips don't look slow.
+  const spans = entries.filter(e => e.transferSize > 0 && e.responseEnd > e.startTime)
+    .map(e => [e.responseStart > e.startTime && e.responseStart < e.responseEnd ? e.responseStart : e.startTime, e.responseEnd, e.transferSize])
+    .sort((a, b) => a[0] - b[0]);
+  let bytes = 0, busy = 0, end = 0;
+  for (const [start, stop, size] of spans) {
+    bytes += size;
+    const from = Math.max(start, end);
+    if (stop > from) busy += stop - from;
+    end = Math.max(end, stop);
+  }
+  return bytes > 100000 ? bytes / Math.max(busy, 1) : null;
+}
+const onPhone = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
+const build = new URL(import.meta.url).searchParams.get("v") || "";
 
 export function askFirst(nav = navigator) {
   if (chosen || read("sessionStorage", "sqs.3d.ok")) return false;
@@ -37,12 +68,27 @@ export function askFirst(nav = navigator) {
   if (choice === "ask") return true;
   if (choice === "auto") return false;
   const net = nav.connection || {};
-  return !!net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "") || (nav.deviceMemory > 0 && nav.deviceMemory <= 2);
+  if (net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "") || (nav.deviceMemory > 0 && nav.deviceMemory <= 2)) return true;
+  if (loaded || !onPhone() || nav.onLine === false || read("localStorage", "sqs.3d.have") === build) return false;
+  const entries = performance.getEntriesByType?.("resource") || [];
+  const speed = measuredSpeed(entries);
+  // Below about 2.5 Mbit/s the 3D download takes several seconds.
+  if (speed !== null) return speed < 300;
+  // Older Safari omits transfer sizes. Judge by how long the page took.
+  const blind = entries.length > 20 && entries.every(e => !e.transferSize && e.encodedBodySize === undefined);
+  return blind && performance.now() > 3500 && performance.now() < 30000;
 }
 
 export function allow3d() {
   chosen = true;
-  try { sessionStorage.setItem("sqs.3d.ok", "1"); } catch {}
+  write("sessionStorage", "sqs.3d.ok", "1");
+}
+
+export const mode3d = () => read("localStorage", "sqs.3d") || "";
+export function setMode3d(mode) {
+  chosen = false;
+  write("sessionStorage", "sqs.3d.ok", null);
+  write("localStorage", "sqs.3d", mode || null);
 }
 
 // Resolves when the host is near the viewport. Hidden hosts and anything
@@ -64,17 +110,28 @@ export function loadButton(label, onclick) {
   return h("button", { type: "button", class: "btn light-3d-load", onclick }, label);
 }
 
-export function waitingCard(name, onload) {
-  const art = SCENES.has(name) ? null : h("img", { src: "/assets/skyhawk-profile.svg", alt: "", width: 300, height: 100 });
-  return h("div", { class: "light-3d" }, art,
-    h("p", {}, "This interactive 3D view is paused to save data and battery."),
-    loadButton("Load 3D view", onload));
+function waitingCard(still, onload) {
+  if (!still) return h("div", { class: "light-3d" },
+    h("p", {}, "This interactive 3D view is waiting to save data and battery."), loadButton("Load 3D view", onload));
+  return h("div", { class: "light-3d has-still" },
+    h("img", { src: stillUrl(still), alt: "Still picture of this 3D diagram", width: 560, height: 400 }),
+    h("div", { class: "light-3d-foot" }, h("p", {}, "Still picture"), loadButton("Load 3D view", onload)));
+}
+
+// Paint the still behind the empty host while 3D downloads on a phone.
+function preview(host, still) {
+  if (!still || loaded || !onPhone()) return () => {};
+  const timer = setTimeout(() => {
+    host.dataset.still = "";
+    host.style.backgroundImage = `url("${stillUrl(still)}")`;
+  }, 200);
+  return () => { clearTimeout(timer); delete host.dataset.still; host.style.backgroundImage = ""; };
 }
 
 // These 3D views repeated the states and captions of a clearer cutaway.
 // Saved links and follow-ups still use the old names.
 const CUTAWAY = { heat3d:"cabinheat", icing3d:"icing" };
-function diagramName(spec) {
+export function diagramName(spec) {
   // Keep the shared plane3d identity for saved progress and follow-ups.
   // A student opening a taxi exercise doesn't need the ramp, inspection
   // or systems modules. Start the selected model's imports immediately.
@@ -103,13 +160,19 @@ export async function mountViz(host, spec) {
   ph.dataset.viz = spec.type;
   host.append(ph);
   let view, leave, stopped=false, failed=false, opts=spec.opts || {}, waiting=null;
+  // A still matches only the opening state of a diagram.
+  const plain=opts.initial===undefined && !opts.focus && !opts.resume?.part && !opts.resume?.input && !(opts.draft && Object.keys(opts.draft).length);
   // The second icing pane asks about runback behind a heated edge.
   if (spec.type==="icing3d" && !opts.draft?.prot) opts={...opts,draft:Object.assign(opts.draft||{},{prot:"heated"})};
   const active=()=>!stopped && ph.isConnected;
   async function draw() {
     ph.dataset.mounting="";
+    const heavy=needs3d(diagramName(spec),opts);
+    const unpreview=heavy && plain ? preview(ph,stillFor(spec)) : ()=>{};
     try {
       const mod=await loadDiagram(spec);
+      unpreview();
+      if (heavy) { loaded=true; write("localStorage","sqs.3d.have",build); }
       if (!active()) return;
       ph.replaceChildren();
       view=await mod.mount(ph,opts);
@@ -146,6 +209,7 @@ export async function mountViz(host, spec) {
       diagramFailure(ph,retry,failed,"The diagram couldn’t open. You can keep reading.");
       failed=true;
     } finally {
+      unpreview();
       delete ph.dataset.mounting;
     }
   }
@@ -171,9 +235,9 @@ export async function mountViz(host, spec) {
         return;
       } catch { /* Fall through to the ordinary card. */ }
     }
-    ph.replaceChildren(waitingCard(name,start));
+    ph.replaceChildren(waitingCard(plain ? stillFor(spec) : null,start));
   }
-  if (defer && askFirst()) await hold();
+  if (defer && askFirst() && (plain || opts.ramp || mode3d()==="ask")) await hold();
   else if (defer) {
     await null; // Let the reader finish arranging this page.
     if (!active()) return;

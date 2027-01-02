@@ -110,9 +110,9 @@ The validator uses `tests/fixtures/acs-6c.json`. Optionally supply an independen
 
 ## 3D loading and offline use
 
-Lesson diagrams import `vendor/three/build/three.course.min.js`, a minified subset of Three.js. Radio Trainer and the Node checks keep the full build. After a diagram starts using a new Three.js export, run `NODE_PATH=/path/to/node_modules node tools/build-three.mjs` (needs esbuild). List new 3D diagrams in `MODELS` in `js/viz/index.js`. Repeating motion in `js/viz/planestage.js` rests after several seconds and offers a replay button. On data saver, slow connections and low-memory devices, 3D diagrams load when the reader asks. `localStorage` `sqs.3d` set to `ask` or `auto` overrides that choice.
+Lesson diagrams import `vendor/three/build/three.course.min.js`, a minified subset of Three.js. Radio Trainer and the Node checks keep the full build. After a diagram starts using a new Three.js export, run `NODE_PATH=/path/to/node_modules node tools/build-three.mjs` (needs esbuild). List new 3D diagrams in `MODELS` in `js/viz/index.js` and render their opening picture with `node tools/render-stills.mjs <name>`. Repeating motion in `js/viz/planestage.js` and in `loop(…, {ambient})` rests after several seconds and offers a replay button. On data saver, low memory, or a phone whose measured download speed is low, the still stays until the reader asks for 3D. Settings stores that choice in `localStorage` `sqs.3d` (`ask` or `auto`).
 
-`sw.js` keeps visited lessons available offline. It always tries the network first and discards its cache when `build.txt` names a new release. Local hosts skip it unless `localStorage` `sqs.offline` is `1`.
+`sw.js` keeps visited lessons available offline and, when idle, fetches the rest of a visited unit up to 3 MB. It always tries the network first and discards its cache when `build.txt` names a new release. Local hosts skip it unless `localStorage` `sqs.offline` is `1`.
 
 ## Browser checks
 

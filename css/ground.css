@@ -2793,7 +2793,11 @@ a.tool-row > span:first-child { min-width: 0; }
 .viz.prop3d .stage:has(.prop-readout) > .motion-replay { bottom:28px; }
 .viz .viewctl > .motion-replay { margin:-4px -8px -4px 2px; }
 .light-3d { display:grid; justify-items:center; align-content:center; gap:14px; min-height:240px; padding:28px 20px; border:1px solid var(--line); border-radius:14px; background:var(--surface); text-align:center; }
-.light-3d img { width:min(220px,60%); height:auto; opacity:.8; }
+.light-3d.has-still { padding:0; overflow:hidden; gap:0; }
+.light-3d-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:8px 12px; border-top:1px solid var(--line); }
+.light-3d img { display:block; width:100%; max-width:560px; height:auto; }
+.light-3d.has-still p { font-size:14px; }
+[data-viz][data-still]:empty { background-repeat:no-repeat !important; background-position:center top !important; background-size:min(100%,560px) auto !important; }
 .light-3d p { margin:0; max-width:34ch; color:var(--ink2); font-size:16px; line-height:1.5; }
 .light-3d-bar { display:flex; justify-content:flex-end; padding-top:10px; }
 .ramp-figure .t3-tag.ramp-cue { color:var(--gold); border-color:var(--gold); background:#182537; font-size:11px; padding:4px 6px; letter-spacing:.04em; }
@@ -2906,4 +2910,6 @@ a.tool-row > span:first-child { min-width: 0; }
 .viz .dial-note { flex-basis:100%; }
 .viz .dial-reading { font-size:17px; font-weight:700; color:var(--ink); }
 .viz .dial-warn :is(.dial-reading,.dial-note) { color:var(--gold); }
+.viz .viz-heading > .motion-replay { margin:-12px -10px -12px -4px; }
+.viz .viz-heading:has(> .motion-replay:not([hidden])) .tr { margin-left:auto; }
 /* ===== Visuals overhaul (end) ===== */
