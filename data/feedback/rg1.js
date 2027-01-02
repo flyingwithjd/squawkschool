@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/rg1.js?v=026efb1c50";
-import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/rg1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
 const notes = {
   "rg1-02": {

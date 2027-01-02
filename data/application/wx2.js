@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/wx2.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/wx2.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "wx2-01": ["You need to track due north in an 8 kt direct crosswind from the west. At 80 kt true airspeed, about how many degrees east or west of north will offset the drift?","6° west of north",null,"The wind pushes east. Point west of north to cancel it. For a small correction, 60 × crosswind ÷ true airspeed gives about 6°. Check the actual track and adjust.","PHAK 16"],

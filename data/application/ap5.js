@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/ap5.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/ap5.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap5-01": ["A four-light PAPI showed two white and two red. Now you see one white and three red. Where are you relative to the visual glidepath?","Slightly below","Slightly above","Each lamp sends red below its transition. A third red means slightly below path. You still need the runway or its lights for lateral alignment.","AIM 2-1-2 · PHAK 14"],

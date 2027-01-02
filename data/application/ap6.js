@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/ap6.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/ap6.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg49-2": ["You’re landing north on 36. On the pattern indicator for that approach, the short arm extends west from the corner. Which turn takes you from base to final?","A left turn","A right turn","Start at the west tip. Fly east on base, then turn left to face north along the runway. Trace toward the corner, then toward the circle.","AIM 4-3-4"],

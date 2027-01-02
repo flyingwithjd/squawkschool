@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/fl7.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/fl7.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl7-01": ["In the 172SPHBUS-04 example, the limits are 175 RPM on either magneto and 50 RPM difference. Your drops are 90 and 160 RPM. How does the difference compare with its limit?","The difference exceeds its limit by 20 RPM",null,"Each drop is within 175 RPM, but 160 − 90 is 70 RPM. That’s 20 RPM over the allowed difference. Resolve the discrepancy before flight. Verify the limits in your airplane’s handbook.","172SPHBUS-04 §4"],

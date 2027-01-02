@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/fl6.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/fl6.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl6-10": ["A field lies 3 NM ahead. At your glide speed of 65 KIAS the headwind leaves 50 kt over the ground. With three minutes of glide, how far can you cover before allowing for the approach?","2.5 NM",null,"Three minutes is one twentieth of an hour. Divide 50 kt by 20 for 2.5 NM. You’re already half a mile short before any turns or landing setup. Choose a closer site.","AFH 3"],

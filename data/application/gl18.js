@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/gl18.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/gl18.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl18-01": ["The altimeter matches field elevation after you set local pressure on a very cold morning. You climb to an indicated 2,000 ft above the field. What true height would you expect over it?","Less than 2,000 ft","More than 2,000 ft","The setting gives you a reference at the field. Cold air packs the pressure levels closer together above it, so the altimeter counts more feet than you’ve actually climbed. That matters near terrain.","PHAK 8"],

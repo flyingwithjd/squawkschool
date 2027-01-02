@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/fw1.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/fw1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fw1-07": ["For a normal takeoff in the NAV III 172S with GFC 700, the speed summary gives 75–85 KIAS and the checklist says 70–80 KIAS. How should you brief the climb?","Check the applicable handbook and resolve it with your instructor","Use the higher range with flaps up and the lower one with 10°","In 172SPHBUS-04 the checklist on page 4-18 gives 70–80 KIAS for normal takeoff with 0° to 10°. The summary on page 4-3 gives 75–85 KIAS. Neither assigns a separate range to each flap setting. Resolve this before flight.","172SPHBUS-04 §4 pp. 4-3, 4-18"],

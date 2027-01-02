@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/fl5.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/fl5.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl5-01": ["In a power-off approach at idle you lower the nose to lose extra height without adding drag. How might that affect the landing?","More airspeed and a longer float","Less airspeed and a shorter float","Trading height for speed can put you over the runway too fast. A planned slip increases drag, letting you lose height while managing speed.","AFH 9"],
