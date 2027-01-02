@@ -70,6 +70,7 @@ const references = [
   [/Flight Service|JO 7210\.887/i, "fss", "Flight Service", "Briefings and flight information", "about/office_org/headquarters_offices/ato/service_units/systemops/fs"],
   [/FAA CAMI .*Basic Survival Training/i, "cami", "FAA CAMI", "Survival training", "pilots/training/airman_education/survival_training"],
   [/\bAC 90-66C\b/i, "ac9066", "AC 90-66C", "Non-Towered Airport Flight Operations", "1041885"],
+  [/\bAC 00-54\b/i, "ac0054", "AC 00-54", "Pilot Windshear Guide (1988, since folded into the Aviation Weather Handbook)", "documentLibrary/media/Advisory_Circular/AC00-54.pdf"],
   [/\bAC 00-46F\b/i, "ac0046", "AC 00-46F", "Aviation Safety Reporting Program", "1039459"],
   [/\bAC 91-74B\b/i, "ac9174", "AC 91-74B", "Pilot Guide to Flight in Icing Conditions", "1028388"],
   [/\bAC 61-107B\b/i, "ac61107", "AC 61-107B", "High altitude operations", "1020859"],

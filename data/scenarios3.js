@@ -144,12 +144,12 @@ export const SCEN3 = {
   ],
   fl11: [
     { id: "imc", t: "The horizon disappears", reading: "fl11/t180", acs: ["PA.VIII.A.R1", "PA.VIII.A.R2"], src: "AFH 18 · AIM 6-1-2 · AIM 6-2-1 · AIM 6-3-2",
-      set: "At 4,500 ft you lose the horizon in thickening haze. Your instruments agree the wings are level, but you feel a bank. You’re VFR without an instrument rating and can’t confirm a clear route back.",
+      set: "At 4,500 ft you lose the horizon in thickening haze. Your instruments agree the wings are level, but you feel a bank. You’re VFR without an instrument rating, and you know high terrain and more cloud now lie behind you.",
       steps: [
         { q: "What will you do about the bank you feel?", o: [
           ["Hold level by cross-checking the instruments.", "best", "Use reliable instruments to control pitch, bank and airspeed. Protect a safe altitude and get help promptly. A false sense of banking can be very convincing."],
           ["Ease into the opposite bank until it feels level.", "poor", "Your senses can signal a turn that isn’t happening. Correcting a false sensation can start a real bank."],
-          ["Begin a turn back toward the last visible landmark.", "poor", "A return toward known clear air can help when safe. First stabilize by instruments. You haven’t established that the route back is clear."]] },
+          ["Begin a turn back toward the last visible landmark.", "poor", "Turning back is the usual escape once you’re stable on instruments, but here you know the way back is blocked. Hold straight and level and let ATC guide you."]] },
         { q: "You have control but no outside references. You’re already talking to Approach at 4,500 ft. Which message, with your call sign, makes the emergency clear?", o: [
           ["“Mayday, VFR, lost the horizon at 4,500. Need help.”", "best", "Stay on Approach. Begin with Mayday, preferably three times. Say you lack an instrument rating and ask for help reaching visual conditions. Give your position and heading as able."],
           ["“At 4,500, request vectors to the nearest airport.”", "poor", "That could be a routine navigation request. Tell Approach you’ve lost visual references and need emergency help."],
@@ -180,7 +180,7 @@ export const SCEN3 = {
           ["Stay well away and arrange a diversion.", "best", "Divert or wait well clear if fuel and conditions allow. Give Tower a report of what you encountered when it’s safe to do so."],
           ["Use a steeper approach over the shower.", "poor", "A steeper path can still take you through the downdraft and wind shift. Avoid the affected area."],
           ["Try again after a larger airplane lands.", "poor", "A preceding airplane’s landing tells you little about what your trainer could face a minute later."]] }],
-      deb: "A gain can be the first part of a severe loss. Stay away from suspected microburst activity. If you meet it on approach, go around immediately with full power and follow your go-around procedure." },
+      deb: "A gain can be the first part of a severe loss. Stay away from suspected microburst activity. If you meet it on approach, go around immediately with full power. If airspeed is already falling close to the ground, hold a climb attitude short of the stall warning and delay further flap retraction." },
     { id: "wake2", t: "Next after a jet", reading: "wx3/wake", acs: ["PA.III.B.R3"], src: "AIM 7-4",
       set: "A large jet departs on your runway. You’re next, but you missed its rotation point and your trainer can’t match its climb. Tower offers an immediate departure.",
       steps: [

@@ -2,7 +2,7 @@ export default {
   sections: [
     { id: "pattern", label: "Emergency approach · AFH 9, 18 · ACS PA.IX.B.K4", title: "Planning the emergency approach",
       body: `<p>Without power, height and speed are all the energy you have. You can always get rid of extra height, but you can’t get any back. So plan to arrive a little high and spend the excess on purpose. <span class="src">AFH 9 · ACS PA.IX.B.K4</span></p>
-<p>At 1.5 NM per 1,000 ft, every half mile of path costs about 330 ft. A pattern with half a mile each of downwind, base and final uses about 1,000 ft. <span class="src">172SIM §3 Fig 3-1</span></p>
+<p>At 1.5 NM per 1,000 ft, every half mile of path costs about 330 ft. A flaps-up pattern with half a mile each of downwind, base and final uses about 1,000 ft and leaves nothing spare. Fly it tighter so you have height left for flaps. <span class="src">172SIM §3 Fig 3-1</span></p>
 <h3>Fly to a key position</h3>
 <ol>
 <li><strong>Hold one glide speed.</strong> Trim for it. Changing speed spoils your judgment of where you’ll land.</li>
@@ -66,10 +66,10 @@ export default {
 
 export const reasoning = {
   "pattern": {
-  "question": "You’re 1,200 ft up, abeam your touchdown point, and the planned pattern is 1.5 NM long. Where will you be when you reach that point with flaps up?",
-  "why": "About 200 ft above it. At 1.5 NM per 1,000 ft, that path uses 1,000 ft. Move the base leg out, lower flaps or slip to lose the rest.",
+  "question": "You’re 1,000 ft up, abeam your touchdown point, and the planned pattern is 1.35 NM long. Where will you be when you reach that point with flaps up?",
+  "why": "About 100 ft above it. At 1.5 NM per 1,000 ft, that path uses 900 ft. Lower flaps or slip to lose the rest.",
   "change": "On the next try you’re abeam the point with only 800 ft. How do you reshape the pattern?",
-  "answer": "Shorten it to about 1.2 NM. Turn toward the field early, angle in on base and delay the flaps.",
+  "answer": "Shorten it to under 1.2 NM, the most 800 ft will cover with flaps up. Turn toward the field early, angle in on base and delay the flaps.",
   "find": "key position, emergency approach, power-off approach, base key, spiral over field, too high on forced landing, energy management engine out",
   "source": "AFH 9 · ACS PA.IX.B.K4"
 },
