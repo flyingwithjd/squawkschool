@@ -296,6 +296,10 @@ const answers = {
     "fx22-3": [
       ["The VOR box", 21, 57, 37, 64, "The first number on the bottom line is the VHF frequency."],
     ],
+    "fg22-2": [
+      ["Read the figure above area 2", 20, 42, 38, 53, "The large blue 6 and small raised 9 give a maximum elevation figure of 6,900 ft MSL."],
+      ["Subtract field elevation", 17, 51, 36, 59, "COE’s data block starts with 2320. 6,900 − 2,320 = 4,580 ft."],
+    ],
   },
   23: {
     "fx23-1": [
@@ -329,6 +333,9 @@ const answers = {
     ],
     "fx26-7": [
       ["North of Sanborn", 62, 61, 77, 69, "Bold 2149 is the top in MSL. (689) is its height above ground."],
+    ],
+    "fg26-2": [
+      ["Glenfield and the blue hatching", 36, 22, 60, 34, "Follow the diagonal blue hatching past Glenfield. The label below it reads RESTRICTED R-5403 D, E, F."],
     ],
   },
   27: {
@@ -455,6 +462,15 @@ const answers = {
       ["Correct for wind", 68, 53.4, 86, 96, "Follow the dashed tailwind lines up to 10 kt. Ground roll is about 1,630 ft.", [72.7, 64.7]],
       ["Clear the obstacle", 78, 38.2, 99.5, 96, "Climb along the guide lines to 50 ft and read about 2,400 ft on the right scale.", [90.7, 50.2]],
     ],
+    "fg37-1": [
+      ["Temperature and altitude", 8, 55, 46, 92, "Go up from 20 °C to the 6,000 ft pressure altitude line, then across to the first reference line."],
+      ["Read the ground roll", 66, 55, 99.5, 96, "Stop at the obstacle reference line and carry the value straight across. Ground roll is about 1,400 ft.", [81.7, 69]],
+    ],
+    "fg37-2": [
+      ["Temperature and altitude", 8, 60, 46, 92, "Go up from 0 °C to the 2,000 ft pressure altitude line, then across to the first reference line."],
+      ["Correct for wind", 68, 55.1, 86, 96, "Follow the headwind lines down to 10 kt. Ground roll is about 980 ft.", [72.7, 77.1]],
+      ["Clear the obstacle", 78, 55.3, 99.5, 96, "Climb along the guide lines to 50 ft and read about 1,500 ft on the right scale.", [90.7, 67.3]],
+    ],
   },
   38: {
     "fx38-1": [
@@ -497,6 +513,10 @@ const answers = {
       ["Correct for wind", 68, 51.2, 86, 96, "Follow the dashed tailwind lines up to 10 kt. Ground roll is about 1,630 ft.", [75.1, 69.1]],
       ["Read the ground roll", 66, 55.1, 99.5, 96, "Stop at the obstacle reference line and carry the value straight across. Ground roll is about 1,650 ft.", [84.2, 69.1]],
     ],
+    "fg40-2": [
+      ["Temperature and altitude", 8, 53, 46, 92, "Go up from 10 °C to the 8,000 ft pressure altitude line, then across to the first reference line."],
+      ["Clear the obstacle", 78, 43.2, 99.5, 96, "Climb along the guide lines to 50 ft and read about 3,000 ft on the right scale.", [93.2, 55.2]],
+    ],
   },
   47: {
     "fx47-1": [
@@ -508,6 +528,11 @@ const answers = {
     "fx47-3": [
       ["Start on path", 3, 3, 50, 45, "Red over white: on the glide path."],
       ["Now high", 3, 50, 50, 92, "White over white: above the glide path."],
+    ],
+  },
+  49: {
+    "fg49-2": [
+      ["The marker for Runway 18", 56, 38, 78, 70, "Trace the short arm of the top marker eastward, then turn right to head south toward the circle."],
     ],
   },
   50: {
@@ -522,7 +547,7 @@ const answers = {
       ["The quiet quadrant", 52, 50, 98, 98, "No base leg extends into this corner. Every pattern stays north or west."],
     ],
     "fx50-4": [
-      ["Runway 18 and the wind", 40, 4, 68, 40, "The top L shows a right turn to final. The cone’s wide end points northwest, to the right of a southbound pilot."],
+      ["Runway 27 and the wind", 48, 20, 96, 56, "The right-hand L shows a right turn to final. The cone’s wide end points northwest, on the right side of a westbound pilot."],
     ],
   },
   52: {
@@ -572,6 +597,11 @@ const answers = {
       ["Wind from the left", 20, 60, 82, 96, "Traveling left to right here, the wind blows from the field side. Angle the nose toward it."],
     ],
   },
+  65: {
+    "fg65-3": [
+      ["Look for white on black", 61, 55, 98, 68, "L has a white 4 on black, meaning 4,000 ft remaining. Subtract the 1,500 ft you rolled."],
+    ],
+  },
   66: {
     "fx66-1": [
       ["Downwind entry", 8, 30, 28, 56, "Just after crossing the road with a tailwind, roll in to the steepest bank."],
@@ -607,10 +637,10 @@ const answers = {
   },
   72: {
     "fx72-1": [
-      ["Drop down from C", 44, 12, 66, 90, "C sits just right of 120 mph. Follow the grid down to read about 124 mph.", [55.5, 21.5]],
+      ["Drop down from C", 44, 12, 66, 90, "C sits just right of 120 mph. Follow the grid down to read about 125 mph.", [55.5, 20.3]],
     ],
     "fx72-2": [
-      ["On the curve at B", 38, 26, 58, 90, "B lies on the dashed line. Trying to pull harder here stalls the wing.", [48.5, 32.5]],
+      ["Above the curve at 100 mph", 36, 22, 60, 90, "At 100 mph and 3 G you are above the dashed curve, where the wing is stalled.", [46.4, 28.3]],
     ],
     "fx72-3": [
       ["The upper limit", 8, 12, 86, 30, "Trace the flat top of the envelope left to the scale. It reads just under 4, at 3.8 G."],

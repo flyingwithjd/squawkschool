@@ -420,7 +420,7 @@ function session(host, opts, item) {
 
   let finished = false;
   function finish() { if (finished) return;
-    if (paper) { const graded = paper.commit(); if (!graded) return; for (const g of graded) record(g.it, g.ok, g.conf, null, g.pick); }
+    if (paper) { const graded = paper.commit(); if (!graded) return; for (const g of graded) { record(g.it, g.ok, g.conf, null, g.pick); results.at(-1).flag = g.flag; } }
     finished = true; destroy(); clearTimeout(endT); endBtn.remove(); clock?.remove(); top.classList.remove("exam-head"); bar.firstChild.style.width = "100%"; body.innerHTML = ""; right.textContent = "";
     const firstTry = new Map(); results.forEach((r) => { if (!firstTry.has(r.id)) firstTry.set(r.id, r); }); const fr = [...firstTry.values()];
     const total = exam ? q.length : fr.length; const correct = fr.filter((r) => r.ok).length; const sc = total ? correct / total : 0;
@@ -467,7 +467,7 @@ function session(host, opts, item) {
     el.insertAdjacentHTML("beforeend", `<details class="check-pages"><summary>Score by topic</summary>
       <div class="tablewrap prose"><table><tr><th>Topic</th><th>Score</th></tr>${rows}</table></div></details>`);
     answers(el,"Review missed answers",missed);
-    answers(el,"Correct but flagged",uncertain(fr));
+    answers(el,"Correct but flagged",fr.filter(r => r.ok && r.flag));
     answers(el,"Questions left to try",unanswered.map(id=>({id})));
     const btns = h("div", { class: "btns mt2" }); const back = h("button", { class: "btn pri", type: "button" }, "Done"); back.onclick = () => onExit && onExit(); btns.append(back);
     el.append(btns); showResults(); }

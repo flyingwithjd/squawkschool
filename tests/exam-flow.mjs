@@ -80,7 +80,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   const s = await state();
   assert.equal(s.exams.ktest, undefined);
   assert.deepEqual(Object.keys(s.items).sort(), [queue[1], queue[2]].sort());
-  assert.equal(s.items[queue[1]].h[0].c, "guess");
+  assert.equal(s.items[queue[1]].h[0].c ?? null, null, "a flag is only a bookmark");
   const run = s.sims.at(-1);
   assert.deepEqual(run.missed, [queue[2]]);
   assert.equal(Object.values(run.areas).reduce((n, [, t]) => n + t, 0), 60);

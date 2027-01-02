@@ -101,18 +101,16 @@ export default {
     "The ground control frequency": "A frequency belongs on an information sign. On a destination sign, look beside the name for the arrow that points the way along the taxi route."
   },
   "fg65-1": {
-    "The takeoff roll on Runway 4": "Read APCH as “approach.” A taxiway can pass under the path of an airplane about to land on 4. Hold the entire airplane behind the marking to keep your tail clear of that path.",
-    "The Runway 4 ILS critical area": "The ILS critical area has its own red sign marked ILS at C. At B, the letters APCH tell you to protect the approach to Runway 4. Stop before the associated marking."
+    "Sign C": "Sign C reads ILS and protects the ILS critical area. Sign B, 4-APCH, protects the approach area for Runway 4.",
+    "Sign A": "Sign A, 4-22, marks a hold for the runway itself. The approach area hold is sign B, 4-APCH."
   },
   "fg65-2": {
-    "The ILS critical area boundary": "Look for the ladder on H to identify the ILS boundary. The two solid and two dashed rows on G match a runway exit. Report clear only after the entire airplane has passed the runway marking.",
-    "The point to hold for Runway 4’s approach": "An approach hold for 4 would carry 4-APCH in white on red. G repeats the runway hold lines as you see them on exit. Get the tail past the marking before reporting clear.",
-    "The nonmovement area boundary": "A nonmovement boundary has one solid and one dashed yellow line on the pavement. Count four rows on G, the runway exit sign. Use it to help judge when the whole airplane has crossed."
+    "Sign H": "The ladder on sign H marks the ILS critical area boundary. The runway boundary sign is G.",
+    "Sign N": "The diagonal stripes on sign N mean the taxiway does not continue. The runway boundary sign is G, with two solid and two dashed lines."
   },
   "fg65-3": {
-    "The airplane is on Runway 4": "Compare the color of the digits. The yellow 22 on F identifies your runway. The white 4 on L counts thousands of feet of runway remaining, about 4,000 ft.",
-    "About 4,000 ft have passed since the threshold": "Watch the numbers decrease as you roll. A white 4 on black tells you about 4,000 ft of landing runway still lie ahead. The distance behind you depends on where you started.",
-    "The next turnoff is Exit 4": "A runway exit sign uses black lettering and an arrow on yellow. The white 4 on black gives distance remaining in thousands of feet. Expect about 4,000 ft of runway ahead."
+    "5,500 ft": "Distance remaining shrinks as you roll. Subtract 1,500 ft from the 4,000 ft shown by sign L.",
+    "4,000 ft": "4,000 ft remained at the sign. After rolling another 1,500 ft, about 2,500 ft is left."
   },
   "ap4t-01": {
     "You’re on Runway 9–27 at the exit for Bravo": "Look at the background behind the B. Black means your airplane is already on Bravo. The red panel identifies the holding position for Runway 9–27 ahead. Check your clearance before crossing.",

@@ -11,9 +11,8 @@ const KEYS = "ABCDEFG";
 const isRecord = v => !!v && typeof v === "object" && !Array.isArray(v);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
-// The test asks for no confidence rating. A flag left on at submit is the
-// student's own sign of doubt, so that answer is scheduled as a guess.
-export const examConfidence = flagged => flagged ? "guess" : null;
+// The test asks for no confidence rating. A flag is often only a bookmark,
+// so it appears on the results screen and stays out of the learning history.
 
 // A short fingerprint so a saved choice never lands on an edited question.
 function stamp(it) {
@@ -275,7 +274,7 @@ export function examSession({ q, item, opts, top, bar, body, right, endBtn, choi
       return q.filter(done).map(id => {
         const it = item(id), { pick, flag } = rows[id];
         const ok = it.type === "order" ? pick.every((k, n) => k === n) : pick === it.a;
-        return { it, ok, conf: examConfidence(flag), pick: Array.isArray(pick) ? pick.slice() : pick };
+        return { it, ok, conf: null, flag, pick: Array.isArray(pick) ? pick.slice() : pick };
       });
     },
   };

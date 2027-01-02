@@ -483,13 +483,13 @@ export default {
     "Hold near the field until the storms clear": "Holding near the destination uses fuel while the storms can move toward you or cut off your exit. Divert early along the clear route and wait out the weather on the ground."
   },
   "fg22-1": {
-    "7,400 ft MSL and 135.075": "The 74 gives the longest runway in hundreds of feet. The 135.075 beside AWOS is for weather. On this figure, find 2320 for field elevation in feet MSL and the circled C beside 122.8 for CTAF.",
-    "2,320 ft MSL and 135.075": "The field elevation of 2,320 ft MSL fits. The label AWOS-3 identifies 135.075 as the weather broadcast on this chart. For traffic calls, look one line lower for 122.8 beside the circled C.",
-    "7,400 ft MSL and 122.8": "The circled C confirms 122.8 on this excerpt. Read back along the same line. The 74 after the lighting symbol means about 7,400 ft of runway. The first number, 2320, is field elevation in feet MSL."
+    "2,320 ft MSL and 135.075": "135.075 is the AWOS-3 weather broadcast. The circled C beside 122.8 marks the CTAF.",
+    "7,400 ft MSL and 122.8": "74 is the longest runway in hundreds of feet. Field elevation is the first number on that line, 2,320 ft.",
+    "7,400 ft MSL and 135.075": "74 is runway length in hundreds of feet and 135.075 is the AWOS-3 broadcast. Read 2320 for elevation and 122.8 beside the circled C."
   },
   "fg22-2": {
-    "The minimum safe altitude of 6,900 ft AGL": "The blue digits above area 2 describe the quadrant in feet above mean sea level. The maximum elevation figure is 6,900 ft MSL. Plan your own clearance above terrain and obstacles using current information.",
-    "The exact elevation of the highest point, 6,900 ft MSL": "Look at the black 5661 beside area 2 for a single spot elevation. The blue 6 and raised 9 cover the whole quadrant. Error allowances and rounding go into that 6,900 ft MSL figure. Plan clearance separately."
+    "4,280 ft": "4,280 ft uses the 6,600 ft figure in the quadrant east of area 2. COE sits in the quadrant marked 6,900 ft.",
+    "6,900 ft": "6,900 ft is the maximum elevation figure itself. Subtract the 2,320 ft field elevation to find the difference."
   },
   "gl14r-1": {
     "Whether 55 is the airport’s elevation": "The 55 means the longest runway is about 5,500 ft. The star before L flags lighting limitations. Check the Chart Supplement and current notices for the runway lit, how much is lit and when.",

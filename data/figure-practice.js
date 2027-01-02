@@ -347,8 +347,8 @@ export const notes = {
       "Southwest": "Left traffic for Runway 36 and right traffic for Runway 18 both lie west of the field. The avoided area is southeast.",
     },
     "fx50-4": {
-      "Left turns, crosswind from the right": "The crosswind is right, but the top marker shows right turns for Runway 18.",
-      "Right turns, crosswind from the left": "Heading south, west is on your right. A northwest wind therefore crosses from the right.",
+      "Left traffic, right quartering headwind": "The wind is right, but the marker east of the circle shows a right turn from base to final for Runway 27.",
+      "Right traffic, left quartering headwind": "Heading west, north is on your right. A northwest wind therefore comes from ahead and to the right.",
     },
   },
   fl6: {
@@ -383,15 +383,15 @@ export const notes = {
   },
   vs1: {
     "fx72-1": {
-      "64 mph": "64 mph at A is the normal 1 G stall speed. Maneuvering speed is below C, near 124 mph.",
-      "160 mph": "160 mph at D is maximum structural cruise speed. Maneuvering speed is where the stall curve meets the load limit at C.",
+      "About 64 mph": "64 mph at A is the normal 1 G stall speed. Maneuvering speed is below C, near 125 mph.",
+      "About 160 mph": "160 mph at D is maximum structural cruise speed. Maneuvering speed is where the stall curve meets the load limit at C.",
     },
     "fx72-2": {
-      "The wing suffers structural damage": "B is near 2.6 G, below the 3.8 G limit. At this speed the stall curve is reached first.",
-      "The airplane stays in the normal range": "B lies on the dashed stall curve. The wing cannot make more lift there.",
+      "The wing suffers structural damage": "At 100 mph the stall curve is near 2.4 G, well below the 3.8 G limit. The wing stalls before the load gets that high.",
+      "The airplane stays in the normal range": "3 G at 100 mph lies above the dashed stall curve, outside the normal range. The wing cannot make that much lift there.",
     },
     "fx72-3": {
-      "2.7 G": "2.7 G is where the gust lines meet at the right. The upper boundary of the envelope, C to E, is at 3.8 G.",
+      "2.8 G": "About 2.8 G is where the gust lines meet at the right. The upper boundary of the envelope, C to E, is near 3.8 G.",
       "5.0 G": "5 G is just the top of the chart, inside the structural damage area. The limit line runs along 3.8 G.",
     },
     "fx72-4": {
@@ -657,7 +657,7 @@ export const situations = {
     "fx50-1": ["On a segmented circle, which part of an L-shaped marker represents the base leg?", "The short leg represents base and the long leg represents final. Follow short to long to find the turn direction."],
     "fx50-2": ["If one end of a runway uses left traffic, what does the opposite end usually use to keep traffic over the same ground?", "Right traffic. Reversing the turn direction keeps both patterns on the same side of the runway."],
     "fx50-3": ["Why might an airport publish right traffic for one runway?", "To keep the pattern away from something on the other side, such as a town, rising terrain or another airport’s traffic."],
-    "fx50-4": ["You land on Runway 27 with wind from the northwest. Which side does the crosswind come from?", "From the right. Facing west, north is on your right side."],
+    "fx50-4": ["You land on Runway 36 with wind from the northwest. Which side does the crosswind come from?", "From the left. Facing north, west is on your left side."],
   },
   fl6: {
     "fx62-1": ["On a rectangular course, why is the turn from the crosswind leg to downwind more than 90°?", "On the crosswind leg the nose is crabbed into the wind, away from the downwind direction. The turn must remove that crab and then cover 90°."],
