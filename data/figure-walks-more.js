@@ -18,7 +18,7 @@ const guides = {
   5: [
     ["Watch the miniature airplane", 25, 36, 75, 62, "The miniature airplane shows rate of roll and rate of turn. Line a wing up with the lower L or R mark for a standard-rate turn."],
     ["Check the ball", 30, 54, 70, 70, "The ball in the curved tube shows coordination. Keep it centered with rudder pressure on the side the ball has moved toward."],
-    ["Read the labels", 38, 10, 62, 84, "“2 MIN.” means a full 360° turn takes two minutes at standard rate. “D.C. ELEC.” tells you this instrument runs on electrical power."],
+    ["Read the labels", 30, 10, 70, 78, "“2 MIN.” means a full 360° turn takes two minutes at standard rate. “D.C. ELEC.” tells you this instrument runs on electrical power."],
   ],
   6: [
     ["Read the nose", 36, 12, 64, 34, "Read your heading at the nose of the airplane symbol. Here it points to W, or 270°."],
@@ -43,7 +43,7 @@ const guides = {
   27: [
     ["Identify the zone", 36, 20, 74, 70, "Colors mark the time zones. The yellow band through the middle of the country is Central time."],
     ["Look up the offset", 1, 76, 32, 98, "Add the hours shown to convert local time to UTC. Daylight time needs one hour less than standard time."],
-    ["Read the variation", 58, 8, 82, 96, "The curved lines show magnetic variation. The red agonic line marks zero variation."],
+    ["Read the variation", 50, 5, 90, 65, "The curved lines show magnetic variation. The red agonic line marks zero variation."],
   ],
   28: [
     ["Read the course", 33.8, 0.5, 66.3, 33, "The number under the top index is the selected course. Indicators 1 through 6 are set to 210°. Indicators 7 through 9 are set to 030°."],
@@ -76,12 +76,12 @@ const guides = {
     ["Notice the error change", 3, 53, 99, 98, "The correction changes around the card. Steer less than the magnetic heading in the east and more in the west."],
   ],
   62: [
-    ["Follow the course", 70, 5, 92, 95, "The airplanes fly counterclockwise: up the right side into the wind, then left through corners 1, 2, 3 and 4."],
+    ["Follow the course", 10, 4, 92, 42, "The airplanes fly counterclockwise: up the right side into the wind, then left through corners 1, 2, 3 and 4."],
     ["Crab on the crosswind legs", 20, 5, 80, 40, "Between 1 and 2 the wind comes from the right. Point the nose right, away from the field, to hold the track."],
-    ["Size each turn", 10, 5, 30, 95, "Because of that crab, some corners need more than 90° of turn and others less. Groundspeed sets how steep the bank is."],
+    ["Size each turn", 10, 58, 92, 96, "Because of that crab, some corners need more than 90° of turn and others less. Groundspeed sets how steep the bank is."],
   ],
   66: [
-    ["Enter downwind", 8, 15, 30, 98, "The airplane crosses the road at point 1 heading downwind, where groundspeed is highest."],
+    ["Enter downwind", 8, 30, 50, 96, "The airplane crosses the road at point 1 heading downwind, where groundspeed is highest."],
     ["Cross the road upwind", 40, 35, 62, 70, "At points 3 and 4 you face into the wind. Groundspeed is lowest and the wings pass through level."],
     ["Finish the second half", 50, 50, 92, 92, "From 4 through 5 to 6 the wind moves behind you again and groundspeed builds."],
   ],
@@ -93,7 +93,7 @@ const guides = {
   72: [
     ["Find the stall curve", 8, 15, 60, 65, "The dashed curve from A to C is the most lift the wing can make. Beyond it the wing stalls. A is the normal stall speed."],
     ["Locate maneuvering speed", 40, 10, 66, 90, "At C the stall curve meets the upper load limit. The speed below C is maneuvering speed."],
-    ["Know the right-hand limits", 64, 6, 99, 90, "The yellow caution range starts at D, maximum structural cruise speed. E marks the never-exceed speed, beyond which lies structural damage."],
+    ["Know the right-hand limits", 62, 10, 99, 86, "The yellow caution range starts at D, maximum structural cruise speed. E marks the never-exceed speed, beyond which lies structural damage."],
   ],
 };
 
@@ -272,10 +272,12 @@ const answers = {
   },
   21: {
     "fx21-1": [
-      ["Minot to Garrison", 14, 3, 46, 62, "The gap is a bit more than the 30 NM between the 48° and 47°30′ parallels: about 37 NM."],
+      ["Start at Minot", 20, 1, 60, 30, "Find Minot International at the top of the excerpt and follow a line south toward the 48° parallel."],
+      ["End at Garrison", 10, 27, 50, 62, "The 48° and 47°30′ parallels are 30 NM apart. This whole leg is a bit longer, about 37 NM."],
     ],
     "fx21-2": [
-      ["The length of the chart", 8, 3, 44, 90, "This leg spans nearly the full height of the excerpt, about 60 NM."],
+      ["Leave Mercer County", 5, 62, 50, 92, "Mercer County Regional sits near the bottom left, about 12 NM south of the 47°30′ parallel."],
+      ["Arrive at Minot", 15, 1, 60, 32, "Minot is about 16 NM north of the 48° parallel. Add the 30 NM between the parallels and a little for the slant: about 60 NM."],
     ],
     "fx21-3": [
       ["Southeast across the river", 20, 52, 66, 86, "Measure the angle between this line and the 101° meridian, which passes close to Washburn."],
