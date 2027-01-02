@@ -73,4 +73,13 @@ export const SUBJECTS = [
 // Unit titles and summaries for the reordered course. Applied over the
 // original lesson records so IDs and saved progress stay put.
 export const UNIT_INFO = {
+  ad2: {"title": "Decision Practice", "short": "Apply 3P and DECIDE to new situations", "intro": "Put the decision models to work on a runway choice, a blocked route and a fuel-limited diversion."},
+  ad1: {"title": "Fitness and Risk", "short": "Check yourself, sort the risks and catch hazardous attitudes", "intro": "Before every flight, pilots check their own fitness and the risks ahead. Learn the checklists and habits behind that call."},
+  fl6: {"title": "Ground Reference and Gliding", "short": "Hold a ground track in wind and judge your glide range.", "intro": "Adjust heading and bank to hold a ground track in wind around a point, along a rectangle and through S-turns. Then decide which fields you could reach in a glide."},
+  fl7: {"title": "Stage 1 Debrief", "short": "Use one flight with your instructor to plan the next.", "intro": "Look back over your Stage 1 flying, pick one skill to revisit with your instructor and set a specific goal for the next flight."},
+  ap7: {"title": "Airport Arrivals", "short": "Put radio calls, runway choice and the pattern together on real arrivals", "intro": "Now fly a whole arrival. Find traffic from its calls, pick a runway, fit into a busy pattern and work with a control tower."},
+  em1: {"title": "Engine Failure Drills", "short": "Chair-fly the 172S engine failure checklists.", "intro": "Rehearse each engine failure flow aloud, from setting best glide to the forced landing."},
+  em2: {"title": "Fire and Electrical Drills", "short": "Chair-fly the 172S fire and charging checklists.", "intro": "Rehearse the engine fire, electrical fire and charging failure checklists step by step."},
+  fw1: {"title": "Checklists and Flows", "short": "Use a checklist well and recover your place.", "intro": "Learn two ways to run a checklist, how to recover after an interruption and how to secure the airplane."},
+  fl1: {"title": "Preflight & Ground Ops", "short": "Make the calls before takeoff.", "intro": "Judge what you find on preflight, brief passengers, follow a taxi clearance and decide whether to accept a runway."},
 };

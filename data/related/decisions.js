@@ -27,10 +27,10 @@ export default {
   ],
   "gl7/fog": [
     ["gl7/moist", "If temperature and dew point are close, is fog certain?", "No. Lower the temperature to match the 71 °F dew point to see the air reach saturation at the field. A small spread means little cooling is needed, so check visibility, wind and nearby reports for signs of fog."],
-    ["gl2/icing", "Why worry about a thin coat of frost on the wing?", "Even thin frost can disturb airflow, reduce maximum lift and add drag. Compare the shaded wing root with the sunlit tip. Remove all frost before takeoff and recheck the surfaces.", 3, {"area":"shade"}]
+    ["gl2/icing", "Why worry about a thin coat of frost on the wing?", "Even thin frost can disturb airflow, reduce maximum lift and add drag. Compare the shaded wing root with the sunlit tip. Remove all frost before takeoff and recheck the surfaces.", 2, {"area":"shade"}]
   ],
   "gl7/precip": [
-    ["gl2/icing", "Why is liquid rain in below-freezing air so dangerous?", "Large supercooled drops can freeze on impact or run back and freeze behind a protected leading edge. In the model, choose Heated edge, then Enter icing and look behind the heated strip. Avoid freezing rain even with ice protection.", 2],
+    ["gl2/icing", "Why is liquid rain in below-freezing air so dangerous?", "Large supercooled drops can freeze on impact or run back and freeze behind a protected leading edge. In the model, choose Heated edge, then Enter icing and look behind the heated strip. Avoid freezing rain even with ice protection.", 1],
     ["gl8/pirep", "Which part of a pilot report tells me whether the pilot saw icing?", "Find /IC NEG. The pilot reported no icing on that part of the flight. Compare the location, time and altitude with your route. One report of no ice doesn’t clear a whole layer."]
   ],
   "gl7/mass": [

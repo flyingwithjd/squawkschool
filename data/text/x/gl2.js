@@ -104,7 +104,7 @@ export default {
 <p>The 172S has only a [[heated pitot tube|pitot heat]], and flight into [[known icing]] is prohibited. If you pick up ice, turn pitot heat on, turn back or change altitude, set cabin heat and defrost to maximum and plan to land at the nearest airport. Ice changes the wing’s shape, increases drag and can bring on a stall at a higher speed. Even after you leave the moisture, ice can remain. <span class="src">172SPHBUS-04 pp. 2-12, 3-14 · PHAK 7</span></p>
 <p><strong>Why does even a little [[frost]] matter?</strong> Its roughness disrupts airflow, reducing the wing’s maximum lift and adding drag. Clear all contamination from the airplane before takeoff. <span class="src">AIM 7-6-15 · 172SPHBUS-04 p. 4-4</span></p>
 `,
-      viz: [{ type: "icing" }, { type: "icing3d" }, { type: "frost" }],
+      viz: [{ type: "icing" }, { type: "frost" }],
       body2: `<h3>Where does the protection end?</h3>
 <p><strong>[[Deice boots]]</strong> inflate to flex the leading edge covering and crack ice loose. Unless the flight manual says otherwise, activate the boots at the first sign of ice. <span class="src">PHAK 7 · AC 91-74B</span></p>
 <p><strong>[[Thermal anti-ice]]</strong> uses bleed air or electric heat. Turn it on before entering icing. Water can flow beyond the heated strip and refreeze as [[runback ice]]. <span class="src">PHAK 7 · AC 91-74B</span></p>
@@ -162,7 +162,7 @@ export default {
     { id: "heat", at: "press", label: "Cabin heat · PHAK 7", title: "Cabin heat and carbon monoxide",
       body: `<p><strong>Follow two air paths.</strong> Outside air flows through a [[shroud|exhaust shroud]] around the hot muffler. Only heat should cross the metal wall. The warmed air flows through the heat valve to the cabin outlets and windshield [[defroster]]. A separate cabin air knob and vents let in unheated outside air. <span class="src">PHAK 7 · 172SPHBUS-04 pp. 7-37, 7-63</span></p>
 `,
-      viz: [{ type: "cabinheat" }, { type: "heat3d" }],
+      viz: { type: "cabinheat" },
       body2: `<h3>An exhaust leak in the cabin</h3><p><strong>Carbon monoxide.</strong> A crack in the exhaust inside the shroud lets fumes into the heated air. CO has no color or smell. Suspect exposure if you smell exhaust or develop a headache, dizziness, confusion or drowsiness. Act immediately even if a detector stays silent.</p>
 <p><strong>Act at once.</strong> On G1000 172S panels with a detector, the [[CO LVL HIGH|CO detector]] alert starts at 50 parts per million. Push <code>CABIN HT</code> fully in, pull <code>CABIN AIR</code> fully out and open the vents and windows. The checklist calls for landing as soon as possible if the warning persists. <span class="src">172SPHBUS-04 pp. 3-24, 3-39, 2-4</span></p>
 <p><strong>The detector measures cabin air.</strong> CO binds to hemoglobin and reduces the blood’s ability to carry oxygen. Fresh air can clear the alert while people are still impaired. With suspected exposure, use supplemental oxygen if available and safe, get down as soon as possible and seek prompt medical help. <span class="src">172SPHBUS-04 pp. 7-80, 3-39 · PHAK 17 · AIM 8-1-4</span></p>

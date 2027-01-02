@@ -55,10 +55,12 @@ export const PACE = {
 };
 // Core topics that should appear on a first pass. Each needs a comparison in data/application or a cmp in data/lessons/rev.
 export const PREFER = [
-  "gl2-02", "gl2c-57", "gl2c-11", "gl2-12", "gl10-36", "gl10-37", "gl10-38", "gl10k-01",
-  "gl10-22", "rg3-17", "rg3-11", "rg3-13", "gl4-16", "gl4t-05", "gl4x-06", "gl14p-16",
-  "gl14-39", "gl15-04", "gl8t-08", "gl9-36", "gl9-44", "rc1-15", "gl11r-07", "rg2-11",
-  "wx3k-01", "fl11k-01", "fl6k-01",
+  "gl5k-01", "gl5c-09", "ap5-18", "ap5m-01", "ap7t-02", "wx2-19", "wx3-09", "wx3k-01",
+  "gl18-13", "gl17-22", "gl17c-21", "em1-16", "rg1k-01", "gl1x-20", "gl2-15", "gl8-20",
+  "gl7k-01", "gl8c-11", "gl8x-15", "gl7-21", "gl2-02", "gl2c-57", "gl2c-11", "gl2-12",
+  "gl10-36", "gl10-37", "gl10-38", "gl10k-01", "gl10-22", "rg3-17", "rg3-11", "rg3-13",
+  "gl4-16", "gl4t-05", "gl4x-06", "gl14p-16", "gl14-39", "gl15-04", "gl8t-08", "gl9-36",
+  "gl9-44", "rc1-15", "gl11r-07", "rg2-11", "wx3k-01", "fl11k-01", "fl6k-01",
 ];
 // Questions moved to another page: id -> previous page.
 export const MOVED = {};
