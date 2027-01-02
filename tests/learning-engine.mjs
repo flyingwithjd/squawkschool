@@ -140,6 +140,31 @@ await diagramTest(async ({ p, press, width }) => {
   assert.equal(await p.locator("#nav a.on").getAttribute("data-nav"), "review");
   await fits();
 
+  // A concept missed twice sends the student back to the lesson.
+  const kept = await state();
+  const wrong = await p.evaluate(async () => {
+    const load = k => import("/" + k + ".js?v=" + document.querySelector("meta[name=build]").content);
+    const { S, save } = await load("js/core/store"), { review, DAY } = await load("js/core/srs"), { concept } = await load("js/core/mastery");
+    const { QUESTIONS, secKey } = await load("data/index"), { reviewSet } = await load("js/core/progress");
+    S().items = {}; S().blind = {};
+    const c = concept("carb-ice");
+    for (const q of c.qs) { const [u, s] = secKey(QUESTIONS[q]).split("/"); const ls = (S().lessons[u] ||= { visited: 0, read: [] }); if (!ls.read.includes(s)) ls.read.push(s); }
+    review(c.qs[0], { ok: false, conf: "unsure", now: Date.now() - 9 * DAY });
+    review(c.qs[0], { ok: false, conf: "unsure", now: Date.now() - 6 * DAY });
+    save(true);
+    const q = QUESTIONS[reviewSet()[0]];
+    return q.c.find((_, i) => i !== q.a);
+  });
+  await p.goto(base + "/review/questions");
+  await press(p.locator(".choice", { hasText: wrong }).first());
+  await press(p.locator(".conf .chip").last());
+  assert.match(await p.locator(".review-note").innerText(), /more than once/);
+  await press(p.getByRole("button", { name: "Reread the lesson" }));
+  await p.locator(".compare-reading[open] .prose p").first().waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator(".verdict [data-primary]").waitFor();
+  await p.evaluate(async s => (await import("/js/core/store.js?v=" + document.querySelector("meta[name=build]").content)).importJSON(JSON.stringify(s)), kept);
+
   // Course page.
   await p.goto(base + "/course");
   await p.locator(".eng-guide").waitFor();

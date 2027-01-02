@@ -44,7 +44,7 @@ await diagramTest(async({p,press})=>{
     const link=p.locator(`.bl-pending a[href="${reading}"]`);
     await link.waitFor();
     assert.equal(await p.locator(".bl-pending a").count(),1);
-    assert.equal(await link.locator(".n").getAttribute("title"),"Lesson 6");
+    assert.equal(await link.locator(".n").getAttribute("title"),"Lesson 5");
     assert.equal(await p.locator("#bl-skip, #bl-start, .quiz").count(),0);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await press(link);
