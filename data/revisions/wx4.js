@@ -1,0 +1,4 @@
+// Question revisions for wx4. Format: ./apply.js
+export default {
+  "wx4-06": { "q": "You fly the same normally aspirated trainer from a sea-level airport to one with a much higher density altitude. With weight and wind unchanged, what changes on takeoff?", "a": "Longer roll and weaker climb", "x": { "Longer roll and the same climb": "Thin air also reduces engine power and propeller thrust, leaving less excess power for the climb.", "The same roll and weaker climb": "Reaching the same indicated liftoff speed takes more true airspeed, and thrust is lower. The roll gets longer too.", "Shorter roll and weaker climb": "Higher density altitude lengthens the roll. You need more true airspeed to lift off and have less thrust to get there." }, "why": "In thinner air the airplane needs more true airspeed for the same indicated liftoff speed. The engine makes less power and the propeller less thrust, so the roll lengthens and the climb weakens.", "src": "PHAK 11" },
+};

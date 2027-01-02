@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/ap2.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/ap2.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap2-05": ["On final you see narrow white bars grouped beside the centerline and two broad white rectangles farther down the runway. Which are the aiming point markings?","The broad rectangles","The narrow grouped bars","The broad aiming markings are usually about 1,000 ft in. The narrower groups mark distance through the touchdown zone.","AIM 2-3-3"],

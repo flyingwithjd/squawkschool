@@ -4,7 +4,7 @@ import {diagramTest} from "./viz-driver.mjs";
 // Inspect a single wing in a changing light. Showing the cold patch in a
 // related answer should leave the original wing in the state the reader chose.
 await diagramTest(async ({p,open,press,fit})=>{
-  const root=await open("gl2/icing/view/3/",'[data-viz="frost"] figure');
+  const root=await open("gl2/icing/view/2/",'[data-viz="frost"] figure');
   const check=async (wing,choice,labels,description)=>{
     const selected=wing.locator('button[aria-pressed="true"]');
     assert.equal(await selected.innerText(),choice);
@@ -28,7 +28,7 @@ await diagramTest(async ({p,open,press,fit})=>{
   const views=p.locator(".switch-lesson-view button");
   await press(views.first());
   await p.locator('[data-viz="icing"] figure').waitFor();
-  await press(views.nth(2));
+  await press(views.nth(1));
   await root.waitFor();
   assert.equal(await spot(),clean);
   const list=await open("gl7/fog",".related-questions");

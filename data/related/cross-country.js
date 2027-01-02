@@ -152,7 +152,7 @@ export default {
     ["gl4/see", "I scanned the whole windshield. Where could traffic still be hiding?", "Your own wing can block the view into a turn. With High wing selected, compare Level and Raise left. Clear the area before turning and keep looking as you turn.", 2]
   ],
   "gl17/mot": [
-    ["gl2/heat", "Why does it matter that both passengers got headaches when the heat came on?", "Suspect carbon monoxide from an exhaust leak. Keep flying the airplane, shut off cabin heat, open fresh air vents and follow the emergency checklist. Land as soon as possible and get urgent medical help.", 2, {"cabin":"leak"}]
+    ["gl2/heat", "Why does it matter that both passengers got headaches when the heat came on?", "Suspect carbon monoxide from an exhaust leak. Keep flying the airplane, shut off cabin heat, open fresh air vents and follow the emergency checklist. Land as soon as possible and get urgent medical help.", 1, {"cabin":"leak"}]
   ],
   "gl17/stress": [
     ["gl16/work", "Why does a routine arrival start to feel rushed at the end of a long day?", "Fatigue leaves less attention for tasks that pile up at once. Switch on Traffic call, then move the radio setup into cruise. Watch how much attention that frees for the arrival."]

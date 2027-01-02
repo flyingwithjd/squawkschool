@@ -34,7 +34,7 @@ export const exercises={
   },
   after:{
     name:"Engine failure just after liftoff",short:"Just airborne",
-    intro:"Power fails a few seconds after liftoff. There’s usable runway ahead. Rehearse only what the available height and time allow.",
+    intro:"Power fails a few seconds after liftoff. There’s open ground ahead. Rehearse only what the available height and time allow.",
     steps:glass=>[
       air(glass,true),cut,fuel,keyOff,
       step("flaps","Wing flaps",glass?"As required · full recommended":"As required","Match the flap setting to the landing area. Extra drag can shorten your glide. The flap motor needs power, which is why the master comes later."),

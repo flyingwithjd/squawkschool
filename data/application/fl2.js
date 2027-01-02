@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/fl2.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/fl2.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl2-04": ["The ridge ahead slopes down to your right, but a flat horizon is visible farther away. Which line is the better bank reference?","The distant natural horizon","The closer mountain ridgeline","A sloping ridge can make level wings look banked. Use a reliable horizon and confirm with the attitude indicator."],
@@ -49,7 +49,7 @@ export const diagrams = [
   ["fl2/att","sight-picture","Checking the outside picture",["fl2-16"],{"draft":{"state":{"index":"1"}}}],
   ["gl2/primary","controls","Starting a right roll",["fl2-18"],{"initial":{"preset":"roll"}}],
   ["fl9/fly","worked","Rollout from a 45° bank",["fl2-19"]],
-  ["fl11/cp","instpanel","Descending toward 4,500 feet",["fl2-20"],{"initial":{"maneuver":"Drift"},"draft":{"phase":2}}],
+  ["fl11/cp","instpanel","Descending toward a target altitude",["fl2-20"],{"initial":{"maneuver":"Drift"},"draft":{"phase":2}}],
   ["fl2/turn","turn-space","Speed and turn radius",["fl2t-01"]],
 ];
 

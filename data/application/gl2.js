@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/gl2.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/gl2.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl2-01": ["During normal cruise in a conventional trainer, the right aileron goes down and the left goes up. Which way does the airplane start to roll?","Left","Right","The right wing gains lift with the down aileron. That wing starts rising, so the bank develops to the left."],
@@ -270,7 +270,7 @@ export const diagrams = [
   ["gl2/induct","carbice","A humid descent at low power",["gl2x-05"],{"initial":{"pwr":"desc"}}],
   ["gl2/induct","carbice","Air intake on the 172S",["gl2x-06","gl2x-07"],{"initial":{"eng":"fi"}}],
   ["gl2/oilcool","enginegauges","Engine cooling in a slow climb",["gl2x-10","gl2c-10","gl2c-89"],{"initial":{"situation":"climb","panel":"g1000"}}],
-  ["gl2/heat","heat3d","Exhaust in the heater ducts",["gl2x-14"],{"initial":{"cabin":"leak"}}],
+  ["gl2/heat","cabinheat","Exhaust in the heater ducts",["gl2x-14"],{"initial":{"cabin":"leak"}}],
   ["gl2/heat","cabinheat","A carbon monoxide alert",["gl2x-15"],{"initial":{"cabin":"leak"}}],
   ["gl2/primary","controls","Controls for the three axes",["gl2x-16"]],
   ["gl2/other","hydraulics","The left toe brake",["gl2x-17"],{"initial":{"brake":"left"}}],
@@ -279,17 +279,16 @@ export const diagrams = [
   ["gl2/ap","ap3d","Runaway trim in a 172S",["gl2c-05","gl2c-120"],{"initial":{"mode":"runaway"}}],
   ["gl2/oilcool","enginegauges","Oil temperature and pressure",["gl2c-09","gl2c-72"],{"initial":{"situation":"cooler"}}],
   ["gl2/oilcool","enginegauges","A low oil pressure warning",["gl2c-11"],{"initial":{"situation":"sender","panel":"g1000"}}],
-  ["gl2/starting","starter","How the starter hands off to the engine",["gl2c-12"]],
   ["gl2/starting","starter","The third start attempt",["gl2c-13"],{"initial":{"kind":"nostart","master":true,"tries":2}}],
   ["gl1/handprop","mnemo","Is a stopped propeller safe?",["gl2c-14"]],
   ["gl2/other","turbines","Turboprop and turbojet thrust",["gl2c-18"],{"initial":{"kind":"prop"}}],
   ["gl2/other","turbines","Airflow through a turbofan",["gl2c-19"]],
-  ["gl2/other","hydraulics","Both toe brakes pressed",["gl2c-20"],{"initial":{"brake":"both"}}],
+  ["gl2/other","hydraulics","One brake at a time",["gl2c-20"],{"initial":{"brake":"right"}}],
   ["gl2/other","hydraulics","Hydraulic landing gear",["gl2c-22"],{"initial":{"mode":"gear"}}],
   ["gl2/fuel","fuel3d","Fuel selection before a climb",["gl2c-23"],{"initial":{"part":"sel","sel":"LEFT"}}],
   ["gl2/fuellim","fuellim","Fuel remaining in the opposite wing",["gl2c-24"],{"draft":{"qL":1.5,"qR":13.5,"sel":"LEFT"}}],
   ["gl2/refuel","samples","The fuel sample and the receipt",["gl2c-25"],{"initial":{"kind":"ticket"}}],
-  ["gl2/heat","heat3d","Cabin air and heat controls",["gl2c-27"],{"initial":{"cabin":"air"}}],
+  ["gl2/heat","cabinheat","Cabin air and heat controls",["gl2c-27"]],
   ["gl2/heat","cabinheat","Cabin heat and a quiet detector",["gl2c-28"]],
   ["gl2/secondary","controls","Trim in still air",["gl2c-29"],{"initial":{"parked":true}}],
   ["gl2/fuellim","fueltab","Gauge and filler tab",["gl2c-31"]],
@@ -310,7 +309,6 @@ export const diagrams = [
   ["fl1/run","runup-limits","Magneto drops",["gl2c-50"]],
   ["gl2/ignition","magcheck","When engine speed stays steady",["gl2c-51"],{"draft":{"fault":"nodrop"}}],
   ["gl2/ignition","magcheck","Testing the left magneto",["gl2c-52"],{"draft":{"fault":"dead"},"initial":{"check":"L"}}],
-  ["gl2/ignition","magcheck","The right magneto’s spark plugs",["gl2c-53"],{"draft":{"pos":"R","log":{"R":75}}}],
   ["gl2/ignition","magcheck","Between magneto checks",["gl2c-54"],{"draft":{"pos":"R","log":{"R":75}}}],
   ["gl2/induct","carbice","The carburetor on a warm day",["gl2c-56"],{"initial":{"oat":80}}],
   ["gl2/induct","carbice","Carburetor heat and engine speed",["gl2c-57"]],
@@ -344,10 +342,10 @@ export const diagrams = [
   ["gl2/mixture","mixture","Fuel flow on either side of peak",["gl2c-88"],{"initial":{"panel":"g1000","setting":"rec"}}],
   ["gl2/combust","worked","Flame origin and spark timing",["gl2c-90"],{"initial":1}],
   ["gl2/icing","icing","Pitot heat in icing",["gl2c-92"],{"draft":{"prot":"pitot","stage":"in"}}],
-  ["gl2/icing","icing3d","Pneumatic boots on an iced wing",["gl2c-93"],{"draft":{"prot":"boots","stage":"in"}}],
-  ["gl2/icing","icing3d","Leading edge heat",["gl2c-94"],{"draft":{"prot":"heated"}}],
+  ["gl2/icing","icing","Pneumatic boots on an iced wing",["gl2c-93"],{"draft":{"prot":"boots","stage":"in"}}],
+  ["gl2/icing","icing","Leading edge heat",["gl2c-94"],{"draft":{"prot":"heated"}}],
   ["gl2/icing","icing","Wing protection in action",["gl2c-95"],{"draft":{"prot":"weep","stage":"in"}}],
-  ["gl2/icing","icing3d","Ice behind a heated strip",["gl2c-97"],{"draft":{"prot":"heated","stage":"in"}}],
+  ["gl2/icing","icing","Ice behind a heated strip",["gl2c-97"],{"draft":{"prot":"heated","stage":"in"}}],
   ["gl17/hyp","hypoxia","Cabin altitude at 14,000 feet",["gl2c-98"],{"draft":{"altitude":14000,"minutes":20}}],
   ["gl2/oxygen","hypoxia","Oxygen at 15,500 feet",["gl2c-99"],{"draft":{"altitude":15500,"minutes":2}}],
   ["gl2/oxygen","hypoxia","Oxygen flow during one breath",["gl2c-100"],{"draft":{"altitude":15000,"system":"diluter"}}],
@@ -384,7 +382,7 @@ export const diagrams = [
   ["gl1/ground","taxi-turn","Tightening a left taxi turn",["gl2t-11"],{"initial":{"direction":"left","technique":"brake"}}],
   ["gl2/icing","icing","The wing after leaving icing",["gl2t-12"],{"draft":{"prot":"pitot","stage":"out"}}],
   ["gl17/hyp","hypoxia","Twelve minutes at 14,500 feet",["gl2t-13"],{"draft":{"altitude":14500,"minutes":12}}],
-  ["gl2/other","turbines","The turbine and the gearbox",["gl2t-14"],{"initial":{"kind":"prop"}}],
+  ["gl2/other","turbines","Inside a turbine engine",["gl2t-14"]],
   ["gl5/calc","wb","Normal and utility loading checks",["gl2t-15"],{"draft":{"problem":"utility"}}],
 ];
 

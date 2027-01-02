@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/mn1.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/mn1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "mn1-13": ["The anticollision system on a small civil airplane certificated under Part 23 in 2001 fails in day VFR. What does §91.205(b)(11) allow if continued flight is safe?","Continue to a place where the light can be repaired","Continue the day’s schedule if you land before sunset","This airplane falls under the day rule because it was certificated after March 11, 1996. The provision for a failed light allows continued operation to a place for repair or replacement. Recheck safety and the airplane’s own requirements.","§§91.205(b)(11), 91.7"],

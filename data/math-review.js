@@ -4,7 +4,7 @@
 // Omit both ends of the strip just discussed in feedback. In ap1-14 the
 // pilot expected 27 but lined up near 088°, the direction of Runway 9.
 export const reviewRunways = {
-  "ap1-04":14, "ap1-08":36, "ap1-14":27, "ap1-15":9, "ap1-18":27
+  "ap1-04":14, "ap1-08":22, "ap1-14":27, "ap1-15":9, "ap1-18":27
 };
 export const reviewSkills = {
   runway: Object.keys(reviewRunways).join(" "),

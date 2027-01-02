@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/gl5.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/gl5.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg40-2": ["The chart example shows 1,375 ft of ground roll and 2,300 ft total to clear a 50 ft obstacle. How much horizontal distance does the airplane use after liftoff to reach 50 ft?","925 ft",null,"The total already includes the roll. Subtract 1,375 from 2,300 for 925 ft of airborne travel. You need room for both portions, plus a safety margin.","PHAK 11 · FAA-CT-8080-2H Fig 40"],
@@ -136,7 +136,7 @@ export const diagrams = [
   ["wx4/da","densalt","Pressure altitude at a 4,000 ft field",["gl5-19"],{"chart":true,"draft":{"state":{"view":"bars","elev":4000,"alt":29.42,"t":20}}}],
   ["wx4/da","air-mile","Humidity and density altitude",["gl5-20"],{"draft":{"distance":{"pa":5000,"t":32,"rh":80,"sec":0}}}],
   ["gl3/atmo","lapse","Standard temperature at 4,000 ft",["gl5-21"],{"draft":{"state":{"alt":4000}}}],
-  ["wx4/da","air-mile","Same airspeed",["gl5-22"]],
+  ["wx4/eff","perf","Cooler air on the same runway",["gl5-22"],{"initial":{"mode":"to","pa":4000,"t":10,"rwy":3500}}],
   ["gl5/perf","perf","The takeoff table at 30 °C",["gl5-23","gl5c-04"],{"initial":{"pa":4000,"t":30,"open":true}}],
   ["gl5/perf","perf","Ground roll and climb to 50 ft",["gl5-24"],{"initial":{"pa":2000}}],
   ["gl5/perf","perf","Takeoff with a 9 kt headwind",["gl5-25"],{"initial":{"pa":2000,"wind":9,"open":true}}],
@@ -160,7 +160,7 @@ export const diagrams = [
   ["gl5/da","densalt","A chart reading at 24 °C",["gl5c-03"],{"draft":{"state":{"elev":3500,"alt":29.52,"t":24}}}],
   ["vs1/dial","vspeeds","Climb speeds at 10,000 feet",["gl5c-06"],{"initial":{"focus":"vx"},"draft":{"variants":{"vx":"10k","vy":"10k"}}}],
   ["gl5/cruise","powercurve","Power and drag",["gl5c-08"]],
-  ["gl5/cruise","powercurve","Power required in slow flight",["gl5c-09"],{"draft":{"speed":10}}],
+  ["gl5/cruise","cruise-table","Range in a headwind",["gl5c-09"],{"initial":{"rpm":"2400","temp":"0","wind":40}}],
   ["gl5/perf","perf","Landing on a hotter afternoon",["gl5c-10"],{"initial":{"mode":"ld","pa":4000,"t":30},"draft":{"held":{"total":1460,"name":"Landing · full flaps · 4,000 ft PA · 10 °C · Calm · paved"}}}],
   ["gl5/perf","perf","Landing on grass",["gl5c-11"],{"initial":{"mode":"ld","grass":true}}],
   ["gl5/perf","perf","Landing with flaps up",["gl5c-12"],{"initial":{"mode":"ld","rwy":2400,"pa":5000,"t":10}}],

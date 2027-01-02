@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/rg2.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/rg2.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "rg2-02": ["An immediate emergency forced you off an assigned heading. You have control and can use the radio. What does §91.123(c) require now?","Notify ATC of the deviation as soon as possible","Notify ATC if the controller asks about the turn","ATC needs to know your new path. A written FAA report of a Part 91 deviation, if requested, is a separate task.","14 CFR 91.3, 91.123(c)"],

@@ -1,11 +1,11 @@
-import rev from "../lessons/rev/em1.js?v=026efb1c50";
-import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/em1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
 const notes = {
   "em1-01": {
     "70 KIAS": "After an engine failure, 70 KIAS applies with flaps up immediately after takeoff or during landing. For maximum glide distance in still air, the chart uses 68 KIAS with the propeller windmilling and flaps up.",
     "65 KIAS": "65 KIAS applies with flaps down after an engine failure just after liftoff or during landing. The maximum glide chart assumes flaps up and a windmilling propeller. It shows 68 KIAS in still air.",
-    "75 KIAS": "A familiar climb or approach speed can cost distance in a glide. Match the 2,550 lb airplane, flaps up and windmilling propeller to the chart. It uses 68 KIAS and assumes zero wind."
+    "75 KIAS": "A familiar climb or approach speed can cost distance in a glide. The 172S maximum glide chart uses 68 KIAS with flaps up and the propeller windmilling, and it assumes zero wind."
   },
   "em1-02": {
     "Time remaining in the air": "Think of a stopwatch and a map. Minimum sink gives you the most time on the stopwatch. Best glide takes you farthest across the map in still air for the height you have.",

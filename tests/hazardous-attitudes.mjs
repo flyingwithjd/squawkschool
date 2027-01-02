@@ -4,9 +4,9 @@ import {diagramTest} from "./viz-driver.mjs";
 // Same ten drawings, two different retrieval tasks. Exercise the answer
 // once, try to score it twice, then check the next situation and reset.
 await diagramTest(async ({p,open,fit,press})=>{
-  for(const [id,count] of [["gl16",5],["ad1",3]]){
+  for(const [id,count] of [["ad1",5],["gl16",3]]){
     const card=await open(id+"/att",".viz.attitude");
-    const thoughts=await p.evaluate(async()=> (await import("/js/viz/attitude.js")).THOUGHTS);
+    const thoughts=await p.evaluate(async n=>{const m=await import("/js/viz/attitude.js");return n===3?m.SUBTLE:m.THOUGHTS;},count);
     const seen=new Set(),svg=new Set();
     const next=card.locator("[role=status] button"), all=card.locator(".mn-l");
     for(let i=0;i<thoughts.length;i++){
@@ -16,7 +16,7 @@ await diagramTest(async ({p,open,fit,press})=>{
       seen.add(pic);
       svg.add(await card.locator(".att-picture svg").innerHTML());
       assert.equal(await all.count(),count);
-      assert.equal(await all.locator("small").count(),id==="gl16"?5:0);
+      assert.equal(await all.locator("small").count(),id==="ad1"?5:0);
       assert.equal(await card.locator(".att-next").count(),0);
       assert.equal(await card.locator(".mn-row .on").count(),0);
       await fit(card);

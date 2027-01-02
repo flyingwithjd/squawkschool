@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/wx1.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/wx1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg36-1": ["The wind angle off the nose decreases from 40° to 30° while wind speed stays at 20 kt. Estimate the new headwind and crosswind to the nearest knot.","17 kt headwind and 10 kt crosswind",null,"At 30° the crosswind is half the wind speed. That gives you 10 kt across the runway and about 17 kt along it. Read down for crosswind and across for headwind.","PHAK 11 · FAA-CT-8080-2H Fig 36"],
@@ -26,7 +26,7 @@ export const situations = {
 
 // Optional lesson preview [page, illustration, label, questions, settings?].
 export const diagrams = [
-  ["wx1/comp","xwind","Wind 30° off Runway 27",["wx1-01"],{"draft":{"state":{"view":"vectors"}}}],
+  ["wx1/comp","xwind","Wind 30° off Runway 14",["wx1-01"],{"draft":{"state":{"course":140,"from":170,"kt":24,"view":"vectors"}}}],
   ["wx1/comp","xwind","Wind 45° off Runway 18",["wx1-02"],{"draft":{"state":{"course":180,"from":225,"kt":14,"view":"vectors"}}}],
   ["wx1/comp","xwind","Wind 60° off Runway 9",["wx1-03"],{"draft":{"state":{"course":90,"from":150,"kt":12,"view":"vectors"}}}],
   ["wx1/comp","xwind","Runway 27 in a south wind",["wx1-04"],{"draft":{"state":{"course":270,"from":180,"kt":12,"view":"vectors"}}}],

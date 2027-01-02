@@ -217,6 +217,7 @@ export default [
   ["gl14/gps", "waypoints|user waypoints|VFR waypoint name|GPS wrong position|two screens disagree|GPS fails in flight"],
   ["gl14/plan", "pilotage checkpoints|roads and railroads|railroad crossing|line features|waypoints|timing checkpoints"],
   ["gl16/pave", "schedule pressure|late departure|deadline pressure|leaving late"],
+  ["gl16/pit", "pressing on in bad weather|pressing on to make a meeting|get there itis"],
   ["gl18/how", "alternate airport at night|airport in reach|lighted airport|reachable airport"],
   ["gl14/lost", "airport in reach|reachable alternate|reach another airport"],
   ["gl19/what", "destination closure|airport closes en route|destination airport closed|runway closed en route"],

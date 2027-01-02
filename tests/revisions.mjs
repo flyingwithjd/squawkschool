@@ -1,6 +1,6 @@
 // Revised and added questions keep the shape and sourcing of the rest of the bank.
 import assert from "node:assert/strict";
-import REV from "../data/lessons/rev/index.js";
+import REV from "../data/revisions/index.js";
 import CUES from "../data/cues/index.js";
 import { QUESTIONS, secKey } from "../data/index.js";
 import { reviewSkill } from "../data/math-review.js";

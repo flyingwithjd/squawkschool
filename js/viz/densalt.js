@@ -79,7 +79,7 @@ function densityPlot(parent) {
 }
 export function mount(host,opts={}) {
   const F = frame(host, { heading:true, cls:"capin density", corners:{tl:"Density altitude",tr:"PHAK 4, 11"} });
-  const st = { elev:5000, alt:30.1, t:30, view:opts.chart?"chart":"bars", ...opts.draft?.state };
+  const st = { elev:5000, alt:30.1, t:30, view:opts.chart?"chart":"bars", ...opts.start,...opts.draft?.state };
   const rows = ["Field elevation", "Pressure altitude", "Density altitude"].map(label=>{
     const number = h("b"), bar = h("i");
     F.stage.append(h("div",{class:label==="Density altitude"?"da-bar da-value":"da-bar"},

@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/gl11.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/gl11.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 import { classEWeather } from "../lesson-tables.js?v=026efb1c50";
 export const tables = { "gl11c-18":{...classEWeather,title:"Class E · 14 CFR § 91.155(a)"} };
 

@@ -45,7 +45,7 @@ export const examples = [
   {
     key:"Charts", title:"Tablet shuts down",
     start:[1,1], end:[1,3],
-    brief:"The tablet in direct sun holds all your charts. How could you limit the harm if it overheats?",
+    brief:"Over unfamiliar terrain near restricted airspace, the tablet in direct sun holds all your charts. How could you limit the harm if it overheats?",
     action:"Add current paper charts",
     change:"You laid out current paper charts before departure. What happens now if the tablet fails?",
     initial:"Without another way to check the route, a tablet shutdown could lead to a serious navigation error.",

@@ -2,17 +2,17 @@
 export const SCEN2 = {
   gl1: [
     { id: "inop", t: "A light that doesn't work", reading: "gl1/papers", acs: ["PA.I.B.R1", "PA.I.B.K3c"], src: "14 CFR 91.205 · 14 CFR 91.209 · 14 CFR 91.213(d) · AC 91-67A · PHAK 9",
-      set: "At noon the landing light on your small piston trainer stays dark. You and your instructor are planning a local day VFR lesson. The airplane has no approved minimum equipment list (MEL).",
+      set: "At noon the landing light on your trainer stays dark during the walkaround. You and your instructor are planning a local daytime lesson. The squawk sheet says nothing about the light.",
       steps: [
-        { q: "How do you find out whether the light has to work for this lesson?", o: [
-          ["Check the aircraft requirements and the rules.", "best", "Start with day VFR certification requirements, equipment lists, operating rules and airworthiness directives. If the light is optional, you still need to deal with the defect before takeoff."],
-          ["Check the day VFR list in §91.205 alone.", "poor", "That list doesn’t require a landing light for day VFR. The airplane’s own requirements and any applicable directives still matter."],
-          ["Check whether the annual inspection is current.", "poor", "The annual records the airplane’s condition at inspection. It can’t tell you whether today’s fault may be deferred."]] },
-        { q: "The light is fixed. Now the strobes fail. The beacon works, but the equipment list requires strobes for day VFR. With no approved MEL, what’s the plan?", o: [
-          ["Wait for repair or use another airplane.", "best", "An item listed as required for this operation can’t be deferred under §91.213(d). Report it and keep this airplane on the ground."],
+        { q: "What do you do about the light?", o: [
+          ["Tell your instructor before you fly.", "best", "Your instructor is the pilot in command and decides whether the airplane is safe and legal. Some broken items ground the airplane. Others must be switched off and placarded."],
+          ["Leave it, since you’ll land in daylight.", "poor", "Daylight doesn’t settle it. The airplane’s own requirements may call for that light, and even an optional item has to be dealt with before takeoff."],
+          ["Check whether the annual inspection is current.", "poor", "The annual records the airplane’s condition at inspection. It can’t tell you whether today’s fault is acceptable."]] },
+        { q: "The light is fixed. Now the strobes fail. The beacon works, but your instructor finds that this airplane’s equipment list requires the strobes for daytime flight. What’s the plan?", o: [
+          ["Wait for repair or use another airplane.", "best", "An item required for this flight can’t be set aside. Report it and keep this airplane on the ground."],
           ["Use the beacon as the anticollision light.", "poor", "A working beacon can’t cancel the separate strobe requirement on this airplane."],
-          ["Deactivate the strobes and placard the switch.", "poor", "Those steps may apply to optional equipment. They can’t make a required item optional."]] }],
-      deb: "Is the item required? If it can be deferred, check removal or deactivation, placarding, any required records and a qualified person’s determination that it’s safe." },
+          ["Switch the strobes off and placard the switch.", "poor", "Those steps may apply to optional equipment. They can’t make a required item optional."]] }],
+      deb: "Report every squawk before you fly. The pilot in command decides whether the item is required and whether the airplane can go." },
     { id: "docs", t: "Paperwork check", reading: "gl1/papers", acs: ["PA.I.B.K1a", "PA.II.A.R2"], src: "14 CFR 91.203 · 14 CFR 91.9 · PHAK 9",
       set: "You’re checking the paperwork in a U.S. trainer for a domestic solo flight. The airworthiness certificate is displayed, but there’s no registration certificate or valid temporary authority aboard.",
       steps: [

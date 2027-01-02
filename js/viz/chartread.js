@@ -65,11 +65,11 @@ const DIV=[
       pine:"Clear weather, but about twice the distance to Riverton.",
       soft:"The unlit strip is behind you but farther away. Check field condition and performance.",
       cedar:"The route continues into the weather you need to avoid.",pvt:"This is a private field and you haven’t arranged permission."}},
-  {t:.15,cue:"Oil pressure is falling as oil temperature rises. The only field in gliding range has a suitable dry grass runway. Which one?",
+  {t:.15,cue:"Oil pressure is falling as oil temperature rises. You can glide about 9 NM. Before takeoff you confirmed Hilltop’s dry grass runway suits this airplane. Where do you go?",
     best:"soft",possible:[],reasons:{
-      soft:"Hilltop is the nearest suitable landing area. You already verified the length, condition and performance for this airplane today.",
+      soft:"Hilltop is the only field within gliding range, and you know its runway works for this airplane.",
       other:"It’s beyond gliding distance in this exercise. The engine could quit before you reach it."}},
-  {t:.4,cue:"Riverton’s runway is closed. Sunset in 25 minutes. You can reach either X52 or X34 with reserves. Both confirm fuel and lights. Which is closer?",
+  {t:.4,cue:"Riverton’s runway is closed and you’ll land near sunset. You can reach either X52 or X34 with reserves. Both confirm fuel and lights. Which is closer?",
     best:"pine",possible:["cedar"],reasons:{
       pine:"It’s the closer of the two airports with confirmed fuel and lighting. The direct line needs an airspace check.",
       cedar:"Fuel and lights are available but this route is several miles longer.",

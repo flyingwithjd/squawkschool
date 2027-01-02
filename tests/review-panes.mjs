@@ -58,8 +58,8 @@ for (const item of Object.values(QUESTIONS)) {
 for (const [id, expected] of Object.entries({
   "gl18-04": "gl14/wind/view/2",
   "rc1-09": "rc1/tech/view/2",
-  "gl2x-14": "gl2/heat/view/2",
-  "gl2x-15": "gl2/heat/view/1",
+  "gl2x-14": "gl2/heat",
+  "gl2x-15": "gl2/heat",
   "gl19-13": "gl14/gps/view/3",
   "gl10c-10": "gl10/other/view/4",
   "gl7c-12": "gl7/cloud/view/3",

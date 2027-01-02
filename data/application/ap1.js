@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/ap1.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/ap1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap1-01": ["A single runway points 004° magnetic in the direction of landing. Under standard runway numbering, what number should you expect?","36",null,"Round 004° to the nearest ten degrees. That’s north, numbered 36. Turn around and the opposite direction is 184°, numbered 18.","AIM 2-3-3"],
@@ -29,7 +29,7 @@ export const situations = {
 // Optional lesson preview [page, illustration, label, questions, settings?].
 export const diagrams = [
   ["ap1/num","compass","Runway numbers and headings",["ap1-01"]],
-  ["ap1/num","compass","Runway heading of 087°",["ap1-02"],{"initial":{"heading":87}}],
+  ["ap1/num","compass","Runway heading of 062°",["ap1-02"],{"initial":{"heading":62}}],
   ["ap1/num","compass","A heading of 116°",["ap1-03"],{"initial":{"heading":116}}],
   ["ap1/num","compass","The other end of Runway 14",["ap1-04"],{"initial":{"heading":140}}],
   ["ap1/num","compass","Which way is Runway 31?",["ap1-05"],{"initial":{"heading":310}}],
@@ -42,9 +42,9 @@ export const diagrams = [
   ["ap1/num","compass","Lining up on 040°",["ap1-13"],{"initial":{"heading":40}}],
   ["ap1/num","compass","A heading check at 088°",["ap1-14"],{"initial":{"heading":88}}],
   ["ap1/num","compass","The other end of Runway 9",["ap1-15"],{"initial":{"heading":90}}],
-  ["wx1/comp","xwind","Wind across north",["ap1-17"],{"rwy":350,"wind":10,"kt":12}],
+  ["ap1/par","compass","Left and right on Runway 13",["ap1-17"],{"draft":{"state":{"hdg":130,"par":"2","side":"R"}}}],
   ["ap1/par","compass","Three parallel runways",["ap1-18"],{"initial":{"heading":270},"draft":{"state":{"par":"3","side":"C"}}}],
-  ["ap3/hs","hot-spots","Arrival alert",["ap1-19"],{"initial":{"spot":"arrival","strip":"both"}}],
+  ["ap1/prep","worked","Lost in mist",["ap1-19"],{"initial":1}],
   ["gl4/incursion","taxi-change","A changed crossing clearance",["ap1-20"]],
 ];
 

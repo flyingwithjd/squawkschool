@@ -9,7 +9,7 @@ const ATT = { anti: ["Anti-authority", "Follow the rules. They are usually right
 // action to try after recognizing and countering the thought.
 export const THOUGHTS = [
   ["The checklist is for beginners. Nobody tells me how to start this airplane.", "anti", "checklist",
-    "Use the approved checklist. After an interruption, Go back to the last item you know you completed, or restart the section if you’re unsure."],
+    "Use the approved checklist. After an interruption, go back to the last item you know you completed, or restart the section if you’re unsure."],
   ["Clouds are getting lower. Quick, let’s launch before we lose our chance!", "imp", "rush",
     "Stay on the ground while you check the trend, your limits and the alternatives."],
   ["Running out of fuel happens to other pilots. I can skip the fuel check.", "inv", "fuel",
@@ -28,6 +28,29 @@ export const THOUGHTS = [
     "Familiar terrain can still disappear. Keep a clear escape route and act before the gap closes."],
   ["My passenger insists on continuing. I guess I have no choice.", "res", "passenger",
     "Explain the limits and offer a safe alternative. The decision is yours as pilot in command."]
+];
+// Harder, less literal thoughts for the antidote drill later in the course.
+export const SUBTLE = [
+  ["That before-landing flow is written for people who don’t know this airplane like I do.", "anti", "checklist",
+    "Run the written checklist anyway. Familiarity is when skipped items slip through."],
+  ["The gap in the clouds is closing. Start up now and we’ll plan the route in the air.", "imp", "rush",
+    "Stay parked and plan the route, the fuel and a way out before starting the engine."],
+  ["The gauges read a bit low, but pilots who run tanks dry are the careless ones.", "inv", "fuel",
+    "Measure the fuel and add what the trip and reserve require."],
+  ["Everyone’s on the club frequency. Watch me grease this one on from a tight pattern.", "macho", "audience",
+    "Fly the normal pattern you would fly with nobody listening."],
+  ["This weather does what it wants. I just hope it holds off until we’re down.", "res", "weather",
+    "Pick a clear alternate now and turn toward it while you have room."],
+  ["Those temporary restrictions are aimed at airline traffic, so clipping the edge is fine.", "anti", "tfr",
+    "Read the restriction and route around it unless you have authorization."],
+  ["It’s running rough. Let me flip through a few settings and see what happens.", "imp", "rough",
+    "Identify the symptom, then follow the checklist for a rough engine."],
+  ["The wind’s over my number, but my instructor trained me better than those who diverted.", "macho", "wind",
+    "Hold your limit and divert or wait for the wind to ease."],
+  ["I’ve flown this valley for years. The people in those accident reports weren’t locals.", "inv", "valley",
+    "Set a turnaround point and use it, however well you know the terrain."],
+  ["My passenger has more hours than I do, so I’ll go along even though this looks wrong.", "res", "passenger",
+    "Speak up and make the call yourself. You are the pilot in command."]
 ];
 // Pair the FAA terms with the thought a new student is learning to recognize.
 const cues = {
@@ -48,11 +71,11 @@ const reasons = {
 // Keep the setting and the proposed action fixed for the two pilots.
 // Their reason for taking the risk determines which antidote fits.
 function sameDecision(counter) {
-  const scene=counter?"wind":"audience";
-  const challenge=THOUGHTS.find(t=>t[2]===scene);
+  const scene=counter?"audience":"wind";
+  const challenge=(counter?SUBTLE:THOUGHTS).find(t=>t[2]===scene);
   const other=counter
-    ?"That crosswind is over my limit, but losing control could never happen to me."
-    :"I’ll make the first turnoff. Other pilots run off the end, but I never will.";
+    ?"I’ll force it on for the first turnoff. Overruns happen to sloppier pilots than me."
+    :"That crosswind is over my limit, but losing control could never happen to me.";
   return [challenge,[other,"inv",scene,challenge[3]]];
 }
 
@@ -63,7 +86,8 @@ export function mount(host, {draft={},counter=false,teaching=false}={}) {
   F.stage.append(wrapper);
 
   let pair=draft.pair ?? teaching;
-  let deck=draft.deck || (pair?sameDecision(counter):shuffle(THOUGHTS));
+  const source=counter?SUBTLE:THOUGHTS;
+  let deck=draft.deck || (pair?sameDecision(counter):shuffle(source));
   let i=draft.i || 0, right=draft.right || 0, choice=draft.choice;
   function draw(focus=false) {
     const [text,correct,picture,act]=deck[i], end=i===deck.length-1;
@@ -75,7 +99,7 @@ export function mount(host, {draft={},counter=false,teaching=false}={}) {
     const row=h("div",{class:"mn-row",role:"group","aria-label":counter?"Select the antidote":"Name the attitude"});
     const out=h("div",{class:"mn-det",role:"status"});
     const next=h("button",{type:"button",class:"btn",onclick:()=>{
-      if (end) { i=0; right=0; pair=false; deck=shuffle(THOUGHTS); }
+      if (end) { i=0; right=0; pair=false; deck=shuffle(source); }
       else i++;
       choice=null; draft.options=null;
       draw(true);

@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/ap7.js?v=026efb1c50";
-import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/ap7.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
 const notes = {
   "ap7-01": {

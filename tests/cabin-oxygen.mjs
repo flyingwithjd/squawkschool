@@ -75,7 +75,7 @@ if (!process.env.BROWSER) {
       assert.equal(await cases.count(),3);
       for (const c of await cases.all()){
         await c.click();
-        assert.doesNotMatch(await p.locator(".reader .sec").textContent(),/paper bag/i);
+        assert.doesNotMatch(await p.locator(".hvx").textContent(),/paper bag/i);
       }
       assert.deepEqual(errors,[]);
       console.log(width+"px · crew use, occupants, equipment choices and overlapping symptoms passed.");

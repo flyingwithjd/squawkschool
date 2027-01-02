@@ -1,5 +1,11 @@
 // Cue revisions for gl13. Format: ./apply.js
 export default {
+  asi: { tips: ["Compare the 10° and 30° flap settings with the needle at 90 KIAS.","At constant indicated speed, which other speeds will change? Raise the altitude, then add wind and compare."] },
   alt: { tips: ["Compare the blue dashed line with the airplane. Choose Freeze plane, then Set local. What moves? Now try Cold air. How far below the indicated altitude could you be? To start over, choose Freeze plane and press Restore example."] },
-  aihi: { answer: "About every 15 minutes, compare it with the magnetic compass in straight, level, unaccelerated flight. Use the correction card to convert the compass reading to magnetic heading, then set the gyro to that. Turning or accelerating can make the compass itself misleading." },
+  vsi: { tips: ["The pilot began leveling off at 10 seconds. Compare the actual climb rate with the needle at 12. Now select Instantaneous VSI. What changed?","Compare Climb A and Climb B. Both reach 3,100 ft. Which readings disagree, and what could they have in common?"] },
+  block: { ask: "In a descent the altimeter reads high, the VSI shows too little descent and airspeed reads high. What fault fits, and how do you confirm it?", at: "A partly blocked static line", answer: "A partly blocked static line. Pressure in the line lags behind outside pressure. Open the alternate static source while climbing or descending. If the needles jump, leave it open for the rest of the flight.",
+    tips: ["With Static blocked and Climb selected, compare each gauge with the flight path. Then try Below, and compare Inlet blocked with Inlet + drain.","Start with Clear. Raise Actual altitude from 3,000 to 3,500 ft. Repeat with Blocked. What does each altimeter show?"] },
+  aihi: { answer: "About every 15 minutes, compare it with the magnetic compass in straight, level, unaccelerated flight. Use the correction card to convert the compass reading to magnetic heading, then set the gyro to that. Turning or accelerating can make the compass itself misleading.",
+    tips: ["At 20° right bank, compare the right wing in the rear view with the right end of the white bar on the dial. Now raise Pitch to 10° up. What changes?","Select Steady and reset the gyro. Then try Swing. Find the middle heading without chasing either end."] },
+  compass: { tips: ["Compare a right turn From north with one From south. Then try Speed, and open Read cards to find the fixed line where you read your heading."] },
 };

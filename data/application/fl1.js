@@ -1,5 +1,5 @@
-import rev from "../lessons/rev/fl1.js?v=026efb1c50";
-import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
+import rev from "../revisions/fl1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl1-01": ["All the left-wing samples are clear, but the right-wing sample has a separate layer at the bottom. Can both results be genuine with the selector on BOTH?","Yes, contamination can collect at one low point","No, BOTH mixes the contents of the two tanks","BOTH selects fuel sources for the engine. It doesn’t blend every low point. Follow the checklist for contaminated fuel, resample all required drains and resolve the problem before flight."],
@@ -44,14 +44,15 @@ export const diagrams = [
   ["gl2/refuel","samples","What settles in a sample",["fl1-01"],{"initial":{"kind":"dirt"}}],
   ["gl2/fuellim","fueltab","Gauge reading and actual fuel level",["fl1-03"],{"initial":{"level":"limit"}}],
   ["gl2/other","hydraulics","Brake lines and calipers",["fl1-04"],{"initial":{"brake":"left"}}],
-  ["fl1/taxi","taxi-corner","Wind from the right",["fl1-05","fl1-19"],{"start":"SE"}],
+  ["fl1/taxi","taxi-corner","Wind through a turn",["fl1-19"],{"start":"NW"}],
+  ["fl1/taxi","worked","Holding short",["fl1-05"],{"initial":0}],
   ["fl1/taxi","taxi-corner","Wind from the left rear",["fl1-06"],{"start":"SW"}],
   ["gl2/ignition","magcheck","What the magneto check tells you",["fl1-10"]],
   ["fl1/run","runup-limits","Magneto drops",["fl1-11"]],
   ["gl2/ignition","magcheck","When engine speed stays steady",["fl1-12"],{"draft":{"fault":"nodrop"}}],
   ["gl16/sa","mnemo","Briefing passengers about restraints",["fl1-15"],{"focus":"safety","letter":"s"}],
   ["gl2/refuel","samples","Fuel checks after refueling",["fl1-18"],{"initial":{"kind":"normal"}}],
-  ["fl1/run","runup-limits","The 175 RPM magneto limit",["fl1-20"],{"initial":{"run":1,"limit":175}}],
+  ["fl1/run","worked","A different runway",["fl1-20"],{"initial":1}],
   ["gl9/eft","experiment","Height after a power loss",["fl1-21"]],
 ];
 
